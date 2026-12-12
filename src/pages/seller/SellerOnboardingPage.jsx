@@ -273,10 +273,15 @@ export function SellerOnboardingPage() {
               </p>
             </div>
             {isSupabaseConfigured && !isAuthenticated ? (
-              <Button to="/auth?redirect=/seller/onboarding" variant="primary" size="sm" className="gap-1.5">
-                <LogIn className="w-3.5 h-3.5" />
-                <span>Sign In to Submit</span>
-              </Button>
+              <div className="flex flex-wrap items-center gap-2">
+                <Button to="/login?type=seller&redirect=/seller/onboarding" variant="primary" size="sm" className="gap-1.5">
+                  <LogIn className="w-3.5 h-3.5" />
+                  <span>{t('auth_tab_login')}</span>
+                </Button>
+                <Button to="/register?type=seller&redirect=/seller/onboarding" variant="outline" size="sm">
+                  <span>{t('auth_tab_signup')}</span>
+                </Button>
+              </div>
             ) : null}
           </div>
 

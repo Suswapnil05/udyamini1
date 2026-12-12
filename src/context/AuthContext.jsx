@@ -1,7 +1,9 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { AuthContext } from './authContextValue'
+import { ONBOARDING_DRAFT_STORAGE_KEY, DEFAULT_ONBOARDING_DRAFT } from '../data/sellerOnboardingData'
 import { verifyServerSuperAdminAccess } from '../lib/adminAuth'
 import { isSupabaseConfigured, supabase } from '../lib/supabase'
+import { mapSupabaseAuthErrorKey, resolveSellerStatusFromRecords } from '../utils/authValidation'
 
 const EMPTY_AUTH_EXTRAS = {
   profile: null,
@@ -56,12 +58,39 @@ async function fetchUserContextExtras(userId) {
   }
 }
 
+function saveStep1SellerOnboardingPrefill(payload) {
+  if (typeof window === 'undefined') return
+  try {
+    const existingRaw = window.localStorage.getItem(ONBOARDING_DRAFT_STORAGE_KEY)
+    const existing = existingRaw ? JSON.parse(existingRaw) : {}
+    // Only non-sensitive SHG profile/location prefill; NEVER store passwords or tokens.
+    const nextDraft = {
+      ...DEFAULT_ONBOARDING_DRAFT,
+      ...(existing && typeof existing === 'object' ? existing : {}),
+      shgName: String(payload.shgName || '').trim(),
+      contactName: String(payload.fullName || '').trim(),
+      mobile: String(payload.mobile || '').trim(),
+      email: String(payload.email || '').trim(),
+      district: String(payload.district || 'Puri').trim(),
+      block: String(payload.block || '').trim(),
+      gramPanchayat: String(payload.village || '').trim(),
+      villageTown: String(payload.village || '').trim(),
+      memberCount: String(payload.memberCount || ''),
+      mainCategory: String(payload.primaryCategory || ''),
+    }
+    window.localStorage.setItem(ONBOARDING_DRAFT_STORAGE_KEY, JSON.stringify(nextDraft))
+  } catch {
+    // Ignore storage write failure gracefully
+  }
+}
+
 /**
- * Provides server-verified authentication and authorization state without relying
- * on localStorage role flags, hardcoded emails, or unverified client metadata.
+ * Provides server-verified authentication, customer/seller flows, password recovery,
+ * and strict database-backed seller status without frontend role spoofing.
  */
 export function AuthProvider({ children }) {
   const [authState, setAuthState] = useState(DEFAULT_DENIED_STATE)
+  const [hasPasswordRecovery, setHasPasswordRecovery] = useState(false)
 
   const resolveFullAuthState = useCallback(async () => {
     const verified = await verifyServerSuperAdminAccess()
@@ -77,7 +106,7 @@ export function AuthProvider({ children }) {
 
   const refreshAuth = useCallback(async () => {
     if (!isSupabaseConfigured || !supabase) {
-      setAuthState({
+      const fallbackState = {
         status: 'unconfigured',
         isAuthenticated: false,
         isSuperAdmin: false,
@@ -85,8 +114,9 @@ export function AuthProvider({ children }) {
         user: null,
         verifiedByServer: false,
         ...EMPTY_AUTH_EXTRAS,
-      })
-      return
+      }
+      setAuthState(fallbackState)
+      return fallbackState
     }
 
     setAuthState((prev) => ({
@@ -98,6 +128,7 @@ export function AuthProvider({ children }) {
 
     const nextState = await resolveFullAuthState()
     setAuthState(nextState)
+    return nextState
   }, [resolveFullAuthState])
 
   useEffect(() => {
@@ -115,8 +146,12 @@ export function AuthProvider({ children }) {
 
     syncVerifiedState()
 
-    const { data: subscriptionData } = supabase.auth.onAuthStateChange(() => {
-      // Never trust session object claims directly; always re-verify with server.
+    const { data: subscriptionData } = supabase.auth.onAuthStateChange((event) => {
+      if (event === 'PASSWORD_RECOVERY') {
+        setHasPasswordRecovery(true)
+      } else if (event === 'SIGNED_OUT') {
+        setHasPasswordRecovery(false)
+      }
       syncVerifiedState()
     })
 
@@ -129,17 +164,39 @@ export function AuthProvider({ children }) {
   const signInWithPassword = useCallback(
     async ({ email, password }) => {
       if (!isSupabaseConfigured || !supabase) {
-        return { ok: false, error: 'Supabase authentication is not configured.' }
+        return {
+          ok: false,
+          errorKey: 'auth_unconfigured_banner',
+          error: 'Supabase authentication is not configured.',
+        }
       }
-      const { data, error } = await supabase.auth.signInWithPassword({
-        email: String(email || '').trim(),
-        password: String(password || ''),
-      })
-      if (error) {
-        return { ok: false, error: error.message }
+      try {
+        const { data, error } = await supabase.auth.signInWithPassword({
+          email: String(email || '').trim(),
+          password: String(password || ''),
+        })
+        if (error) {
+          return {
+            ok: false,
+            errorKey: mapSupabaseAuthErrorKey(error.message),
+            error: error.message,
+          }
+        }
+        const refreshed = await refreshAuth()
+        const sellerStatus = resolveSellerStatusFromRecords(refreshed)
+        return {
+          ok: true,
+          user: data?.user || null,
+          isSuperAdmin: Boolean(refreshed.isSuperAdmin),
+          sellerStatus,
+        }
+      } catch (err) {
+        return {
+          ok: false,
+          errorKey: mapSupabaseAuthErrorKey(err instanceof Error ? err.message : ''),
+          error: err instanceof Error ? err.message : 'Sign in failed.',
+        }
       }
-      await refreshAuth()
-      return { ok: true, user: data?.user || null }
     },
     [refreshAuth]
   )
@@ -147,28 +204,226 @@ export function AuthProvider({ children }) {
   const signUpCustomer = useCallback(
     async ({ email, password, fullName, mobile }) => {
       if (!isSupabaseConfigured || !supabase) {
-        return { ok: false, error: 'Supabase authentication is not configured.' }
+        return {
+          ok: false,
+          errorKey: 'auth_unconfigured_banner',
+          error: 'Supabase authentication is not configured.',
+        }
       }
-      const { data, error } = await supabase.auth.signUp({
-        email: String(email || '').trim(),
-        password: String(password || ''),
-        options: {
-          data: {
-            full_name: String(fullName || '').trim(),
-            mobile: String(mobile || '').trim(),
+      const cleanEmail = String(email || '').trim()
+      const cleanName = String(fullName || '').trim()
+      const cleanMobile = String(mobile || '').trim()
+      const redirectUrl =
+        typeof window !== 'undefined' ? `${window.location.origin}/auth?verified=1` : undefined
+
+      try {
+        const { data, error } = await supabase.auth.signUp({
+          email: cleanEmail,
+          password: String(password || ''),
+          options: {
+            emailRedirectTo: redirectUrl,
+            data: {
+              full_name: cleanName,
+              mobile: cleanMobile,
+            },
           },
-        },
+        })
+        if (error) {
+          return {
+            ok: false,
+            errorKey: mapSupabaseAuthErrorKey(error.message),
+            error: error.message,
+          }
+        }
+        // Supabase returns empty identities when registering an already-confirmed email with enumeration protection off/on
+        if (Array.isArray(data?.user?.identities) && data.user.identities.length === 0) {
+          return {
+            ok: false,
+            errorKey: 'auth_err_duplicate_email',
+            error: 'Account already exists.',
+          }
+        }
+
+        if (data?.session && data?.user?.id) {
+          await supabase
+            .from('profiles')
+            .update({ full_name: cleanName, mobile: cleanMobile })
+            .eq('id', data.user.id)
+          await refreshAuth()
+        }
+        return {
+          ok: true,
+          user: data?.user || null,
+          needsEmailConfirmation: Boolean(data?.user && !data?.session),
+        }
+      } catch (err) {
+        return {
+          ok: false,
+          errorKey: mapSupabaseAuthErrorKey(err instanceof Error ? err.message : ''),
+          error: err instanceof Error ? err.message : 'Registration failed.',
+        }
+      }
+    },
+    [refreshAuth]
+  )
+
+  const signUpSeller = useCallback(
+    async ({
+      email,
+      password,
+      fullName,
+      mobile,
+      shgName,
+      district,
+      block,
+      village,
+      memberCount,
+      primaryCategory,
+    }) => {
+      if (!isSupabaseConfigured || !supabase) {
+        return {
+          ok: false,
+          errorKey: 'auth_unconfigured_banner',
+          error: 'Supabase authentication is not configured.',
+        }
+      }
+
+      const cleanEmail = String(email || '').trim()
+      const cleanName = String(fullName || '').trim()
+      const cleanMobile = String(mobile || '').trim()
+      const redirectUrl =
+        typeof window !== 'undefined'
+          ? `${window.location.origin}/auth?type=seller&verified=1`
+          : undefined
+
+      try {
+        const { data, error } = await supabase.auth.signUp({
+          email: cleanEmail,
+          password: String(password || ''),
+          options: {
+            emailRedirectTo: redirectUrl,
+            data: {
+              full_name: cleanName,
+              mobile: cleanMobile,
+              account_intent: 'seller',
+              shg_name_hint: String(shgName || '').trim(),
+              shg_district_hint: String(district || '').trim(),
+            },
+          },
+        })
+
+        if (error) {
+          return {
+            ok: false,
+            errorKey: mapSupabaseAuthErrorKey(error.message),
+            error: error.message,
+          }
+        }
+        if (Array.isArray(data?.user?.identities) && data.user.identities.length === 0) {
+          return {
+            ok: false,
+            errorKey: 'auth_err_duplicate_email',
+            error: 'Account already exists.',
+          }
+        }
+
+        // Prefill Step 2 (/seller/onboarding) draft without storing password or tokens
+        saveStep1SellerOnboardingPrefill({
+          email: cleanEmail,
+          fullName: cleanName,
+          mobile: cleanMobile,
+          shgName,
+          district,
+          block,
+          village,
+          memberCount,
+          primaryCategory,
+        })
+
+        if (data?.session && data?.user?.id) {
+          await supabase
+            .from('profiles')
+            .update({ full_name: cleanName, mobile: cleanMobile })
+            .eq('id', data.user.id)
+          await refreshAuth()
+        }
+
+        return {
+          ok: true,
+          user: data?.user || null,
+          needsEmailConfirmation: Boolean(data?.user && !data?.session),
+        }
+      } catch (err) {
+        return {
+          ok: false,
+          errorKey: mapSupabaseAuthErrorKey(err instanceof Error ? err.message : ''),
+          error: err instanceof Error ? err.message : 'Seller registration failed.',
+        }
+      }
+    },
+    [refreshAuth]
+  )
+
+  const requestPasswordReset = useCallback(async (email) => {
+    if (!isSupabaseConfigured || !supabase) {
+      return {
+        ok: false,
+        errorKey: 'auth_unconfigured_banner',
+        error: 'Supabase authentication is not configured.',
+      }
+    }
+    const redirectTo =
+      typeof window !== 'undefined' ? `${window.location.origin}/reset-password` : undefined
+    try {
+      const { error } = await supabase.auth.resetPasswordForEmail(String(email || '').trim(), {
+        redirectTo,
       })
       if (error) {
-        return { ok: false, error: error.message }
+        return {
+          ok: false,
+          errorKey: mapSupabaseAuthErrorKey(error.message),
+          error: error.message,
+        }
       }
-      if (data?.session) {
-        await refreshAuth()
-      }
+      return { ok: true }
+    } catch (err) {
       return {
-        ok: true,
-        user: data?.user || null,
-        needsEmailConfirmation: Boolean(data?.user && !data?.session),
+        ok: false,
+        errorKey: mapSupabaseAuthErrorKey(err instanceof Error ? err.message : ''),
+        error: err instanceof Error ? err.message : 'Password reset request failed.',
+      }
+    }
+  }, [])
+
+  const updatePassword = useCallback(
+    async (newPassword) => {
+      if (!isSupabaseConfigured || !supabase) {
+        return {
+          ok: false,
+          errorKey: 'auth_unconfigured_banner',
+          error: 'Supabase authentication is not configured.',
+        }
+      }
+      try {
+        const { data, error } = await supabase.auth.updateUser({
+          password: String(newPassword || ''),
+        })
+        if (error) {
+          return {
+            ok: false,
+            errorKey: mapSupabaseAuthErrorKey(error.message),
+            error: error.message,
+          }
+        }
+        setHasPasswordRecovery(false)
+        await refreshAuth()
+        return { ok: true, user: data?.user || null }
+      } catch (err) {
+        return {
+          ok: false,
+          errorKey: mapSupabaseAuthErrorKey(err instanceof Error ? err.message : ''),
+          error: err instanceof Error ? err.message : 'Password update failed.',
+        }
       }
     },
     [refreshAuth]
@@ -177,6 +432,7 @@ export function AuthProvider({ children }) {
   const signOut = useCallback(async () => {
     if (!isSupabaseConfigured || !supabase) return
     await supabase.auth.signOut()
+    setHasPasswordRecovery(false)
     setAuthState({
       status: 'unauthenticated',
       isAuthenticated: false,
@@ -188,24 +444,51 @@ export function AuthProvider({ children }) {
     })
   }, [])
 
+  const sellerStatusInfo = useMemo(
+    () =>
+      resolveSellerStatusFromRecords({
+        isSuperAdmin: authState.isSuperAdmin,
+        shgs: authState.shgs,
+        applications: authState.applications,
+      }),
+    [authState.isSuperAdmin, authState.shgs, authState.applications]
+  )
+
   const isSeller = useMemo(
     () =>
       authState.isAuthenticated &&
-      (authState.roles.includes('seller') || authState.shgs.length > 0),
-    [authState.isAuthenticated, authState.roles, authState.shgs]
+      (sellerStatusInfo.state === 'approved' || authState.roles.includes('seller')),
+    [authState.isAuthenticated, sellerStatusInfo.state, authState.roles]
   )
 
   const value = useMemo(
     () => ({
       ...authState,
       isSeller,
+      sellerStatusInfo,
+      hasPasswordRecovery,
       isLoading: authState.status === 'loading',
       refreshAuth,
       signInWithPassword,
       signUpCustomer,
+      signUpSeller,
+      requestPasswordReset,
+      updatePassword,
       signOut,
     }),
-    [authState, isSeller, refreshAuth, signInWithPassword, signUpCustomer, signOut]
+    [
+      authState,
+      isSeller,
+      sellerStatusInfo,
+      hasPasswordRecovery,
+      refreshAuth,
+      signInWithPassword,
+      signUpCustomer,
+      signUpSeller,
+      requestPasswordReset,
+      updatePassword,
+      signOut,
+    ]
   )
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>

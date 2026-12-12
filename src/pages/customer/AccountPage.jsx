@@ -80,9 +80,9 @@ export function AccountPage() {
                   <span>Sign Out</span>
                 </button>
               ) : (
-                <Button to="/auth?redirect=/account" variant="primary" size="sm" className="gap-1.5">
+                <Button to="/login?redirect=/account" variant="primary" size="sm" className="gap-1.5">
                   <LogIn className="w-3.5 h-3.5" />
-                  <span>Sign In / Register</span>
+                  <span>{t('nav_login')}</span>
                 </Button>
               )
             )}

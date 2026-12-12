@@ -81,6 +81,14 @@ export function CustomerFooter() {
               {t('nav_seller_portal')}
             </Link>
           </div>
+          <div className="flex flex-wrap items-center gap-gutter-md text-xs">
+            <Link to="/register" className="font-label text-on-surface-variant hover:text-primary">
+              {t('auth_signup_title_customer')}
+            </Link>
+            <Link to="/register?type=seller" className="font-label text-[#8E4D30] hover:underline">
+              {t('auth_signup_title_seller')}
+            </Link>
+          </div>
           <span className="font-label text-label-sm text-on-surface-variant">
             {t('footer_location')}
           </span>

@@ -87,6 +87,8 @@ function App() {
                   <Route path="/auth" element={<AuthPage />} />
                   <Route path="/login" element={<AuthPage defaultMode="signin" />} />
                   <Route path="/register" element={<AuthPage defaultMode="signup" />} />
+                  <Route path="/forgot-password" element={<AuthPage initialView="forgot" />} />
+                  <Route path="/reset-password" element={<AuthPage initialView="reset" />} />
                   <Route path="/seller/onboarding" element={<SellerOnboardingPage />} />
                   {CUSTOMER_ROUTE_MANIFEST.filter(
                     (page) =>

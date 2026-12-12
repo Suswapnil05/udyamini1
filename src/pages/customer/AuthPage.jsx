@@ -1,284 +1,582 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
+import { ArrowRight, CheckCircle2, MailCheck, ShieldCheck, Store } from 'lucide-react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
-import { ArrowRight, CheckCircle2, Lock, Mail, Phone, ShieldCheck, User } from 'lucide-react'
-import { Button } from '../../components/ui/Button'
-import { Card } from '../../components/ui/Card'
+import { AccountTypeSelector } from '../../components/auth/AccountTypeSelector'
+import { AuthLegalModal } from '../../components/auth/AuthLegalModal'
+import { AuthLoginForm } from '../../components/auth/AuthLoginForm'
+import { AuthShowcasePanel } from '../../components/auth/AuthShowcasePanel'
+import { CustomerSignUpForm } from '../../components/auth/CustomerSignUpForm'
+import { ForgotPasswordForm } from '../../components/auth/ForgotPasswordForm'
+import { ResetPasswordForm } from '../../components/auth/ResetPasswordForm'
+import { SellerSignUpForm } from '../../components/auth/SellerSignUpForm'
+import { SellerStatusCard } from '../../components/auth/SellerStatusCard'
 import { useAuth } from '../../hooks/useAuth'
 import { useLanguage } from '../../hooks/useLanguage'
 import { isSupabaseConfigured } from '../../lib/supabase'
+import {
+  validateCustomerSignUpForm,
+  validateLoginForm,
+  validateSellerSignUpForm,
+} from '../../utils/authValidation'
 
 function sanitizeRedirectPath(raw) {
-  if (!raw || typeof raw !== 'string') return '/account'
-  if (!raw.startsWith('/') || raw.startsWith('//')) return '/account'
+  if (!raw || typeof raw !== 'string') return ''
+  if (!raw.startsWith('/') || raw.startsWith('//')) return ''
+  if (raw.startsWith('/auth') || raw.startsWith('/login') || raw.startsWith('/register')) return ''
   return raw
 }
 
+const INITIAL_VALUES = {
+  fullName: '',
+  email: '',
+  mobile: '',
+  password: '',
+  confirmPassword: '',
+  acceptTerms: false,
+  acceptPrivacy: false,
+  shgName: '',
+  district: 'Puri',
+  block: '',
+  village: '',
+  memberCount: '12',
+  primaryCategory: '',
+  authorizedRep: false,
+}
+
 /**
- * Customer & SHG Seller authentication page (/auth) powered by Supabase Auth.
+ * Unified Customer & SHG Seller Authentication, Registration, Email Verification,
+ * Forgot Password, and Reset Password experience (/auth, /login, /register,
+ * /forgot-password, /reset-password).
  */
-export function AuthPage({ defaultMode = 'signin' }) {
-  const { language } = useLanguage()
-  const isOr = language === 'or'
+export function AuthPage({ initialView = 'auth', defaultMode = 'signin' }) {
+  const { t } = useLanguage()
   const navigate = useNavigate()
   const [searchParams] = useSearchParams()
-  const redirectTo = sanitizeRedirectPath(searchParams.get('redirect'))
 
-  const { isAuthenticated, isLoading, signInWithPassword, signUpCustomer } = useAuth()
+  const redirectParam = sanitizeRedirectPath(searchParams.get('redirect'))
+  const urlMode = searchParams.get('mode') === 'signup' ? 'signup' : searchParams.get('mode') === 'signin' ? 'signin' : defaultMode
+  const urlType = searchParams.get('type') === 'seller' ? 'seller' : 'customer'
+  const verifiedNotice = searchParams.get('verified') === '1'
 
-  const [mode, setMode] = useState(searchParams.get('mode') === 'signup' ? 'signup' : defaultMode)
-  const [fullName, setFullName] = useState('')
-  const [mobile, setMobile] = useState('')
-  const [email, setEmail] = useState('')
-  const [password, setPassword] = useState('')
+  const {
+    isAuthenticated,
+    isLoading,
+    isSuperAdmin,
+    sellerStatusInfo,
+    hasPasswordRecovery,
+    signInWithPassword,
+    signUpCustomer,
+    signUpSeller,
+    requestPasswordReset,
+    updatePassword,
+    signOut,
+  } = useAuth()
+
+  const [accountTypeState, setAccountTypeState] = useState({ synced: urlType, value: urlType })
+  const [modeState, setModeState] = useState({ synced: urlMode, value: urlMode })
+  const accountType = accountTypeState.synced === urlType ? accountTypeState.value : urlType
+  const mode = modeState.synced === urlMode ? modeState.value : urlMode
+  const setAccountType = (nextType) => setAccountTypeState({ synced: urlType, value: nextType })
+  const setMode = (nextMode) => setModeState({ synced: urlMode, value: nextMode })
+
+  const [values, setValues] = useState(INITIAL_VALUES)
+  const [errors, setErrors] = useState({})
+  const [serverErrorKey, setServerErrorKey] = useState('')
   const [submitting, setSubmitting] = useState(false)
-  const [errorMsg, setErrorMsg] = useState('')
-  const [infoMsg, setInfoMsg] = useState('')
+  const [legalModalOpen, setLegalModalOpen] = useState(false)
 
+  // Post-action screens: null | { kind: 'verify_customer' | 'verify_seller' | 'customer_success' | 'seller_step2' | 'seller_status', sellerStatus?: object }
+  const [postAuthScreen, setPostAuthScreen] = useState(null)
+  const submitLockRef = useRef(false)
+
+  // Redirect already-authenticated sessions away from auth forms appropriately
   useEffect(() => {
-    if (!isLoading && isAuthenticated) {
-      navigate(redirectTo, { replace: true })
-    }
-  }, [isLoading, isAuthenticated, navigate, redirectTo])
-
-  const handleSubmit = async (event) => {
-    event.preventDefault()
-    setErrorMsg('')
-    setInfoMsg('')
-
-    const cleanEmail = email.trim()
-    if (!cleanEmail || !cleanEmail.includes('@')) {
-      setErrorMsg(isOr ? 'ଦୟାକରି ଏକ ବୈଧ ଇମେଲ୍ ଦିଅନ୍ତୁ।' : 'Please enter a valid email address.')
-      return
-    }
-    if (password.length < 6) {
-      setErrorMsg(
-        isOr ? 'ପାସୱାର୍ଡ ଅତିକମରେ ୬ ଅକ୍ଷରର ହେବା ଆବଶ୍ୟକ।' : 'Password must be at least 6 characters.'
-      )
+    if (initialView !== 'auth' || isLoading || !isAuthenticated || postAuthScreen) {
       return
     }
 
-    if (mode === 'signup' && fullName.trim().length < 2) {
-      setErrorMsg(isOr ? 'ଦୟାକରି ଆପଣଙ୍କ ସମ୍ପୂର୍ଣ୍ଣ ନାମ ଦିଅନ୍ତୁ।' : 'Please enter your full name.')
+    const sellerApproved = isSuperAdmin || sellerStatusInfo?.state === 'approved'
+
+    if (accountType === 'seller') {
+      if (sellerApproved) {
+        const dest = redirectParam && redirectParam.startsWith('/seller') ? redirectParam : '/seller/dashboard'
+        navigate(dest, { replace: true })
+        return
+      }
+      if (redirectParam === '/seller/onboarding' && sellerStatusInfo?.state === 'none') {
+        navigate('/seller/onboarding', { replace: true })
+        return
+      }
+      queueMicrotask(() => {
+        setPostAuthScreen({ kind: 'seller_status', sellerStatus: sellerStatusInfo })
+      })
       return
     }
 
+    // Authenticated customer visiting /login, /register, or /auth
+    const customerDest = redirectParam && !redirectParam.startsWith('/seller') ? redirectParam : '/'
+    navigate(customerDest, { replace: true })
+  }, [
+    initialView,
+    isLoading,
+    isAuthenticated,
+    isSuperAdmin,
+    sellerStatusInfo,
+    accountType,
+    redirectParam,
+    postAuthScreen,
+    navigate,
+  ])
+
+  const handleFieldChange = (field, nextVal) => {
+    setValues((prev) => ({ ...prev, [field]: nextVal }))
+    setErrors((prev) => {
+      if (!prev[field]) return prev
+      const copy = { ...prev }
+      delete copy[field]
+      return copy
+    })
+  }
+
+  const handleLoginSubmit = async (e) => {
+    e.preventDefault()
+    if (submitLockRef.current || submitting || !isSupabaseConfigured) return
+    setServerErrorKey('')
+
+    const nextErrors = validateLoginForm({ email: values.email, password: values.password })
+    setErrors(nextErrors)
+    if (Object.keys(nextErrors).length > 0) return
+
+    submitLockRef.current = true
     setSubmitting(true)
     try {
-      if (mode === 'signin') {
-        const res = await signInWithPassword({ email: cleanEmail, password })
-        if (!res.ok) {
-          setErrorMsg(res.error || 'Sign in failed.')
-        } else {
-          navigate(redirectTo, { replace: true })
-        }
-      } else {
-        const res = await signUpCustomer({
-          email: cleanEmail,
-          password,
-          fullName: fullName.trim(),
-          mobile: mobile.trim(),
-        })
-        if (!res.ok) {
-          setErrorMsg(res.error || 'Registration failed.')
-        } else if (res.needsEmailConfirmation) {
-          setInfoMsg(
-            isOr
-              ? 'ଆକାଉଣ୍ଟ ସୃଷ୍ଟି ହୋଇଛି! ସାଇନ୍ ଇନ୍ କରିବା ପୂର୍ବରୁ ଦୟାକରି ଆପଣଙ୍କ ଇମେଲ୍ ଯାଞ୍ଚ କରନ୍ତୁ।'
-              : 'Account created! Please verify your email inbox, then sign in.'
-          )
-          setMode('signin')
-        } else {
-          navigate(redirectTo, { replace: true })
-        }
+      const res = await signInWithPassword({
+        email: values.email.trim(),
+        password: values.password,
+      })
+      if (!res.ok) {
+        setServerErrorKey(res.errorKey || 'auth_err_generic')
+        return
       }
+
+      if (accountType === 'seller') {
+        const sellerState = res.sellerStatus?.state || 'none'
+        if (res.isSuperAdmin || sellerState === 'approved') {
+          const dest = redirectParam && redirectParam.startsWith('/seller') ? redirectParam : '/seller/dashboard'
+          navigate(dest, { replace: true })
+          return
+        }
+        if (sellerState === 'none' && redirectParam === '/seller/onboarding') {
+          navigate('/seller/onboarding', { replace: true })
+          return
+        }
+        setPostAuthScreen({ kind: 'seller_status', sellerStatus: res.sellerStatus })
+        return
+      }
+
+      const dest = redirectParam && !redirectParam.startsWith('/seller') ? redirectParam : '/'
+      navigate(dest, { replace: true })
     } finally {
       setSubmitting(false)
+      window.setTimeout(() => {
+        submitLockRef.current = false
+      }, 450)
     }
   }
 
-  return (
-    <section className="max-w-xl mx-auto px-gutter-md py-gutter-xl lg:py-section">
-      <Card variant="tonal" padding="xl" className="flex flex-col gap-gutter-lg border border-outline-variant">
-        <div className="space-y-2">
-          <span className="inline-flex items-center gap-1.5 font-label text-label-sm uppercase tracking-wider text-primary">
-            <ShieldCheck className="w-4 h-4" aria-hidden="true" />
-            <span>{isOr ? 'ଉଦ୍ୟମିନୀ ଆକାଉଣ୍ଟ' : 'UDYAMINI Account'}</span>
-          </span>
-          <h1 className="font-display text-headline-md text-on-surface">
-            {mode === 'signin'
-              ? isOr
-                ? 'ସାଇନ୍ ଇନ୍ କରନ୍ତୁ'
-                : 'Sign In to UDYAMINI'
-              : isOr
-                ? 'ନୂଆ ଆକାଉଣ୍ଟ ଖୋଲନ୍ତୁ'
-                : 'Create Your Account'}
-          </h1>
-          <p className="font-body text-body-md text-on-surface-variant">
-            {isOr
-              ? 'ଅର୍ଡର, ଇଚ୍ଛା ତାଲିକା ଏବଂ SHG ବିକ୍ରେତା ପୋର୍ଟାଲ୍ ପରିଚାଳନା କରନ୍ତୁ।'
-              : 'Access your orders, wishlist, saved addresses, and SHG Seller onboarding.'}
-          </p>
-        </div>
+  const handleCustomerSignUpSubmit = async (e) => {
+    e.preventDefault()
+    if (submitLockRef.current || submitting || !isSupabaseConfigured) return
+    setServerErrorKey('')
 
-        <div className="grid grid-cols-2 gap-2 p-1 rounded-xl bg-surface border border-outline-variant">
+    const { errors: nextErrors, normalizedMobile } = validateCustomerSignUpForm(values)
+    setErrors(nextErrors)
+    if (Object.keys(nextErrors).length > 0) return
+
+    submitLockRef.current = true
+    setSubmitting(true)
+    try {
+      const res = await signUpCustomer({
+        email: values.email.trim(),
+        password: values.password,
+        fullName: values.fullName.trim(),
+        mobile: normalizedMobile,
+      })
+      if (!res.ok) {
+        setServerErrorKey(res.errorKey || 'auth_err_generic')
+        return
+      }
+      if (res.needsEmailConfirmation) {
+        setPostAuthScreen({ kind: 'verify_customer' })
+        return
+      }
+      setPostAuthScreen({ kind: 'customer_success' })
+    } finally {
+      setSubmitting(false)
+      window.setTimeout(() => {
+        submitLockRef.current = false
+      }, 450)
+    }
+  }
+
+  const handleSellerSignUpSubmit = async (e) => {
+    e.preventDefault()
+    if (submitLockRef.current || submitting || !isSupabaseConfigured) return
+    setServerErrorKey('')
+
+    const { errors: nextErrors, normalizedMobile } = validateSellerSignUpForm(values)
+    setErrors(nextErrors)
+    if (Object.keys(nextErrors).length > 0) return
+
+    submitLockRef.current = true
+    setSubmitting(true)
+    try {
+      const res = await signUpSeller({
+        email: values.email.trim(),
+        password: values.password,
+        fullName: values.fullName.trim(),
+        mobile: normalizedMobile,
+        shgName: values.shgName.trim(),
+        district: values.district,
+        block: values.block.trim(),
+        village: values.village.trim(),
+        memberCount: values.memberCount,
+        primaryCategory: values.primaryCategory,
+      })
+      if (!res.ok) {
+        setServerErrorKey(res.errorKey || 'auth_err_generic')
+        return
+      }
+      if (res.needsEmailConfirmation) {
+        setPostAuthScreen({ kind: 'verify_seller' })
+        return
+      }
+      setPostAuthScreen({ kind: 'seller_step2' })
+    } finally {
+      setSubmitting(false)
+      window.setTimeout(() => {
+        submitLockRef.current = false
+      }, 450)
+    }
+  }
+
+  const resetFormAlerts = () => {
+    setErrors({})
+    setServerErrorKey('')
+  }
+
+  const renderRightCardBody = () => {
+    if (initialView === 'forgot') {
+      return (
+        <ForgotPasswordForm
+          initialEmail={values.email}
+          disabled={!isSupabaseConfigured}
+          onRequestReset={requestPasswordReset}
+        />
+      )
+    }
+
+    if (initialView === 'reset') {
+      return (
+        <ResetPasswordForm
+          hasSession={Boolean(hasPasswordRecovery || isAuthenticated)}
+          isLoadingSession={isLoading}
+          disabled={!isSupabaseConfigured}
+          onUpdatePassword={updatePassword}
+        />
+      )
+    }
+
+    if (postAuthScreen?.kind === 'seller_status') {
+      return (
+        <SellerStatusCard
+          compact
+          sellerStatusInfo={postAuthScreen.sellerStatus || sellerStatusInfo}
+          onSignOut={async () => {
+            await signOut()
+            setPostAuthScreen(null)
+          }}
+        />
+      )
+    }
+
+    if (postAuthScreen?.kind === 'verify_customer' || postAuthScreen?.kind === 'verify_seller') {
+      const isSellerVerify = postAuthScreen.kind === 'verify_seller'
+      return (
+        <div data-auth-verify-email className="space-y-4 py-2">
+          <div className="rounded-2xl border border-primary/30 bg-primary-container/45 p-5 space-y-2.5">
+            <div className="flex items-center gap-2 text-primary font-title font-semibold text-lg">
+              <MailCheck className="w-5 h-5 shrink-0" aria-hidden="true" />
+              <h2>{t('auth_reg_verify_title')}</h2>
+            </div>
+            <p className="text-sm text-on-primary-container leading-relaxed">
+              {isSellerVerify
+                ? t('auth_reg_verify_desc_seller')
+                : t('auth_reg_verify_desc_customer')}
+            </p>
+          </div>
+
+          <div className="flex flex-wrap gap-3">
+            <button
+              type="button"
+              onClick={() => {
+                setPostAuthScreen(null)
+                setMode('signin')
+                resetFormAlerts()
+              }}
+              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-primary text-on-primary text-sm font-semibold hover:bg-primary-dim cursor-pointer"
+            >
+              <span>{t('auth_back_to_login')}</span>
+              <ArrowRight className="w-4 h-4" aria-hidden="true" />
+            </button>
+            <Link
+              to="/"
+              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-outline-variant text-sm font-semibold text-on-surface hover:bg-surface-container-low"
+            >
+              <span>{t('auth_btn_explore')}</span>
+            </Link>
+          </div>
+        </div>
+      )
+    }
+
+    if (postAuthScreen?.kind === 'customer_success') {
+      return (
+        <div data-auth-customer-success className="space-y-4 py-2">
+          <div className="rounded-2xl border border-primary/30 bg-primary-container/45 p-5 space-y-2">
+            <div className="flex items-center gap-2 text-primary font-title font-semibold text-lg">
+              <CheckCircle2 className="w-5 h-5 shrink-0" aria-hidden="true" />
+              <h2>{t('auth_reg_success_title')}</h2>
+            </div>
+            <p className="text-sm text-on-primary-container leading-relaxed">
+              {t('auth_signup_sub_customer')}
+            </p>
+          </div>
+
+          <div className="flex flex-wrap gap-3">
+            <Link
+              to={redirectParam && !redirectParam.startsWith('/seller') ? redirectParam : '/account'}
+              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-primary text-on-primary text-sm font-semibold hover:bg-primary-dim"
+            >
+              <span>{t('auth_btn_go_account')}</span>
+              <ArrowRight className="w-4 h-4" aria-hidden="true" />
+            </Link>
+            <Link
+              to="/explore"
+              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-outline-variant text-sm font-semibold text-on-surface hover:bg-surface-container-low"
+            >
+              <span>{t('auth_btn_explore')}</span>
+            </Link>
+          </div>
+        </div>
+      )
+    }
+
+    if (postAuthScreen?.kind === 'seller_step2') {
+      return (
+        <div data-auth-seller-step2 className="space-y-4 py-2">
+          <div className="rounded-2xl border border-[#8E4D30]/35 bg-secondary-container/45 p-5 space-y-2.5">
+            <div className="flex items-center gap-2 text-[#8E4D30] font-title font-semibold text-lg">
+              <Store className="w-5 h-5 shrink-0" aria-hidden="true" />
+              <h2>{t('auth_reg_seller_next_title')}</h2>
+            </div>
+            <p className="text-sm text-on-secondary-container leading-relaxed">
+              {t('auth_reg_seller_next_desc')}
+            </p>
+          </div>
+
+          <div className="flex flex-wrap gap-3">
+            <Link
+              to="/seller/onboarding"
+              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#8E4D30] text-white text-sm font-semibold hover:opacity-90"
+            >
+              <span>{t('auth_btn_continue_onboarding')}</span>
+              <ArrowRight className="w-4 h-4" aria-hidden="true" />
+            </Link>
+            <Link
+              to="/"
+              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-outline-variant text-sm font-semibold text-on-surface hover:bg-surface-container-low"
+            >
+              <span>{t('auth_btn_explore')}</span>
+            </Link>
+          </div>
+        </div>
+      )
+    }
+
+    return (
+      <div className="space-y-5">
+        <AccountTypeSelector
+          value={accountType}
+          onChange={(nextType) => {
+            setAccountType(nextType)
+            resetFormAlerts()
+          }}
+        />
+
+        {/* Login / Create Account Tabs */}
+        <div
+          role="tablist"
+          aria-label="Authentication mode"
+          className="grid grid-cols-2 gap-2 p-1 rounded-2xl bg-surface-container-low border border-outline-variant"
+        >
           <button
             type="button"
+            role="tab"
+            aria-selected={mode === 'signin'}
+            data-auth-tab="signin"
             onClick={() => {
               setMode('signin')
-              setErrorMsg('')
+              resetFormAlerts()
             }}
-            className={`py-2 px-3 rounded-lg font-label text-label-md transition-colors cursor-pointer ${
+            className={`py-2.5 px-3 rounded-xl font-label text-label-md transition-all cursor-pointer ${
               mode === 'signin'
-                ? 'bg-primary text-on-primary font-semibold'
+                ? 'bg-primary text-on-primary font-semibold shadow-xs'
                 : 'text-on-surface-variant hover:text-on-surface'
             }`}
           >
-            {isOr ? 'ସାଇନ୍ ଇନ୍' : 'Sign In'}
+            {t('auth_tab_login')}
           </button>
           <button
             type="button"
+            role="tab"
+            aria-selected={mode === 'signup'}
+            data-auth-tab="signup"
             onClick={() => {
               setMode('signup')
-              setErrorMsg('')
+              resetFormAlerts()
             }}
-            className={`py-2 px-3 rounded-lg font-label text-label-md transition-colors cursor-pointer ${
+            className={`py-2.5 px-3 rounded-xl font-label text-label-md transition-all cursor-pointer ${
               mode === 'signup'
-                ? 'bg-primary text-on-primary font-semibold'
+                ? 'bg-primary text-on-primary font-semibold shadow-xs'
                 : 'text-on-surface-variant hover:text-on-surface'
             }`}
           >
-            {isOr ? 'ପଞ୍ଜୀକରଣ' : 'Create Account'}
+            {t('auth_tab_signup')}
           </button>
         </div>
 
-        {!isSupabaseConfigured ? (
-          <div className="rounded-xl border border-error/40 bg-secondary-container px-4 py-3 text-sm text-error">
-            Supabase environment variables are not configured in this runtime.
+        {verifiedNotice && !serverErrorKey ? (
+          <div className="rounded-xl border border-primary/35 bg-primary-container px-4 py-3 text-xs sm:text-sm text-on-primary-container flex items-center gap-2">
+            <CheckCircle2 className="w-4 h-4 text-primary shrink-0" aria-hidden="true" />
+            <span>{t('auth_reg_success_title')}</span>
           </div>
         ) : null}
 
-        {errorMsg ? (
+        {serverErrorKey ? (
           <div
             role="alert"
+            data-auth-server-error
             className="rounded-xl border border-error/40 bg-secondary-container px-4 py-3 text-sm text-error"
           >
-            {errorMsg}
+            {t(serverErrorKey)}
           </div>
         ) : null}
 
-        {infoMsg ? (
-          <div className="rounded-xl border border-primary/40 bg-primary-container px-4 py-3 text-sm text-on-primary-container flex items-start gap-2">
-            <CheckCircle2 className="w-4 h-4 shrink-0 mt-0.5" aria-hidden="true" />
-            <span>{infoMsg}</span>
+        {mode === 'signin' ? (
+          <AuthLoginForm
+            accountType={accountType}
+            email={values.email}
+            password={values.password}
+            onEmailChange={(v) => handleFieldChange('email', v)}
+            onPasswordChange={(v) => handleFieldChange('password', v)}
+            errors={errors}
+            submitting={submitting}
+            disabled={!isSupabaseConfigured}
+            onSubmit={handleLoginSubmit}
+            onSwitchToSignUp={() => {
+              setMode('signup')
+              resetFormAlerts()
+            }}
+          />
+        ) : accountType === 'seller' ? (
+          <SellerSignUpForm
+            values={values}
+            onChangeField={handleFieldChange}
+            errors={errors}
+            submitting={submitting}
+            disabled={!isSupabaseConfigured}
+            onOpenLegal={() => setLegalModalOpen(true)}
+            onSubmit={handleSellerSignUpSubmit}
+            onSwitchToLogin={() => {
+              setMode('signin')
+              resetFormAlerts()
+            }}
+          />
+        ) : (
+          <CustomerSignUpForm
+            values={values}
+            onChangeField={handleFieldChange}
+            errors={errors}
+            submitting={submitting}
+            disabled={!isSupabaseConfigured}
+            onOpenLegal={() => setLegalModalOpen(true)}
+            onSubmit={handleCustomerSignUpSubmit}
+            onSwitchToLogin={() => {
+              setMode('signin')
+              resetFormAlerts()
+            }}
+          />
+        )}
+      </div>
+    )
+  }
+
+  return (
+    <section className="relative bg-surface py-gutter-xl lg:py-section overflow-hidden">
+      {/* Subtle decorative warm Odisha gradient backdrop */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 opacity-45"
+        style={{
+          backgroundImage:
+            'radial-gradient(circle at 12% 18%, rgba(185,111,80,0.12), transparent 45%), radial-gradient(circle at 88% 82%, rgba(35,75,56,0.12), transparent 48%)',
+        }}
+      />
+
+      <div className="relative max-w-7xl mx-auto px-gutter-md sm:px-gutter-lg">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-stretch">
+          {/* Left Editorial Showcase Column */}
+          <div className="lg:col-span-6 flex">
+            <AuthShowcasePanel accountType={accountType} />
           </div>
-        ) : null}
 
-        <form onSubmit={handleSubmit} className="flex flex-col gap-gutter-md">
-          {mode === 'signup' ? (
-            <>
-              <label className="flex flex-col gap-1.5">
-                <span className="font-label text-label-sm text-on-surface">
-                  {isOr ? 'ସମ୍ପୂର୍ଣ୍ଣ ନାମ *' : 'Full Name *'}
-                </span>
-                <div className="relative">
-                  <User className="w-4 h-4 text-on-surface-variant absolute left-3 top-1/2 -translate-y-1/2" />
-                  <input
-                    type="text"
-                    required
-                    value={fullName}
-                    onChange={(e) => setFullName(e.target.value)}
-                    placeholder="Subhashree Mohanty"
-                    className="w-full pl-9 pr-3 py-2.5 rounded-xl border border-outline-variant bg-surface text-on-surface focus:outline-none focus:border-primary"
-                  />
+          {/* Right Authentication Card Column */}
+          <div className="lg:col-span-6 flex">
+            <div className="w-full rounded-3xl border border-outline-variant bg-surface p-6 sm:p-8 lg:p-10 shadow-md flex flex-col justify-between gap-6">
+              <div className="space-y-4">
+                {!isSupabaseConfigured ? (
+                  <div
+                    role="alert"
+                    className="rounded-xl border border-error/40 bg-secondary-container px-4 py-3 text-sm text-error"
+                  >
+                    {t('auth_unconfigured_banner')}
+                  </div>
+                ) : null}
+
+                {renderRightCardBody()}
+              </div>
+
+              <div className="pt-4 border-t border-outline-variant/70 flex flex-wrap items-center justify-between gap-3 text-xs text-on-surface-variant">
+                <Link to="/" className="hover:text-primary transition-colors">
+                  ← {t('admin_back_home')}
+                </Link>
+                <div className="flex items-center gap-4">
+                  <Link
+                    to="/seller/onboarding"
+                    className="inline-flex items-center gap-1 text-[#8E4D30] font-semibold hover:underline"
+                  >
+                    <ShieldCheck className="w-3.5 h-3.5" aria-hidden="true" />
+                    <span>{t('footer_become_seller')}</span>
+                  </Link>
                 </div>
-              </label>
-
-              <label className="flex flex-col gap-1.5">
-                <span className="font-label text-label-sm text-on-surface">
-                  {isOr ? 'ମୋବାଇଲ୍ ନମ୍ବର' : 'Mobile Number (optional)'}
-                </span>
-                <div className="relative">
-                  <Phone className="w-4 h-4 text-on-surface-variant absolute left-3 top-1/2 -translate-y-1/2" />
-                  <input
-                    type="tel"
-                    value={mobile}
-                    onChange={(e) => setMobile(e.target.value)}
-                    placeholder="9437012345"
-                    className="w-full pl-9 pr-3 py-2.5 rounded-xl border border-outline-variant bg-surface text-on-surface focus:outline-none focus:border-primary"
-                  />
-                </div>
-              </label>
-            </>
-          ) : null}
-
-          <label className="flex flex-col gap-1.5">
-            <span className="font-label text-label-sm text-on-surface">
-              {isOr ? 'ଇମେଲ୍ *' : 'Email Address *'}
-            </span>
-            <div className="relative">
-              <Mail className="w-4 h-4 text-on-surface-variant absolute left-3 top-1/2 -translate-y-1/2" />
-              <input
-                type="email"
-                required
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                placeholder="name@example.com"
-                className="w-full pl-9 pr-3 py-2.5 rounded-xl border border-outline-variant bg-surface text-on-surface focus:outline-none focus:border-primary"
-              />
+              </div>
             </div>
-          </label>
-
-          <label className="flex flex-col gap-1.5">
-            <span className="font-label text-label-sm text-on-surface">
-              {isOr ? 'ପାସୱାର୍ଡ *' : 'Password *'}
-            </span>
-            <div className="relative">
-              <Lock className="w-4 h-4 text-on-surface-variant absolute left-3 top-1/2 -translate-y-1/2" />
-              <input
-                type="password"
-                required
-                minLength={6}
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                placeholder="••••••••"
-                className="w-full pl-9 pr-3 py-2.5 rounded-xl border border-outline-variant bg-surface text-on-surface focus:outline-none focus:border-primary"
-              />
-            </div>
-          </label>
-
-          <Button
-            type="submit"
-            variant="primary"
-            size="lg"
-            disabled={submitting || !isSupabaseConfigured}
-            className="w-full justify-center gap-2 mt-1"
-          >
-            <span>
-              {submitting
-                ? isOr
-                  ? 'ଅପେକ୍ଷା କରନ୍ତୁ...'
-                  : 'Please wait...'
-                : mode === 'signin'
-                  ? isOr
-                    ? 'ସାଇନ୍ ଇନ୍ କରନ୍ତୁ'
-                    : 'Sign In'
-                  : isOr
-                    ? 'ଆକାଉଣ୍ଟ ସୃଷ୍ଟି କରନ୍ତୁ'
-                    : 'Create Account'}
-            </span>
-            <ArrowRight className="w-4 h-4" aria-hidden="true" />
-          </Button>
-        </form>
-
-        <div className="pt-2 border-t border-outline-variant/70 flex items-center justify-between text-xs text-on-surface-variant">
-          <Link to="/" className="hover:text-primary transition-colors">
-            ← {isOr ? 'ମୂଳ ପୃଷ୍ଠାକୁ ଫେରନ୍ତୁ' : 'Back to Marketplace'}
-          </Link>
-          <Link to="/seller/onboarding" className="text-primary font-medium hover:underline">
-            {isOr ? 'SHG ବିକ୍ରେତା ଆବେଦନ' : 'SHG Onboarding'}
-          </Link>
+          </div>
         </div>
-      </Card>
+      </div>
+
+      <AuthLegalModal isOpen={legalModalOpen} onClose={() => setLegalModalOpen(false)} />
     </section>
   )
 }

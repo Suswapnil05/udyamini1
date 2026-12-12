@@ -118,8 +118,9 @@ export function CustomerNavbar() {
             </Link>
 
             <Link
-              to={isAuthenticated ? '/account' : '/auth'}
-              aria-label={t('nav_account')}
+              to={isAuthenticated ? '/account' : '/login'}
+              aria-label={isAuthenticated ? t('nav_account') : t('nav_login')}
+              data-nav-auth-link
               className="hidden sm:inline-flex items-center justify-center gap-gutter-xs px-gutter-sm 2xl:px-gutter-md py-gutter-xs min-h-[40px] rounded border border-outline-variant bg-surface text-on-surface hover:bg-surface-container-low font-label text-label-lg whitespace-nowrap transition-colors duration-state-change"
             >
               {isAuthenticated ? (
@@ -130,7 +131,7 @@ export function CustomerNavbar() {
               <span className="hidden 2xl:inline">
                 {isAuthenticated
                   ? profile?.full_name?.split(' ')[0] || t('nav_account')
-                  : t('nav_account')}
+                  : t('nav_login')}
               </span>
             </Link>
 
@@ -238,13 +239,27 @@ export function CustomerNavbar() {
             </Link>
           )}
           <Link
-            to={isAuthenticated ? '/account' : '/auth'}
+            to={isAuthenticated ? '/account' : '/login'}
             onClick={() => setDrawerOpen(false)}
             className="flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded border border-outline-variant bg-surface-container-low font-label text-label-lg text-on-surface"
           >
-            <User className="w-4 h-4 text-primary" aria-hidden="true" />
-            <span>{isAuthenticated ? profile?.full_name || t('nav_account') : 'Sign In / Account'}</span>
+            {isAuthenticated ? (
+              <User className="w-4 h-4 text-primary" aria-hidden="true" />
+            ) : (
+              <LogIn className="w-4 h-4 text-primary" aria-hidden="true" />
+            )}
+            <span>{isAuthenticated ? profile?.full_name || t('nav_account') : t('nav_login')}</span>
           </Link>
+          {!isAuthenticated && (
+            <Link
+              to="/register?type=seller"
+              onClick={() => setDrawerOpen(false)}
+              className="flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded border border-[#8E4D30]/40 bg-surface font-label text-label-lg text-[#8E4D30]"
+            >
+              <Store className="w-4 h-4" aria-hidden="true" />
+              <span>{t('auth_signup_title_seller')}</span>
+            </Link>
+          )}
           {isAuthenticated && (
             <button
               type="button"
