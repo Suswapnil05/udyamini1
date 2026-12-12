@@ -6,7 +6,7 @@ import { SmartImage } from '../ui/SmartImage'
 /**
  * 5 balanced horizontal curated collection banners matching Stitch Explore Products.
  */
-export function ExploreCollectionsSection({ onSelectCategory }) {
+export function ExploreCollectionsSection({ onSelectCategory, onSelectCollection }) {
   const { language, t } = useLanguage()
   const isOr = language === 'or'
 
@@ -54,7 +54,11 @@ export function ExploreCollectionsSection({ onSelectCategory }) {
               </div>
               <button
                 type="button"
-                onClick={() => onSelectCategory(heroCollection.category)}
+                onClick={() =>
+                  onSelectCollection
+                    ? onSelectCollection(heroCollection)
+                    : onSelectCategory(heroCollection.category)
+                }
                 className="inline-flex items-center gap-gutter-xs self-start px-gutter-md py-gutter-sm min-h-[40px] rounded bg-primary text-on-primary hover:opacity-90 font-label text-label-lg transition-opacity duration-state-change"
               >
                 <span>{isOr ? heroCollection.ctaOr : heroCollection.cta}</span>
@@ -88,7 +92,11 @@ export function ExploreCollectionsSection({ onSelectCategory }) {
               </div>
               <button
                 type="button"
-                onClick={() => onSelectCategory(collection.category)}
+                onClick={() =>
+                  onSelectCollection
+                    ? onSelectCollection(collection)
+                    : onSelectCategory(collection.category)
+                }
                 className="inline-flex items-center gap-gutter-xs self-start font-label text-label-lg hover:underline"
               >
                 <span>{isOr ? collection.ctaOr : collection.cta}</span>

@@ -1,15 +1,20 @@
-import { useEffect, useMemo, useState } from 'react'
-import { useSearchParams } from 'react-router-dom'
-import { X } from 'lucide-react'
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom'
+import { ChevronRight, X } from 'lucide-react'
 import { ExploreCategoriesSection } from '../../components/explore/ExploreCategoriesSection'
 import { ExploreCollectionsSection } from '../../components/explore/ExploreCollectionsSection'
 import { ExploreDiscoverySections } from '../../components/explore/ExploreDiscoverySections'
 import { ExploreFiltersSidebar } from '../../components/explore/ExploreFiltersSidebar'
 import { ExploreHeroSection } from '../../components/explore/ExploreHeroSection'
+import { SearchBar } from '../../components/ui/FormField'
 import { ProductCard } from '../../components/ui/ProductCard'
+import { getCollectionBySlug, matchesSearchTokens } from '../../data/collectionsData'
 import { EXPLORE_CATEGORIES, EXPLORE_DISTRICTS, EXPLORE_PRODUCTS } from '../../data/productsData'
 import { useLanguage } from '../../hooks/useLanguage'
-import { fetchMarketplaceProducts } from '../../services/marketplaceService'
+import {
+  fetchMarketplaceCategories,
+  fetchMarketplaceProducts,
+} from '../../services/marketplaceService'
 
 const PAGE_SIZE = 9
 
@@ -21,49 +26,126 @@ function matchesPriceRange(price, range) {
 }
 
 /**
- * UDYAMINI Explore Products marketplace page aligned with Stitch Main Marketplace desktop layout.
+ * UDYAMINI Explore Products & Collection marketplace page.
+ * When a collection, category, district, or search filter is active,
+ * displays matching products first at the top of the page (without the hero banner),
+ * followed by Browse by Category and Curated Showcases.
  */
-export function ExplorePage() {
+export function ExplorePage({ defaultCollection = '' }) {
   const { language, t } = useLanguage()
+  const location = useLocation()
+  const navigate = useNavigate()
   const [searchParams, setSearchParams] = useSearchParams()
   const isOr = language === 'or'
 
   const searchQuery = searchParams.get('q') || ''
   const selectedCategory = searchParams.get('category') || 'all'
   const selectedDistrict = searchParams.get('district') || 'all'
+  const collectionSlug = searchParams.get('collection') || defaultCollection || ''
+
+  const activeCollection = useMemo(() => getCollectionBySlug(collectionSlug), [collectionSlug])
+
+  const hasActiveSelection = Boolean(
+    activeCollection ||
+      selectedCategory !== 'all' ||
+      selectedDistrict !== 'all' ||
+      searchQuery.trim()
+  )
 
   const [priceRange, setPriceRange] = useState('all')
   const [availability, setAvailability] = useState({ mto: true, instock: true })
   const [minRating, setMinRating] = useState('0')
   const [sortBy, setSortBy] = useState('featured')
   const [visibleCount, setVisibleCount] = useState(PAGE_SIZE)
-  const [catalogProducts, setCatalogProducts] = useState(EXPLORE_PRODUCTS)
+  const [categories, setCategories] = useState(EXPLORE_CATEGORIES)
+  const [catalogProducts, setCatalogProducts] = useState([])
+  const [isLoading, setIsLoading] = useState(true)
+  const [dataSource, setDataSource] = useState('loading')
+
+  const isFirstMountRef = useRef(true)
 
   useEffect(() => {
     let active = true
-    fetchMarketplaceProducts().then((res) => {
-      if (active && res?.products?.length > 0) {
-        setCatalogProducts(res.products)
-      }
-    })
+    Promise.all([fetchMarketplaceProducts(), fetchMarketplaceCategories()])
+      .then(([prodRes, catRes]) => {
+        if (!active) return
+        if (Array.isArray(prodRes?.products)) {
+          setCatalogProducts(prodRes.products)
+          setDataSource(prodRes.source || 'static')
+        } else {
+          setCatalogProducts(EXPLORE_PRODUCTS)
+          setDataSource('static')
+        }
+        if (Array.isArray(catRes?.categories) && catRes.categories.length > 0) {
+          setCategories(catRes.categories)
+        }
+      })
+      .catch(() => {
+        if (!active) return
+        setCatalogProducts(EXPLORE_PRODUCTS)
+        setDataSource('static')
+      })
+      .finally(() => {
+        if (active) setIsLoading(false)
+      })
     return () => {
       active = false
     }
   }, [])
 
-  const updateUrlParam = (key, value) => {
+  // Scroll to top of the product collection area on navigation or collection/category changes.
+  useEffect(() => {
+    if (!hasActiveSelection) {
+      if (isFirstMountRef.current) {
+        window.scrollTo({ top: 0, behavior: 'instant' })
+      }
+      isFirstMountRef.current = false
+      return
+    }
+
+    if (isFirstMountRef.current) {
+      window.scrollTo({ top: 0, behavior: 'instant' })
+      isFirstMountRef.current = false
+      return
+    }
+
+    const timer = window.setTimeout(() => {
+      const target = document.getElementById('explore-products')
+      if (target) {
+        target.scrollIntoView({ behavior: 'smooth', block: 'start' })
+      } else {
+        window.scrollTo({ top: 0, behavior: 'smooth' })
+      }
+    }, 40)
+
+    return () => window.clearTimeout(timer)
+  }, [hasActiveSelection, collectionSlug, selectedCategory, selectedDistrict, location.pathname])
+
+  const commitParams = (nextParams, { replace = false } = {}) => {
+    setVisibleCount(PAGE_SIZE)
+    if (location.pathname !== '/explore') {
+      const query = nextParams.toString()
+      navigate(query ? `/explore?${query}` : '/explore', { replace })
+      return
+    }
+    setSearchParams(nextParams, { replace })
+  }
+
+  const updateUrlParam = (key, value, { replace = false, clearCollection = false } = {}) => {
     const next = new URLSearchParams(searchParams)
+    if (clearCollection) {
+      next.delete('collection')
+    }
     if (!value || value === 'all') {
       next.delete(key)
     } else {
       next.set(key, value)
     }
-    setSearchParams(next, { replace: true })
-    setVisibleCount(PAGE_SIZE)
+    commitParams(next, { replace })
   }
 
   const handleSearchChange = (event) => {
-    updateUrlParam('q', event.target.value)
+    updateUrlParam('q', event.target.value, { replace: true })
   }
 
   const scrollToCatalog = () => {
@@ -72,56 +154,73 @@ export function ExplorePage() {
     }, 40)
   }
 
-  const handleSelectCategoryAndScroll = (categoryId) => {
-    updateUrlParam('category', categoryId)
-    scrollToCatalog()
+  const handleSelectCategory = (categoryId) => {
+    const next = new URLSearchParams(searchParams)
+    next.delete('collection')
+    if (!categoryId || categoryId === 'all') {
+      next.delete('category')
+    } else {
+      next.set('category', categoryId)
+    }
+    commitParams(next)
   }
 
-  const handleSelectDistrictAndScroll = (districtSlug) => {
+  const handleSelectCollection = (collection) => {
+    const next = new URLSearchParams(searchParams)
+    next.set('collection', collection.id)
+    if (collection.category) {
+      next.set('category', collection.category)
+    } else {
+      next.delete('category')
+    }
+    commitParams(next)
+  }
+
+  const handleSelectDistrict = (districtSlug) => {
     updateUrlParam('district', districtSlug)
-    scrollToCatalog()
   }
 
   const handleResetAll = () => {
-    setSearchParams({}, { replace: true })
     setPriceRange('all')
     setAvailability({ mto: true, instock: true })
     setMinRating('0')
     setSortBy('featured')
     setVisibleCount(PAGE_SIZE)
+    if (location.pathname !== '/explore') {
+      navigate('/explore')
+    } else {
+      setSearchParams(new URLSearchParams())
+    }
   }
 
   const filteredAndSortedProducts = useMemo(() => {
-    const q = searchQuery.trim().toLowerCase()
     const ratingThreshold = Number(minRating) || 0
 
     const filtered = catalogProducts.filter((product) => {
+      if (activeCollection && !activeCollection.matches(product)) return false
       if (selectedCategory !== 'all' && product.category !== selectedCategory) return false
       if (selectedDistrict !== 'all' && product.districtSlug !== selectedDistrict) return false
       if (!matchesPriceRange(product.price, priceRange)) return false
+
+      if (!availability.mto && !availability.instock) return false
       if (product.availability === 'mto' && !availability.mto) return false
       if (product.availability === 'instock' && !availability.instock) return false
-      if (product.rating < ratingThreshold) return false
-
-      if (q) {
-        const haystack = [
-          product.name,
-          product.nameOr,
-          product.subtitle,
-          product.categoryLabel,
-          product.shgName,
-          product.district,
-        ]
-          .join(' ')
-          .toLowerCase()
-        if (!haystack.includes(q)) return false
+      if (product.availability === 'out_of_stock' && !(availability.mto && availability.instock)) {
+        return false
       }
+
+      if (Number(product.rating || 0) < ratingThreshold) return false
+      if (searchQuery.trim() && !matchesSearchTokens(product, searchQuery)) return false
 
       return true
     })
 
     const sorted = [...filtered]
     sorted.sort((a, b) => {
+      if (activeCollection?.rankScore && sortBy === 'featured') {
+        const scoreDiff = activeCollection.rankScore(a) - activeCollection.rankScore(b)
+        if (scoreDiff !== 0) return scoreDiff
+      }
       if (sortBy === 'price-asc') return a.price - b.price
       if (sortBy === 'price-desc') return b.price - a.price
       if (sortBy === 'newest') return b.newestOrder - a.newestOrder
@@ -129,12 +228,91 @@ export function ExplorePage() {
     })
 
     return sorted
-  }, [catalogProducts, searchQuery, selectedCategory, selectedDistrict, priceRange, availability, minRating, sortBy])
+  }, [
+    catalogProducts,
+    activeCollection,
+    searchQuery,
+    selectedCategory,
+    selectedDistrict,
+    priceRange,
+    availability,
+    minRating,
+    sortBy,
+  ])
 
   const visibleProducts = filteredAndSortedProducts.slice(0, visibleCount)
   const hasMore = visibleCount < filteredAndSortedProducts.length
 
+  const highlightedCategoryId =
+    selectedCategory !== 'all' ? selectedCategory : activeCollection?.categorySlug || 'all'
+  const activeCategoryObj = categories.find((c) => c.id === highlightedCategoryId)
+  const activeDistrictObj = EXPLORE_DISTRICTS.find((d) => d.slug === selectedDistrict)
+
+  const headerContext = useMemo(() => {
+    if (activeCollection) {
+      return {
+        eyebrow: isOr ? activeCollection.eyebrowOr : activeCollection.eyebrow,
+        badge: isOr ? activeCollection.badgeOr : activeCollection.badge,
+        title: isOr ? activeCollection.titleOr : activeCollection.title,
+        description: isOr ? activeCollection.descriptionOr : activeCollection.description,
+      }
+    }
+    if (selectedCategory !== 'all' && activeCategoryObj) {
+      return {
+        eyebrow: t('explore_cat_eyebrow'),
+        badge: null,
+        title: isOr ? activeCategoryObj.titleOr : activeCategoryObj.title,
+        description: isOr ? activeCategoryObj.subtitleOr : activeCategoryObj.subtitle,
+      }
+    }
+    if (selectedDistrict !== 'all' && activeDistrictObj) {
+      return {
+        eyebrow: t('explore_districts_eyebrow'),
+        badge: null,
+        title: isOr ? activeDistrictObj.nameOr : activeDistrictObj.name,
+        description: isOr ? activeDistrictObj.descriptionOr : activeDistrictObj.description,
+      }
+    }
+    if (searchQuery.trim()) {
+      return {
+        eyebrow: t('filter_chip_search'),
+        badge: null,
+        title: `"${searchQuery.trim()}"`,
+        description: null,
+      }
+    }
+    return {
+      eyebrow: null,
+      badge: null,
+      title: t('explore_list_heading'),
+      description: null,
+    }
+  }, [
+    activeCollection,
+    selectedCategory,
+    activeCategoryObj,
+    selectedDistrict,
+    activeDistrictObj,
+    searchQuery,
+    isOr,
+    t,
+  ])
+
   const activeFilters = []
+  if (activeCollection) {
+    activeFilters.push({
+      id: 'collection',
+      label: isOr ? activeCollection.titleOr : activeCollection.title,
+      onRemove: () => {
+        const next = new URLSearchParams(searchParams)
+        next.delete('collection')
+        if (activeCollection.categorySlug && selectedCategory === activeCollection.categorySlug) {
+          next.delete('category')
+        }
+        commitParams(next)
+      },
+    })
+  }
   if (searchQuery.trim()) {
     activeFilters.push({
       id: 'q',
@@ -142,19 +320,17 @@ export function ExplorePage() {
       onRemove: () => updateUrlParam('q', ''),
     })
   }
-  if (selectedCategory !== 'all') {
-    const cat = EXPLORE_CATEGORIES.find((c) => c.id === selectedCategory)
+  if (selectedCategory !== 'all' && (!activeCollection || activeCollection.categorySlug !== selectedCategory)) {
     activeFilters.push({
       id: 'category',
-      label: cat ? (isOr ? cat.titleOr : cat.title) : selectedCategory,
+      label: activeCategoryObj ? (isOr ? activeCategoryObj.titleOr : activeCategoryObj.title) : selectedCategory,
       onRemove: () => updateUrlParam('category', 'all'),
     })
   }
   if (selectedDistrict !== 'all') {
-    const dist = EXPLORE_DISTRICTS.find((d) => d.slug === selectedDistrict)
     activeFilters.push({
       id: 'district',
-      label: dist ? (isOr ? dist.nameOr : dist.name) : selectedDistrict,
+      label: activeDistrictObj ? (isOr ? activeDistrictObj.nameOr : activeDistrictObj.name) : selectedDistrict,
       onRemove: () => updateUrlParam('district', 'all'),
     })
   }
@@ -190,32 +366,91 @@ export function ExplorePage() {
     })
   }
 
-  return (
-    <div className="flex flex-col">
-      <ExploreHeroSection
-        searchQuery={searchQuery}
-        onSearchChange={handleSearchChange}
-        onSearchSubmit={scrollToCatalog}
-      />
+  const totalCount = catalogProducts.length
+  const countSummary = isLoading
+    ? t('explore_loading_products')
+    : isOr
+      ? `${totalCount} ସାମଗ୍ରୀ ମଧ୍ୟରୁ ${filteredAndSortedProducts.length}ଟି ଦେଖାଯାଉଛି`
+      : `Showing ${visibleProducts.length} of ${filteredAndSortedProducts.length} matching products (${totalCount} total${dataSource === 'static' ? ' sample items' : ''})`
 
-      <ExploreCategoriesSection
-        activeCategory={selectedCategory}
-        onSelectCategory={handleSelectCategoryAndScroll}
-      />
+  const productsSection = (
+    <section
+      id="explore-products"
+      className="scroll-mt-24 bg-surface-container-low border-y border-outline-variant py-gutter-lg lg:py-gutter-xl"
+    >
+      <div className="max-w-7xl mx-auto px-gutter-md sm:px-gutter-lg flex flex-col gap-gutter-lg">
+        {hasActiveSelection && (
+          <div className="flex flex-col gap-gutter-md pb-gutter-md border-b border-outline-variant">
+            <div className="flex flex-wrap items-center justify-between gap-gutter-sm">
+              <nav
+                aria-label="Breadcrumb"
+                className="flex flex-wrap items-center gap-gutter-xs font-label text-label-sm text-on-surface-variant"
+              >
+                <Link to="/" className="hover:text-primary transition-colors">
+                  {t('nav_home')}
+                </Link>
+                <ChevronRight className="w-3.5 h-3.5 text-outline" aria-hidden="true" />
+                <Link to="/explore" className="hover:text-primary transition-colors">
+                  {t('nav_shop')}
+                </Link>
+                <ChevronRight className="w-3.5 h-3.5 text-outline" aria-hidden="true" />
+                <span className="text-primary" aria-current="page">
+                  {headerContext.title}
+                </span>
+              </nav>
 
-      <ExploreCollectionsSection onSelectCategory={handleSelectCategoryAndScroll} />
+              <button
+                type="button"
+                onClick={handleResetAll}
+                className="font-label text-label-sm text-primary hover:underline"
+              >
+                {t('explore_back_all_products')}
+              </button>
+            </div>
 
-      {/* Main Product Marketplace */}
-      <section
-        id="explore-products"
-        className="bg-surface-container-low border-y border-outline-variant py-gutter-xl lg:py-section"
-      >
-        <div className="max-w-7xl mx-auto px-gutter-md sm:px-gutter-lg grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-start">
+            <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-gutter-md">
+              <div className="flex flex-col gap-gutter-xs max-w-3xl">
+                <div className="flex flex-wrap items-center gap-gutter-sm">
+                  {headerContext.eyebrow && (
+                    <span className="font-label text-label-sm text-secondary uppercase tracking-wider">
+                      {headerContext.eyebrow}
+                    </span>
+                  )}
+                  {headerContext.badge && (
+                    <span className="inline-flex items-center px-gutter-sm py-gutter-xs rounded-full bg-tertiary-container text-on-tertiary-container font-label text-label-sm">
+                      {headerContext.badge}
+                    </span>
+                  )}
+                </div>
+                <h1 className="font-display text-display-lg-mobile lg:text-headline-lg text-on-surface text-balance">
+                  {headerContext.title}
+                </h1>
+                {headerContext.description && (
+                  <p className="font-body text-body-md lg:text-body-lg text-on-surface-variant text-pretty">
+                    {headerContext.description}
+                  </p>
+                )}
+              </div>
+
+              <SearchBar
+                value={searchQuery}
+                onChange={handleSearchChange}
+                onSubmit={scrollToCatalog}
+                placeholder={t('explore_search_placeholder')}
+                ariaLabel={t('explore_search_aria')}
+                className="w-full lg:w-80 px-gutter-md py-gutter-xs shrink-0"
+              />
+            </div>
+          </div>
+        )}
+
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-start">
           <ExploreFiltersSidebar
-            selectedCategory={selectedCategory}
-            onCategoryChange={(val) => updateUrlParam('category', val)}
+            categories={categories}
+            selectedCategory={highlightedCategoryId}
+            onCategoryChange={handleSelectCategory}
             selectedDistrict={selectedDistrict}
-            onDistrictChange={(val) => updateUrlParam('district', val)}
+            onDistrictChange={handleSelectDistrict}
             priceRange={priceRange}
             onPriceRangeChange={(val) => {
               setPriceRange(val)
@@ -237,13 +472,13 @@ export function ExplorePage() {
           <div className="lg:col-span-9 flex flex-col gap-gutter-lg min-w-0">
             <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-gutter-md">
               <div className="flex flex-col gap-gutter-xs">
-                <h2 className="font-headline text-headline-lg-mobile lg:text-headline-lg text-on-surface">
-                  {t('explore_list_heading')}
-                </h2>
+                {!hasActiveSelection && (
+                  <h2 className="font-headline text-headline-lg-mobile lg:text-headline-lg text-on-surface">
+                    {t('explore_list_heading')}
+                  </h2>
+                )}
                 <span className="font-body text-body-md text-on-surface-variant tabular-nums">
-                  {isOr
-                    ? `${EXPLORE_PRODUCTS.length} ନମୁନା ସାମଗ୍ରୀ ମଧ୍ୟରୁ ${filteredAndSortedProducts.length}ଟି ଦେଖାଯାଉଛି`
-                    : `Showing ${visibleProducts.length} of ${filteredAndSortedProducts.length} matching products (${EXPLORE_PRODUCTS.length} total sample items)`}
+                  {countSummary}
                 </span>
               </div>
 
@@ -289,7 +524,26 @@ export function ExplorePage() {
               </div>
             )}
 
-            {visibleProducts.length === 0 ? (
+            {isLoading ? (
+              <div
+                aria-busy="true"
+                aria-label={t('explore_loading_products')}
+                className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-gutter-md lg:gap-gutter-lg"
+              >
+                {Array.from({ length: 6 }).map((_, index) => (
+                  <div
+                    key={index}
+                    className="bg-surface border border-outline-variant rounded-xl p-gutter-md flex flex-col gap-gutter-sm animate-pulse"
+                  >
+                    <div className="aspect-[4/3] w-full rounded-lg bg-surface-container" />
+                    <div className="h-4 w-1/3 rounded bg-surface-container" />
+                    <div className="h-5 w-3/4 rounded bg-surface-container" />
+                    <div className="h-4 w-1/2 rounded bg-surface-container" />
+                    <div className="h-10 w-full rounded bg-surface-container mt-gutter-sm" />
+                  </div>
+                ))}
+              </div>
+            ) : visibleProducts.length === 0 ? (
               <div className="bg-surface border border-outline-variant rounded-xl p-gutter-xl text-center flex flex-col items-center gap-gutter-md">
                 <p className="font-body text-body-lg text-on-surface-variant">
                   {t('explore_no_results')}
@@ -331,9 +585,47 @@ export function ExplorePage() {
             )}
           </div>
         </div>
-      </section>
+      </div>
+    </section>
+  )
 
-      <ExploreDiscoverySections onSelectDistrict={handleSelectDistrictAndScroll} />
+  const categoriesSection = (
+    <ExploreCategoriesSection
+      categories={categories}
+      activeCategory={highlightedCategoryId}
+      onSelectCategory={handleSelectCategory}
+    />
+  )
+
+  const collectionsSection = (
+    <ExploreCollectionsSection
+      onSelectCategory={handleSelectCategory}
+      onSelectCollection={handleSelectCollection}
+    />
+  )
+
+  return (
+    <div className="flex flex-col">
+      {hasActiveSelection ? (
+        <>
+          {productsSection}
+          {categoriesSection}
+          {collectionsSection}
+        </>
+      ) : (
+        <>
+          <ExploreHeroSection
+            searchQuery={searchQuery}
+            onSearchChange={handleSearchChange}
+            onSearchSubmit={scrollToCatalog}
+          />
+          {categoriesSection}
+          {collectionsSection}
+          {productsSection}
+        </>
+      )}
+
+      <ExploreDiscoverySections onSelectDistrict={handleSelectDistrict} />
     </div>
   )
 }

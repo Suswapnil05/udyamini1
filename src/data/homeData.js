@@ -15,6 +15,7 @@ export const HERO_MEDIA = {
 
 export const ODIA_KITCHEN_SPOTLIGHT = {
   pithaPlatter: {
+    collectionSlug: 'traditional-odia-pithas',
     image: '/images/traditional-pitha-platter.jpg',
     fallbackImage: '/images/arisa-pitha.jpg',
     alt: 'Traditional Odia Pitha platter with Arisa, Enduri, Manda, Kakara, and Poda Pitha on a brass thali and banana leaf',
@@ -29,16 +30,17 @@ export const ODIA_KITCHEN_SPOTLIGHT = {
     descriptionOr:
       'ଜୈବିକ ଚାଉଳ ଚୂନା, ତାଳ ଗୁଡ଼, ନଡ଼ିଆ ଓ ଅଳେଇଚରେ ତିଆରି ପାରମ୍ପରିକ ପିଠା।',
     tags: [
-      { label: 'Arisa Pitha', labelOr: 'ଆରିସା ପିଠା' },
-      { label: 'Manda Pitha', labelOr: 'ମଣ୍ଡା ପିଠା' },
-      { label: 'Enduri Pitha', labelOr: 'ଏଣ୍ଡୁରି ପିଠା' },
-      { label: 'Kakara Pitha', labelOr: 'କାକରା ପିଠା' },
-      { label: 'Poda Pitha', labelOr: 'ପୋଡ଼ ପିଠା' },
+      { label: 'Arisa Pitha', labelOr: 'ଆରିସା ପିଠା', collectionSlug: 'arisa-pitha' },
+      { label: 'Manda Pitha', labelOr: 'ମଣ୍ଡା ପିଠା', collectionSlug: 'manda-pitha' },
+      { label: 'Enduri Pitha', labelOr: 'ଏଣ୍ଡୁରି ପିଠା', collectionSlug: 'enduri-pitha' },
+      { label: 'Kakara Pitha', labelOr: 'କାକରା ପିଠା', collectionSlug: 'kakara-pitha' },
+      { label: 'Poda Pitha', labelOr: 'ପୋଡ଼ ପିଠା', collectionSlug: 'poda-pitha' },
     ],
   },
   cards: [
     {
       id: 'kitchen-badi',
+      collectionSlug: 'phula-badi',
       categorySlug: 'badi',
       image: '/images/odia-badi.jpg',
       fallbackImage: '/images/traditional-pitha-platter.jpg',
@@ -55,6 +57,7 @@ export const ODIA_KITCHEN_SPOTLIGHT = {
     },
     {
       id: 'kitchen-pickles',
+      collectionSlug: 'heirloom-pickles',
       categorySlug: 'pickles',
       image: '/images/mango-pickle.jpg',
       fallbackImage: '/images/traditional-pitha-platter.jpg',
@@ -71,6 +74,8 @@ export const ODIA_KITCHEN_SPOTLIGHT = {
     },
   ],
   sweetsBanner: {
+    collectionSlug: 'odia-sweets',
+    categorySlug: 'sweets',
     image: '/images/chhena-poda.jpg',
     fallbackImage: '/images/traditional-pitha-platter.jpg',
     alt: 'Authentic Odia Sal-Leaf Chhena Poda, Rasabali, and Puri Khaja on a brass platter',

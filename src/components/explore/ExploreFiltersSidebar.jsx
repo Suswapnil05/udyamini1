@@ -18,6 +18,7 @@ const RATING_OPTIONS = [
  * Sticky left filter sidebar matching Stitch Main Marketplace desktop filters.
  */
 export function ExploreFiltersSidebar({
+  categories = EXPLORE_CATEGORIES,
   selectedCategory,
   onCategoryChange,
   selectedDistrict,
@@ -61,7 +62,7 @@ export function ExploreFiltersSidebar({
           className="min-h-[42px] rounded border border-outline-variant bg-surface-container-low px-gutter-sm py-gutter-xs text-body-md text-on-surface focus:border-primary focus:outline-none"
         >
           <option value="all">{t('filter_all_categories')}</option>
-          {EXPLORE_CATEGORIES.map((category) => (
+          {categories.map((category) => (
             <option key={category.id} value={category.id}>
               {isOr ? category.titleOr : category.title}
             </option>
