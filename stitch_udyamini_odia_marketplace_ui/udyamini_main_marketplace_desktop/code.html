@@ -1,0 +1,1238 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Explore All Products — Main Marketplace | UDYAMINI</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'warm-cream': '#FAF8F2',
+        'forest-green': '#234B38',
+        'terracotta': '#B96F50',
+        'mustard': '#D5AD61',
+        'dark-charcoal': '#292B27',
+        'primary': '#234B38',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#CEFBE0',
+        'on-primary-container': '#002113',
+        'secondary': '#8E4D30',
+        'on-secondary': '#FFFFFF',
+        'secondary-container': '#FFDBCE',
+        'on-secondary-container': '#370E00',
+        'tertiary': '#785915',
+        'on-tertiary': '#FFFFFF',
+        'tertiary-container': '#FFEFD7',
+        'on-tertiary-container': '#271900',
+        'surface': '#FAF8F2',
+        'surface-container-low': '#F1F1EB',
+        'surface-container': '#EBF3EB',
+        'surface-container-highest': '#E3E3DD',
+        'on-surface': '#292B27',
+        'on-surface-variant': '#464743',
+        'outline': '#717973',
+        'outline-variant': '#C1C8C2',
+        'error': '#BA1A1A',
+        'on-error': '#FFFFFF',
+        'success': '#264E3B',
+        'on-success': '#FFFFFF',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '48px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Crimson Pro"', 'sans-serif'],
+        'headline': ['"Crimson Pro"', 'sans-serif'],
+        'title': ['"Recursive"', 'sans-serif'],
+        'body': ['"Recursive"', 'sans-serif'],
+        'label': ['"Recursive"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['52px', { lineHeight: '58px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'headline-md': ['26px', { lineHeight: '32px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-lg': ['20px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'body-lg': ['17px', { lineHeight: '27px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['15px', { lineHeight: '23px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.15px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.25px', fontWeight: '500' }],
+        'odia-headline': ['28px', { lineHeight: '38px', letterSpacing: '0px', fontWeight: '600' }],
+        'odia-body': ['15px', { lineHeight: '25px', letterSpacing: '0px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '250ms',
+        'surface-exit': '180ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Crimson+Pro:ital,wght@0,500;0,600;0,700;1,500&amp;family=Noto+Sans+Oriya:wght@400;500;600;700&amp;family=Recursive:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+    [lang="or"] { font-family: 'Noto Sans Oriya', 'Recursive', sans-serif !important; }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased">
+  <div class="min-h-[1024px] flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Top Navigation Bar (Exact Shell Parity) -->
+    <header class="sticky top-0 z-30 bg-surface border-b border-outline-variant">
+      <div class="max-w-7xl mx-auto px-gutter-lg py-gutter-sm flex items-center justify-between gap-gutter-md">
+        <a href="../marketplace-home-desktop/MarketplaceHomeDesktop.html" class="flex items-center gap-gutter-sm shrink-0">
+          <span class="inline-flex items-center justify-center w-9 h-9 rounded-full bg-primary text-on-primary">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">spa</span>
+          </span>
+          <div class="flex flex-col">
+            <span data-design-text-token="title-lg" class="font-headline text-title-lg text-primary tracking-tight leading-none">UDYAMINI</span>
+            <span data-i18n="tagline_short" data-design-text-token="label-sm" class="font-label text-label-sm text-secondary">Odisha SHG Marketplace</span>
+          </div>
+        </a>
+
+        <nav aria-label="Primary navigation" class="hidden xl:flex items-center gap-gutter-md shrink-0">
+          <a href="../marketplace-home-desktop/MarketplaceHomeDesktop.html" data-i18n="nav_home" data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface hover:text-primary transition-colors duration-state-change">Home</a>
+          <a href="../odia-kitchen-desktop/OurOdiaKitchenDesktop.html" data-i18n="nav_kitchen" data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface hover:text-primary transition-colors duration-state-change">Our Odia Kitchen</a>
+          <a href="#" data-i18n="nav_shop" data-design-text-token="label-lg" class="font-label text-label-lg text-primary">Shop</a>
+          <a href="#trust" data-i18n="nav_about" data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface hover:text-primary transition-colors duration-state-change">About Us</a>
+          <a href="#makers" data-i18n="nav_shgs" data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface hover:text-primary transition-colors duration-state-change">Our SHGs</a>
+        </nav>
+
+        <!-- Search Bar -->
+        <!-- COMPONENT: searchbar-standard -->
+        <form data-component-id="searchbar-standard" data-component-type="searchbar" data-component-variant="standard" role="search" onsubmit="event.preventDefault();" class="hidden lg:flex items-center w-64 rounded-full border border-outline-variant bg-surface-container-low px-gutter-sm py-gutter-xs focus-within:border-primary">
+          <input type="search" aria-label="Search Odia foods, crafts, or SHGs" placeholder="Search pitha, pickle, ikat..." class="w-full bg-transparent border-none focus:ring-0 text-label-lg text-on-surface placeholder:text-on-surface-variant py-0">
+          <button type="submit" aria-label="Submit search" class="inline-flex items-center justify-center w-8 h-8 rounded-full bg-primary text-on-primary hover:opacity-90 shrink-0">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">search</span>
+          </button>
+        </form>
+
+        <div class="flex items-center gap-gutter-sm shrink-0">
+          <!-- Language Switcher -->
+          <div role="group" aria-label="Language switcher" class="inline-flex items-center rounded-full border border-outline-variant bg-surface-container-low p-gutter-xs">
+            <button id="lang-en" type="button" onclick="setLanguage(&#39;en&#39;)" class="px-gutter-sm py-gutter-xs rounded-full bg-primary text-on-primary font-label text-label-sm transition-colors duration-state-change">
+              <span data-design-text-token="label-sm">EN</span>
+            </button>
+            <button id="lang-or" type="button" onclick="setLanguage(&#39;or&#39;)" lang="or" class="px-gutter-sm py-gutter-xs rounded-full text-on-surface font-label text-label-sm hover:bg-surface-container transition-colors duration-state-change">
+              <span data-design-text-token="label-sm">ଓଡ଼ିଆ</span>
+            </button>
+          </div>
+
+          <a href="#login" data-i18n="nav_login" data-design-text-token="label-lg" class="hidden sm:inline-flex items-center justify-center px-gutter-md py-gutter-xs min-h-[40px] rounded border border-outline-variant bg-surface text-on-surface hover:bg-surface-container-low font-label text-label-lg transition-colors duration-state-change">
+            Login / Sign Up
+          </a>
+
+          <button type="button" aria-label="Open wishlist" class="inline-flex items-center justify-center w-10 h-10 rounded-full border border-outline-variant bg-surface text-on-surface hover:bg-surface-container-low transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">favorite</span>
+          </button>
+
+          <!-- COMPONENT: button-icon -->
+          <button id="basket-btn" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Open shopping cart" class="relative inline-flex items-center justify-center w-10 h-10 rounded-full border border-outline-variant bg-surface text-on-surface hover:bg-surface-container-low focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">shopping_cart</span>
+            <span id="basket-count" data-design-text-token="label-sm" class="absolute -top-1 -right-1 inline-flex items-center justify-center min-w-5 h-5 px-gutter-xs rounded-full bg-secondary text-on-secondary font-label text-label-sm tabular-nums">0</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main class="flex-1">
+      <!-- 1. MARKETPLACE HERO -->
+      <section class="max-w-7xl mx-auto px-gutter-lg py-section">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-center">
+          <div class="lg:col-span-7 flex flex-col gap-gutter-lg">
+            <div class="flex flex-wrap items-center gap-gutter-md">
+              <span data-design-text-token="label-sm" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-surface-container text-primary font-label text-label-sm">
+                <span class="material-symbols-outlined text-[16px]" aria-hidden="true">location_on</span> Made in Odisha
+              </span>
+              <span data-design-text-token="label-sm" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-surface-container text-primary font-label text-label-sm">
+                <span class="material-symbols-outlined text-[16px]" aria-hidden="true">diversity_1</span> Women-Led Businesses
+              </span>
+              <span data-design-text-token="label-sm" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-surface-container text-primary font-label text-label-sm">
+                <span class="material-symbols-outlined text-[16px]" aria-hidden="true">verified</span> Authentic Products
+              </span>
+            </div>
+
+            <h1 data-i18n="hero_title" data-design-text-token="display-lg" class="font-display text-display-lg text-on-surface text-balance">
+              Discover Local. Shop with Purpose.
+            </h1>
+
+            <p data-i18n="hero_subtitle" data-design-text-token="body-lg" class="font-body text-body-lg text-on-surface-variant max-w-prose text-pretty">
+              Explore authentic homemade products, traditional crafts and beautiful creations made by women entrepreneurs across Odisha.
+            </p>
+
+            <!-- Large Product Search Bar -->
+            <form data-component-id="searchbar-standard" data-component-type="searchbar" data-component-variant="standard" role="search" onsubmit="event.preventDefault(); applyFilters();" class="flex items-center w-full max-w-2xl rounded-full border border-outline-variant bg-surface-container-low px-gutter-md py-gutter-xs focus-within:border-primary">
+              <input id="hero-search-input" type="search" oninput="applyFilters()" aria-label="Search products, categories or SHGs" placeholder="Search products, categories or SHGs..." class="w-full bg-transparent border-none focus:ring-0 text-body-md text-on-surface placeholder:text-on-surface-variant">
+              <button type="submit" aria-label="Search marketplace" class="inline-flex items-center justify-center w-10 h-10 rounded-full bg-primary text-on-primary hover:opacity-90 shrink-0">
+                <span class="material-symbols-outlined text-[20px]" aria-hidden="true">search</span>
+              </button>
+            </form>
+          </div>
+
+          <div class="lg:col-span-5">
+            <figure class="bg-surface-container-low border border-outline-variant rounded-xl p-gutter-md flex flex-col gap-gutter-sm">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrDe3VE5Q7lEHqETW94Z4DFUN5P8cZuKGeUW3nPWPtLdJS1A4MiFLKmKDaqkjcIhJNj-sVDuLVXdbXQaJOPR5OfBoR3DtpzhUjVcP6fdYPKsVhFhXspW8Naau16ApIqqiZc2AdeDGTE0tWniFMVZLV7hDVeGtiOnVmDvwy5aTlqhZnqMOO_DRRIeckSFmr64bT8ui16WD_M9bDhRPJdAPyIsxNT19EFTdUftRof_sjGLonjMsvV48kzmGtuiIJE" alt="Women entrepreneurs in Odisha displaying traditional handloom, pithas, and handicrafts" class="w-full h-72 lg:h-80 object-cover rounded-lg">
+              <figcaption class="flex items-center justify-between gap-gutter-md px-gutter-xs">
+                <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface">Direct from Odisha’s SHG Workshops</span>
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-secondary">Food • Handloom • Craft</span>
+              </figcaption>
+            </figure>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. CATEGORY NAVIGATION (12 Bilingual Category Cards, Unique Images) -->
+      <section id="categories" class="bg-surface-container-low border-y border-outline-variant py-section">
+        <div class="max-w-7xl mx-auto px-gutter-lg flex flex-col gap-gutter-xl">
+          <div class="flex flex-col gap-gutter-xs">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-secondary uppercase tracking-wider">Browse by Category</span>
+            <h2 data-i18n="cat_heading" data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-surface">Shop All Categories</h2>
+          </div>
+
+          <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6 gap-gutter-md items-stretch">
+            <a href="#explore-products" onclick="selectCategoryFilter(&#39;food&#39;)" class="bg-surface border border-outline-variant hover:border-primary rounded-xl p-gutter-sm flex flex-col gap-gutter-xs transition-colors duration-state-change">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrA8mSB5xeym6we9ai1kslWyxS5tFDOAo5arY_-O87FczOgH-Y6jStN54wVGBxjcIzcu3UQiaaejp8jRniU8LBuMgfZQ1NIvoXQbqv4NJo9mC8fiuRCaWeTYimwqzfO0JhWL7p4VcldWl9pCpnHTA2wJXXEsUkNkLiNw6uqsenMEdedONIcVwQSTbOSwUguMe9rkrQh6Ge9Jfp57PlvSc1lg9du6hsA8_foiCA6TasJ4HzSdnwS0D2EunyyjrIblWoEJUZdk" alt="Traditional Food and Pitha" class="w-full h-24 object-cover rounded-lg">
+              <span data-design-text-token="title-md" class="font-title text-title-md text-on-surface leading-snug">Traditional Food &amp; Pitha</span>
+              <span lang="or" data-design-text-token="odia-body" class="text-odia-body text-secondary">ପାରମ୍ପରିକ ଖାଦ୍ୟ ଓ ପିଠା</span>
+            </a>
+
+            <a href="#explore-products" onclick="selectCategoryFilter(&#39;food&#39;)" class="bg-surface border border-outline-variant hover:border-primary rounded-xl p-gutter-sm flex flex-col gap-gutter-xs transition-colors duration-state-change">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrAmSJB0KNKkmbpsEdy7XFoGo5zSOYaeLE-ETvpQqzr3qxUFy64z8mDOxnWz5TttkbgWLHz8TzLc8GHHjpmhzmBoO0Pvwyg6Lb-GID1r9oSEC6a34QTF8zZwmFPbdnUdX4gQs4xe7f2UPn1KmHad0754VcKoIh2n6oknJ7ePpW2HOjZLsM1sf-RGcNMVxFgXXhaxS1--XXOZjvI2By96oGp2PPJpuCW53N3ubvAISZoDT4QWV5UIrGvnTYo" alt="Homemade Snacks" class="w-full h-24 object-cover rounded-lg">
+              <span data-design-text-token="title-md" class="font-title text-title-md text-on-surface leading-snug">Homemade Snacks</span>
+              <span lang="or" data-design-text-token="odia-body" class="text-odia-body text-secondary">ଘରୋଇ ଜଳଖିଆ</span>
+            </a>
+
+            <a href="#explore-products" onclick="selectCategoryFilter(&#39;food&#39;)" class="bg-surface border border-outline-variant hover:border-primary rounded-xl p-gutter-sm flex flex-col gap-gutter-xs transition-colors duration-state-change">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrArC2L1iUJEWH58V2SnsVwdJ2TWzynb_Fl5b8cjnG7mDfG0EXVbU5h0q2o8ftzmMhL6qFQO70MD477QQpchgYAEnYk0a0VY2gIDvqQDDPq3_fEimz5e1aUMx8SgcK6HvnKRh21lOaNGExbIk_wn46_N8uK-J8KVLC6lD3LcXqZw_hmWUnj0E3D1fvQR4AJPKdLldB1VJq0CCqHCrwFuipFPCAWLeBRKm9b4rVqky1kGn_2kF2LLB7Z2dItp" alt="Pickles and Preserves" class="w-full h-24 object-cover rounded-lg">
+              <span data-design-text-token="title-md" class="font-title text-title-md text-on-surface leading-snug">Pickles &amp; Preserves</span>
+              <span lang="or" data-design-text-token="odia-body" class="text-odia-body text-secondary">ଆଚାର ଓ ମୁରବା</span>
+            </a>
+
+            <a href="#explore-products" onclick="selectCategoryFilter(&#39;food&#39;)" class="bg-surface border border-outline-variant hover:border-primary rounded-xl p-gutter-sm flex flex-col gap-gutter-xs transition-colors duration-state-change">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrBwZbc5h5g5uYgIlzWX_0fiHMetLX8hw1BAEoAYAeQSJNSVXT_WyvlVR_fzvSAUhxgxyL_HNR1k8qZCAuYMUy90jtMHYkVMm3ECeltqsiJEyLrdkXN806mzfO_ll8gmH3jpCZo6_ZL3-2Co3JNK3JPgI_kVyxkPXGlOAzuk7gy0L_llWeojKNbX1qN8aAfHCG_1SdRNMNs4GGY-D_zyo2vxsNQYv3SfTbrgeS1TFDYv3WCkuDucg_9OBUVL_w" alt="Badi and Papad" class="w-full h-24 object-cover rounded-lg">
+              <span data-design-text-token="title-md" class="font-title text-title-md text-on-surface leading-snug">Badi &amp; Papad</span>
+              <span lang="or" data-design-text-token="odia-body" class="text-odia-body text-secondary">ବଡ଼ି ଓ ପାମ୍ପଡ଼</span>
+            </a>
+
+            <a href="#explore-products" onclick="selectCategoryFilter(&#39;food&#39;)" class="bg-surface border border-outline-variant hover:border-primary rounded-xl p-gutter-sm flex flex-col gap-gutter-xs transition-colors duration-state-change">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrDhUj-u0L5oImJev_GnHbeoLgjamwWS8uTmsoSfOy0I_wAg_wu6ML7NqQqyRuZL-_fmVVrZJrfJo13aneiKCZELvLdpgXwtruD7-Lj1vnxNAL28Xi4cFMyvDRjkE0JlS9j7rfjxW5R95zMLaP3JQBlqX1DwtSmm2k9uCRudmr8ESeGCN7BDMul-H7dkOWl1YiPBJhFEtAh-MIQEshjVx9WjB5y_19NXRGtCm8pRUgYhDkWegQs7EMUmSg" alt="Traditional Sweets" class="w-full h-24 object-cover rounded-lg">
+              <span data-design-text-token="title-md" class="font-title text-title-md text-on-surface leading-snug">Traditional Sweets</span>
+              <span lang="or" data-design-text-token="odia-body" class="text-odia-body text-secondary">ପାରମ୍ପରିକ ମିଠା</span>
+            </a>
+
+            <a href="#explore-products" onclick="selectCategoryFilter(&#39;organic&#39;)" class="bg-surface border border-outline-variant hover:border-primary rounded-xl p-gutter-sm flex flex-col gap-gutter-xs transition-colors duration-state-change">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrBGfhqknYPyyXuqQRtKTEP8fH7UfztsbX6T5UP0_DYW6sqcgS3KdJF_Vw0LBlCbIIsKNqUWNiN286IDmLSjW386Pb0dyWotVgDtOvenINZ6MeQ5q5cdVDlPhDwIgCInsyVcek3hn387wGxT5MDWcv__Tr_PmYRtaBko10uk68u-HddLOdUyRjPvhjffk3VmS3AY9vn-fiTYUwq46RSoKOg5aw1-VZbffcsAAUzz5F-OIX4IQo9B_sOfcD5cSWb_" alt="Organic Products" class="w-full h-24 object-cover rounded-lg">
+              <span data-design-text-token="title-md" class="font-title text-title-md text-on-surface leading-snug">Organic Products</span>
+              <span lang="or" data-design-text-token="odia-body" class="text-odia-body text-secondary">ଜୈବିକ ସାମଗ୍ରୀ</span>
+            </a>
+
+            <a href="#explore-products" onclick="selectCategoryFilter(&#39;organic&#39;)" class="bg-surface border border-outline-variant hover:border-primary rounded-xl p-gutter-sm flex flex-col gap-gutter-xs transition-colors duration-state-change">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrAJXi533pPrx-GRupziQXkXjgKrSLgb7xCcP-PpsKhBz3_FFGJx4yjpDNdlYSlYQPUtbjtuHRQBMpOVasMbBH8ljJMTyw13nz-qi1lX27L7xaMOGwu14tTUSXkWbPLU5wShFSSkUbSHfoSyEJGbuq5Dg1bo8KotlKbkz8QrjbOMEOzmmM8AdRrnjPzm78fFHPLPU_3YPEsN76mVuBXqx-rfh9_fSMu3zxr7tglg6WBvkF1y08Ji92zBN0Gl" alt="Spices and Pulses" class="w-full h-24 object-cover rounded-lg">
+              <span data-design-text-token="title-md" class="font-title text-title-md text-on-surface leading-snug">Spices &amp; Pulses</span>
+              <span lang="or" data-design-text-token="odia-body" class="text-odia-body text-secondary">ମସଲା ଓ ଡାଲି</span>
+            </a>
+
+            <a href="#explore-products" onclick="selectCategoryFilter(&#39;handloom&#39;)" class="bg-surface border border-outline-variant hover:border-primary rounded-xl p-gutter-sm flex flex-col gap-gutter-xs transition-colors duration-state-change">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrDEtP-oU0-x3HKAY8Rg8MEAIbTugJmcSLbgu0aeW9koNPYWQ1wDOg5UMtOqrocWv0cZbm-x9jqPmp6b-RoVfBQ4oQQV2k9uTWq-1KjuQ8XvjjFRsg4MhaQE9h-uc8VZlogW-v4T9q1Hrv5ONmARlKxIezPBUbvu1MqtSt1LT-y88W9r87ex--rcVdynrowg14Ihdk3QZ4mGRb3DjBr-Rk8MDystgjT7aQhJsM2L-hjNG2CsHfijDO-X1eV1jc4_qSGYN7E" alt="Handloom and Textiles" class="w-full h-24 object-cover rounded-lg">
+              <span data-design-text-token="title-md" class="font-title text-title-md text-on-surface leading-snug">Handloom &amp; Textiles</span>
+              <span lang="or" data-design-text-token="odia-body" class="text-odia-body text-secondary">ହସ୍ତତନ୍ତ ଓ ବସ୍ତ୍ର</span>
+            </a>
+
+            <a href="#explore-products" onclick="selectCategoryFilter(&#39;handicraft&#39;)" class="bg-surface border border-outline-variant hover:border-primary rounded-xl p-gutter-sm flex flex-col gap-gutter-xs transition-colors duration-state-change">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrCWFFEq-OyUv5EhHsrsqoKtotqG4nZysWRiI3rW822fDmJ5hbidV3U9qINENe-Xno745yOn8bGuiLmWS9uyzfA-o36Y5lUKlPRPwmHJWzh0ViW6WTJiR7mPdDHulGjne-H8Guxh4e4QlcmzBNkK3eyL4U9N4TYwcEEyzwYxpZgowQ1vcPae0P7lurErO7rkW6vWANuk1IyO5xNBC-EGVfYdzWUNzcTrqp-H9z5H8AlEOA8SruDAMlwjs9dxhzmUAwCu82U" alt="Pattachitra and Paintings" class="w-full h-24 object-cover rounded-lg">
+              <span data-design-text-token="title-md" class="font-title text-title-md text-on-surface leading-snug">Pattachitra &amp; Paintings</span>
+              <span lang="or" data-design-text-token="odia-body" class="text-odia-body text-secondary">ପଟ୍ଟଚିତ୍ର ଓ ଚିତ୍ରକଳା</span>
+            </a>
+
+            <a href="#explore-products" onclick="selectCategoryFilter(&#39;handicraft&#39;)" class="bg-surface border border-outline-variant hover:border-primary rounded-xl p-gutter-sm flex flex-col gap-gutter-xs transition-colors duration-state-change">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrAD1XITdGFrA1t6jVpWsRfuumCU13W4GdhhUiwkyAOH7uBigB8i41j6ixWk0X096-WA6wcXs6jwDGOt-6dXS9veF0p83Mk8kU7W23-hakuiRYjMQjI4MoGfHVUfWKNlAf6RPhxRrFWmRz_8N_goRtCL9EG-SPU71dg8_bZadDLIlzJz5YQ2D9kjpg5LtAn7fTt5Ft9iUeiPfBlOD5_kvN0JkU8qgnfeOxwlz535L9sKvmxpgCRhi7oWkU8ryzjS6t0S" alt="Handicrafts and Handmade Bags" class="w-full h-24 object-cover rounded-lg">
+              <span data-design-text-token="title-md" class="font-title text-title-md text-on-surface leading-snug">Handicrafts &amp; Bags</span>
+              <span lang="or" data-design-text-token="odia-body" class="text-odia-body text-secondary">ହସ୍ତଶିଳ୍ପ ଓ ବ୍ୟାଗ୍</span>
+            </a>
+
+            <a href="#explore-products" onclick="selectCategoryFilter(&#39;eco&#39;)" class="bg-surface border border-outline-variant hover:border-primary rounded-xl p-gutter-sm flex flex-col gap-gutter-xs transition-colors duration-state-change">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrA0Qmko5p4S7VFHxknaP-kiFzPMlpmtu0SPH57Iw2_lAyCL6mEl2Yebkb__6xJNJlzNQ2jLk6wCg9hq2433EpQviDhvdecxc8irbT9n6WWZ4zobkvPX47cqywQDnaio4KZI5Nx3bH4ojue63v4ASjEMVyczM1i6WlumYCSAYmWZm_hMuNbKp9B2GOeqc5HXVb0XPus_ZHS6S5ArwX4-yDsFya4XcZ4Ws9tJzwXZmYzBaTTpNkh9WfiUt84b-vGsDYI" alt="Eco-Friendly Household Products" class="w-full h-24 object-cover rounded-lg">
+              <span data-design-text-token="title-md" class="font-title text-title-md text-on-surface leading-snug">Eco-Friendly Household</span>
+              <span lang="or" data-design-text-token="odia-body" class="text-odia-body text-secondary">ପରିବେଶ ଅନୁକୂଳ ସାମଗ୍ରୀ</span>
+            </a>
+
+            <a href="#explore-products" onclick="selectCategoryFilter(&#39;eco&#39;)" class="bg-surface border border-outline-variant hover:border-primary rounded-xl p-gutter-sm flex flex-col gap-gutter-xs transition-colors duration-state-change">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrDITt6f6NSOrQTrqe706FetihinIlPDpdaFPBPb_PH_f19tzQIHKFWoas93TJmMLlaSYY2so15_Pvg2eju7hklfOQ0UcNmd3AsOBmjSqtO3koXdXmF0W6e4xuS0yvs8NbwWzMJyfzo_VgZ_Lqpn6cX9I4m6iNhu2noiYR8snpagm9Qkq3IKefibh0JqaMuNCDHITwFncG21mazZisxmHxkTfIRj889Li5zyIsX-fZz3Qw4SezweQUJXkOM4Dgpr104mOCpDBO4" alt="Sustainable Lifestyle Accessories" class="w-full h-24 object-cover rounded-lg">
+              <span data-design-text-token="title-md" class="font-title text-title-md text-on-surface leading-snug">Sustainable Lifestyle</span>
+              <span lang="or" data-design-text-token="odia-body" class="text-odia-body text-secondary">ସ୍ଥାୟୀ ଜୀବନଶୈଳୀ</span>
+            </a>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. FEATURED COLLECTIONS (5 Balanced Horizontal Collection Banners) -->
+      <section id="featured-collections" class="max-w-7xl mx-auto px-gutter-lg py-section">
+        <div class="flex flex-col gap-gutter-xs mb-gutter-xl">
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-secondary uppercase tracking-wider">Curated Showcases</span>
+          <h2 data-i18n="collections_heading" data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-surface">Featured Collections</h2>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-gutter-lg">
+          <!-- 1. Handloom Heritage (Hero Banner) -->
+          <article class="lg:col-span-2 bg-secondary-container border border-outline-variant rounded-xl overflow-hidden grid grid-cols-1 md:grid-cols-12 items-stretch">
+            <div class="md:col-span-5">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrDEtP-oU0-x3HKAY8Rg8MEAIbTugJmcSLbgu0aeW9koNPYWQ1wDOg5UMtOqrocWv0cZbm-x9jqPmp6b-RoVfBQ4oQQV2k9uTWq-1KjuQ8XvjjFRsg4MhaQE9h-uc8VZlogW-v4T9q1Hrv5ONmARlKxIezPBUbvu1MqtSt1LT-y88W9r87ex--rcVdynrowg14Ihdk3QZ4mGRb3DjBr-Rk8MDystgjT7aQhJsM2L-hjNG2CsHfijDO-X1eV1jc4_qSGYN7E" alt="Handloom Heritage Sambalpuri Sarees and Ikat Fabrics" class="w-full h-56 md:h-full object-cover">
+            </div>
+            <div class="md:col-span-7 p-gutter-xl flex flex-col justify-between gap-gutter-md">
+              <div class="flex flex-col gap-gutter-xs">
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-secondary-container uppercase tracking-wider">Weavers of Odisha</span>
+                <h3 data-design-text-token="headline-md" class="font-headline text-headline-md text-on-secondary-container">Handloom Heritage</h3>
+                <p data-design-text-token="body-md" class="font-body text-body-md text-on-secondary-container">Handwoven Sambalpuri Pasapalli sarees, Kotpad Ikat fabrics, and natural-dyed textiles crafted on village looms.</p>
+              </div>
+              <a href="#explore-products" onclick="selectCategoryFilter(&#39;handloom&#39;)" class="inline-flex items-center gap-gutter-xs self-start px-gutter-md py-gutter-sm min-h-[40px] rounded bg-primary text-on-primary font-label text-label-lg">
+                <span>Browse Handloom</span>
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_forward</span>
+              </a>
+            </div>
+          </article>
+
+          <!-- 2. Odisha's Traditional Treasures -->
+          <article class="bg-tertiary-container border border-outline-variant rounded-xl overflow-hidden grid grid-cols-1 sm:grid-cols-12 items-stretch">
+            <div class="sm:col-span-5">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrCbuBXy9PmMHPGU_ugJU1sS7lUGQ_IyA4JBhdRW86okYyvCzRFd3rT0wPfB7wNc8bdO7ErVoa-MPXp7wodVkPc3pwuoOjWvXZlVKlR9DdgbXLDaLsMhDif5elBZESRTg_0f8bW3SskMO-YobC2tY1oz-G_e8P5lmrALA5IOTqk4gsThcjQsYD38bAlOUE02nYjxg8CBa1IHQLPy6UuKgIy_dUoFEVXDvwY1tzCiKpw5uw9BGQ" alt="Odisha&#39;s Traditional Treasures" class="w-full h-44 sm:h-full object-cover">
+            </div>
+            <div class="sm:col-span-7 p-gutter-lg flex flex-col justify-between gap-gutter-sm">
+              <div class="flex flex-col gap-gutter-xs">
+                <h3 data-design-text-token="title-lg" class="font-headline text-title-lg text-on-tertiary-container">Odisha&#39;s Traditional Treasures</h3>
+                <p data-design-text-token="body-md" class="font-body text-body-md text-on-tertiary-container">Arisa Pitha, sun-cured mango pickles, and heirloom Phula Badi.</p>
+              </div>
+              <a href="#explore-products" onclick="selectCategoryFilter(&#39;food&#39;)" class="inline-flex items-center gap-gutter-xs font-label text-label-lg text-on-tertiary-container hover:underline">
+                <span>Browse Traditional Food</span>
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_forward</span>
+              </a>
+            </div>
+          </article>
+
+          <!-- 3. Handmade with Love -->
+          <article class="bg-surface-container-low border border-outline-variant rounded-xl overflow-hidden grid grid-cols-1 sm:grid-cols-12 items-stretch">
+            <div class="sm:col-span-5">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrCWFFEq-OyUv5EhHsrsqoKtotqG4nZysWRiI3rW822fDmJ5hbidV3U9qINENe-Xno745yOn8bGuiLmWS9uyzfA-o36Y5lUKlPRPwmHJWzh0ViW6WTJiR7mPdDHulGjne-H8Guxh4e4QlcmzBNkK3eyL4U9N4TYwcEEyzwYxpZgowQ1vcPae0P7lurErO7rkW6vWANuk1IyO5xNBC-EGVfYdzWUNzcTrqp-H9z5H8AlEOA8SruDAMlwjs9dxhzmUAwCu82U" alt="Handmade with Love" class="w-full h-44 sm:h-full object-cover">
+            </div>
+            <div class="sm:col-span-7 p-gutter-lg flex flex-col justify-between gap-gutter-sm">
+              <div class="flex flex-col gap-gutter-xs">
+                <h3 data-design-text-token="title-lg" class="font-headline text-title-lg text-on-surface">Handmade with Love</h3>
+                <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">Pattachitra paintings, Sabai grass baskets, and handmade Ikat bags.</p>
+              </div>
+              <a href="#explore-products" onclick="selectCategoryFilter(&#39;handicraft&#39;)" class="inline-flex items-center gap-gutter-xs font-label text-label-lg text-primary hover:underline">
+                <span>Browse Handicrafts</span>
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_forward</span>
+              </a>
+            </div>
+          </article>
+
+          <!-- 4. Organic & Natural -->
+          <article class="bg-primary-container border border-outline-variant rounded-xl overflow-hidden grid grid-cols-1 sm:grid-cols-12 items-stretch">
+            <div class="sm:col-span-5">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrBGfhqknYPyyXuqQRtKTEP8fH7UfztsbX6T5UP0_DYW6sqcgS3KdJF_Vw0LBlCbIIsKNqUWNiN286IDmLSjW386Pb0dyWotVgDtOvenINZ6MeQ5q5cdVDlPhDwIgCInsyVcek3hn387wGxT5MDWcv__Tr_PmYRtaBko10uk68u-HddLOdUyRjPvhjffk3VmS3AY9vn-fiTYUwq46RSoKOg5aw1-VZbffcsAAUzz5F-OIX4IQo9B_sOfcD5cSWb_" alt="Organic and Natural" class="w-full h-44 sm:h-full object-cover">
+            </div>
+            <div class="sm:col-span-7 p-gutter-lg flex flex-col justify-between gap-gutter-sm">
+              <div class="flex flex-col gap-gutter-xs">
+                <h3 data-design-text-token="title-lg" class="font-headline text-title-lg text-on-primary-container">Organic &amp; Natural</h3>
+                <p data-design-text-token="body-md" class="font-body text-body-md text-on-primary-container">Koraput pulses, wild forest honey, stone-ground spices, and millets.</p>
+              </div>
+              <a href="#explore-products" onclick="selectCategoryFilter(&#39;organic&#39;)" class="inline-flex items-center gap-gutter-xs font-label text-label-lg text-on-primary-container hover:underline">
+                <span>Browse Organic</span>
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_forward</span>
+              </a>
+            </div>
+          </article>
+
+          <!-- 5. Sustainable Living & Gifts -->
+          <article class="bg-surface-container border border-outline-variant rounded-xl overflow-hidden grid grid-cols-1 sm:grid-cols-12 items-stretch">
+            <div class="sm:col-span-5">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrA0Qmko5p4S7VFHxknaP-kiFzPMlpmtu0SPH57Iw2_lAyCL6mEl2Yebkb__6xJNJlzNQ2jLk6wCg9hq2433EpQviDhvdecxc8irbT9n6WWZ4zobkvPX47cqywQDnaio4KZI5Nx3bH4ojue63v4ASjEMVyczM1i6WlumYCSAYmWZm_hMuNbKp9B2GOeqc5HXVb0XPus_ZHS6S5ArwX4-yDsFya4XcZ4Ws9tJzwXZmYzBaTTpNkh9WfiUt84b-vGsDYI" alt="Sustainable Living and Gifts from Odisha" class="w-full h-44 sm:h-full object-cover">
+            </div>
+            <div class="sm:col-span-7 p-gutter-lg flex flex-col justify-between gap-gutter-sm">
+              <div class="flex flex-col gap-gutter-xs">
+                <h3 data-design-text-token="title-lg" class="font-headline text-title-lg text-on-surface">Gifts from Odisha • Sustainable</h3>
+                <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">Eco-friendly bamboo household sets and terracotta lifestyle accessories.</p>
+              </div>
+              <a href="#explore-products" onclick="selectCategoryFilter(&#39;eco&#39;)" class="inline-flex items-center gap-gutter-xs font-label text-label-lg text-primary hover:underline">
+                <span>Browse Sustainable</span>
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_forward</span>
+              </a>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <!-- 4. MAIN PRODUCT MARKETPLACE (Sidebar Filters + 4-Col Balanced 12-Product Grid) -->
+      <section id="explore-products" class="bg-surface-container-low border-y border-outline-variant py-section">
+        <div class="max-w-7xl mx-auto px-gutter-lg grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-start">
+
+          <!-- Left Sidebar Filters -->
+          <aside aria-label="Product filters" class="lg:col-span-3 bg-surface border border-outline-variant rounded-xl p-gutter-lg flex flex-col gap-gutter-lg">
+            <div class="flex items-center justify-between pb-gutter-sm border-b border-outline-variant">
+              <h2 data-design-text-token="title-lg" class="font-headline text-title-lg text-on-surface">Filters</h2>
+              <button type="button" onclick="resetFilters()" class="font-label text-label-sm text-primary hover:underline">Reset All</button>
+            </div>
+
+            <!-- Category Filter -->
+            <div class="flex flex-col gap-gutter-xs">
+              <label for="filter-category" data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Product Category</label>
+              <select id="filter-category" onchange="applyFilters()" class="rounded border border-outline-variant bg-surface-container-low text-body-md text-on-surface">
+                <option value="all">All Categories</option>
+                <option value="food">Traditional Food</option>
+                <option value="handloom">Handloom &amp; Textiles</option>
+                <option value="handicraft">Handicrafts &amp; Bags</option>
+                <option value="organic">Organic Products</option>
+                <option value="eco">Sustainable Lifestyle</option>
+              </select>
+            </div>
+
+            <!-- District Filter -->
+            <div class="flex flex-col gap-gutter-xs">
+              <label for="filter-district" data-design-text-token="title-md" class="font-title text-title-md text-on-surface">District</label>
+              <select id="filter-district" onchange="applyFilters()" class="rounded border border-outline-variant bg-surface-container-low text-body-md text-on-surface">
+                <option value="all">All Odisha Districts</option>
+                <option value="Puri">Puri</option>
+                <option value="Cuttack">Cuttack</option>
+                <option value="Khordha">Khordha</option>
+                <option value="Sambalpur">Sambalpur</option>
+                <option value="Balasore">Balasore</option>
+                <option value="Mayurbhanj">Mayurbhanj</option>
+                <option value="Koraput">Koraput</option>
+              </select>
+            </div>
+
+            <!-- Price Range Filter -->
+            <div class="flex flex-col gap-gutter-xs">
+              <span data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Price Range</span>
+              <label class="inline-flex items-center gap-gutter-sm text-body-md text-on-surface-variant">
+                <input type="radio" name="price" value="all" checked onchange="applyFilters()" class="text-primary focus:ring-primary"> All Prices
+              </label>
+              <label class="inline-flex items-center gap-gutter-sm text-body-md text-on-surface-variant">
+                <input type="radio" name="price" value="under300" onchange="applyFilters()" class="text-primary focus:ring-primary"> Under ₹300
+              </label>
+              <label class="inline-flex items-center gap-gutter-sm text-body-md text-on-surface-variant">
+                <input type="radio" name="price" value="300to700" onchange="applyFilters()" class="text-primary focus:ring-primary"> ₹300 – ₹700
+              </label>
+              <label class="inline-flex items-center gap-gutter-sm text-body-md text-on-surface-variant">
+                <input type="radio" name="price" value="above700" onchange="applyFilters()" class="text-primary focus:ring-primary"> ₹700+
+              </label>
+            </div>
+
+            <!-- Availability Filter -->
+            <div class="flex flex-col gap-gutter-xs">
+              <span data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Product Availability</span>
+              <label class="inline-flex items-center gap-gutter-sm text-body-md text-on-surface-variant">
+                <input type="checkbox" id="avail-mto" checked onchange="applyFilters()" class="rounded text-primary focus:ring-primary"> Made-to-Order
+              </label>
+              <label class="inline-flex items-center gap-gutter-sm text-body-md text-on-surface-variant">
+                <input type="checkbox" id="avail-instock" checked onchange="applyFilters()" class="rounded text-primary focus:ring-primary"> In-Stock
+              </label>
+            </div>
+
+            <!-- Customer Rating Filter -->
+            <div class="flex flex-col gap-gutter-xs">
+              <span data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Customer Rating</span>
+              <label class="inline-flex items-center gap-gutter-sm text-body-md text-on-surface-variant">
+                <input type="radio" name="rating" value="0" checked onchange="applyFilters()" class="text-primary focus:ring-primary"> All Ratings
+              </label>
+              <label class="inline-flex items-center gap-gutter-sm text-body-md text-on-surface-variant">
+                <input type="radio" name="rating" value="4.8" onchange="applyFilters()" class="text-primary focus:ring-primary"> 4.8★ &amp; above
+              </label>
+            </div>
+          </aside>
+
+          <!-- Main Product Listing Area -->
+          <div class="lg:col-span-9 flex flex-col gap-gutter-lg">
+            <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-gutter-md">
+              <div class="flex flex-col gap-gutter-xs">
+                <h2 data-i18n="explore_heading" data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-surface">Explore All Products</h2>
+                <span id="product-count" data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant tabular-nums">Showing 12 of 12 illustrative sample products</span>
+              </div>
+
+              <div class="flex items-center gap-gutter-sm">
+                <label for="sort-select" data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface-variant">Sort:</label>
+                <select id="sort-select" onchange="sortProducts()" class="rounded border border-outline-variant bg-surface text-label-lg text-on-surface py-gutter-xs px-gutter-sm">
+                  <option value="popular">Popular</option>
+                  <option value="newest">Newest</option>
+                  <option value="price-asc">Price Low to High</option>
+                  <option value="price-desc">Price High to Low</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- 4-Column Desktop Product Grid (12 Unique Products, Balanced Categories) -->
+            <div id="product-grid" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-gutter-md items-stretch">
+              <!-- 1. Traditional Food: Arisa Pitha -->
+              <article data-category="food" data-district="Puri" data-price="280" data-avail="mto" data-rating="4.9" data-order="1" class="market-product h-full flex flex-col justify-between bg-surface border border-outline-variant rounded-xl p-gutter-md gap-gutter-sm">
+                <div class="flex flex-col gap-gutter-sm">
+                  <div class="relative">
+                    <img src="https://lh3.googleusercontent.com/aida/ALJJyrCbuBXy9PmMHPGU_ugJU1sS7lUGQ_IyA4JBhdRW86okYyvCzRFd3rT0wPfB7wNc8bdO7ErVoa-MPXp7wodVkPc3pwuoOjWvXZlVKlR9DdgbXLDaLsMhDif5elBZESRTg_0f8bW3SskMO-YobC2tY1oz-G_e8P5lmrALA5IOTqk4gsThcjQsYD38bAlOUE02nYjxg8CBa1IHQLPy6UuKgIy_dUoFEVXDvwY1tzCiKpw5uw9BGQ" alt="Sesame Arisa Pitha" class="w-full h-40 object-cover rounded-lg">
+                    <span data-design-text-token="label-sm" class="absolute top-gutter-xs left-gutter-xs inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-tertiary text-on-tertiary font-label text-label-sm">
+                      <span class="material-symbols-outlined text-[14px]" aria-hidden="true">schedule</span> Made-to-Order
+                    </span>
+                    <button type="button" onclick="toggleWishlist(this)" aria-label="Add to wishlist" class="absolute top-gutter-xs right-gutter-xs inline-flex items-center justify-center w-8 h-8 rounded-full bg-surface text-on-surface border border-outline-variant hover:text-secondary">
+                      <span class="material-symbols-outlined text-[18px]" aria-hidden="true">favorite</span>
+                    </button>
+                  </div>
+                  <div class="flex items-center justify-between gap-gutter-xs">
+                    <span data-design-text-token="label-sm" class="font-label text-label-sm text-secondary">Traditional Food</span>
+                    <span data-design-text-token="label-sm" class="inline-flex items-center gap-gutter-xs font-label text-label-sm text-on-surface tabular-nums shrink-0">★ 4.9</span>
+                  </div>
+                  <div>
+                    <h3 data-design-text-token="title-md" class="font-headline text-title-md text-on-surface">Sesame Arisa Pitha</h3>
+                    <span lang="or" data-design-text-token="odia-body" class="text-odia-body text-secondary">ରାଶି ଆରିସା ପିଠା</span>
+                  </div>
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Sample Kitchen SHG • Puri</span>
+                </div>
+                <footer class="flex items-center justify-between pt-gutter-sm border-t border-outline-variant">
+                  <span data-design-text-token="title-md" class="font-title text-title-md text-on-surface tabular-nums">₹280</span>
+                  <button type="button" onclick="addToBasket()" class="px-gutter-sm py-gutter-xs min-h-[36px] rounded bg-primary text-on-primary hover:opacity-90 font-label text-label-sm">
+                    <span data-i18n="add_cart" data-design-text-token="label-sm">Add to Cart</span>
+                  </button>
+                </footer>
+              </article>
+
+              <!-- 2. Handloom: Sambalpuri Saree -->
+              <article data-category="handloom" data-district="Sambalpur" data-price="3450" data-avail="mto" data-rating="5.0" data-order="2" class="market-product h-full flex flex-col justify-between bg-surface border border-outline-variant rounded-xl p-gutter-md gap-gutter-sm">
+                <div class="flex flex-col gap-gutter-sm">
+                  <div class="relative">
+                    <img src="https://lh3.googleusercontent.com/aida/ALJJyrDEtP-oU0-x3HKAY8Rg8MEAIbTugJmcSLbgu0aeW9koNPYWQ1wDOg5UMtOqrocWv0cZbm-x9jqPmp6b-RoVfBQ4oQQV2k9uTWq-1KjuQ8XvjjFRsg4MhaQE9h-uc8VZlogW-v4T9q1Hrv5ONmARlKxIezPBUbvu1MqtSt1LT-y88W9r87ex--rcVdynrowg14Ihdk3QZ4mGRb3DjBr-Rk8MDystgjT7aQhJsM2L-hjNG2CsHfijDO-X1eV1jc4_qSGYN7E" alt="Sambalpuri Pasapalli Saree" class="w-full h-40 object-cover rounded-lg">
+                    <span data-design-text-token="label-sm" class="absolute top-gutter-xs left-gutter-xs inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-tertiary text-on-tertiary font-label text-label-sm">
+                      <span class="material-symbols-outlined text-[14px]" aria-hidden="true">schedule</span> Made-to-Order
+                    </span>
+                    <button type="button" onclick="toggleWishlist(this)" aria-label="Add to wishlist" class="absolute top-gutter-xs right-gutter-xs inline-flex items-center justify-center w-8 h-8 rounded-full bg-surface text-on-surface border border-outline-variant hover:text-secondary">
+                      <span class="material-symbols-outlined text-[18px]" aria-hidden="true">favorite</span>
+                    </button>
+                  </div>
+                  <div class="flex items-center justify-between gap-gutter-xs">
+                    <span data-design-text-token="label-sm" class="font-label text-label-sm text-secondary">Handloom</span>
+                    <span data-design-text-token="label-sm" class="inline-flex items-center gap-gutter-xs font-label text-label-sm text-on-surface tabular-nums shrink-0">★ 5.0</span>
+                  </div>
+                  <div>
+                    <h3 data-design-text-token="title-md" class="font-headline text-title-md text-on-surface">Sambalpuri Saree</h3>
+                    <span lang="or" data-design-text-token="odia-body" class="text-odia-body text-secondary">ସମ୍ବଲପୁରୀ ଶାଢ଼ୀ</span>
+                  </div>
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Sample Loom SHG • Sambalpur</span>
+                </div>
+                <footer class="flex items-center justify-between pt-gutter-sm border-t border-outline-variant">
+                  <span data-design-text-token="title-md" class="font-title text-title-md text-on-surface tabular-nums">₹3,450</span>
+                  <button type="button" onclick="addToBasket()" class="px-gutter-sm py-gutter-xs min-h-[36px] rounded bg-primary text-on-primary hover:opacity-90 font-label text-label-sm">
+                    <span data-i18n="add_cart" data-design-text-token="label-sm">Add to Cart</span>
+                  </button>
+                </footer>
+              </article>
+
+              <!-- 3. Handicrafts: Pattachitra Painting -->
+              <article data-category="handicraft" data-district="Puri" data-price="1150" data-avail="mto" data-rating="4.9" data-order="3" class="market-product h-full flex flex-col justify-between bg-surface border border-outline-variant rounded-xl p-gutter-md gap-gutter-sm">
+                <div class="flex flex-col gap-gutter-sm">
+                  <div class="relative">
+                    <img src="https://lh3.googleusercontent.com/aida/ALJJyrCWFFEq-OyUv5EhHsrsqoKtotqG4nZysWRiI3rW822fDmJ5hbidV3U9qINENe-Xno745yOn8bGuiLmWS9uyzfA-o36Y5lUKlPRPwmHJWzh0ViW6WTJiR7mPdDHulGjne-H8Guxh4e4QlcmzBNkK3eyL4U9N4TYwcEEyzwYxpZgowQ1vcPae0P7lurErO7rkW6vWANuk1IyO5xNBC-EGVfYdzWUNzcTrqp-H9z5H8AlEOA8SruDAMlwjs9dxhzmUAwCu82U" alt="Pattachitra Painting" class="w-full h-40 object-cover rounded-lg">
+                    <span data-design-text-token="label-sm" class="absolute top-gutter-xs left-gutter-xs inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-tertiary text-on-tertiary font-label text-label-sm">
+                      <span class="material-symbols-outlined text-[14px]" aria-hidden="true">schedule</span> Made-to-Order
+                    </span>
+                    <button type="button" onclick="toggleWishlist(this)" aria-label="Add to wishlist" class="absolute top-gutter-xs right-gutter-xs inline-flex items-center justify-center w-8 h-8 rounded-full bg-surface text-on-surface border border-outline-variant hover:text-secondary">
+                      <span class="material-symbols-outlined text-[18px]" aria-hidden="true">favorite</span>
+                    </button>
+                  </div>
+                  <div class="flex items-center justify-between gap-gutter-xs">
+                    <span data-design-text-token="label-sm" class="font-label text-label-sm text-secondary">Handicrafts</span>
+                    <span data-design-text-token="label-sm" class="inline-flex items-center gap-gutter-xs font-label text-label-sm text-on-surface tabular-nums shrink-0">★ 4.9</span>
+                  </div>
+                  <div>
+                    <h3 data-design-text-token="title-md" class="font-headline text-title-md text-on-surface">Pattachitra Painting</h3>
+                    <span lang="or" data-design-text-token="odia-body" class="text-odia-body text-secondary">ପଟ୍ଟଚିତ୍ର କଳା</span>
+                  </div>
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Sample Craft SHG • Puri</span>
+                </div>
+                <footer class="flex items-center justify-between pt-gutter-sm border-t border-outline-variant">
+                  <span data-design-text-token="title-md" class="font-title text-title-md text-on-surface tabular-nums">₹1,150</span>
+                  <button type="button" onclick="addToBasket()" class="px-gutter-sm py-gutter-xs min-h-[36px] rounded bg-primary text-on-primary hover:opacity-90 font-label text-label-sm">
+                    <span data-i18n="add_cart" data-design-text-token="label-sm">Add to Cart</span>
+                  </button>
+                </footer>
+              </article>
+
+              <!-- 4. Organic: Pulses & Wild Honey -->
+              <article data-category="organic" data-district="Koraput" data-price="420" data-avail="instock" data-rating="4.9" data-order="4" class="market-product h-full flex flex-col justify-between bg-surface border border-outline-variant rounded-xl p-gutter-md gap-gutter-sm">
+                <div class="flex flex-col gap-gutter-sm">
+                  <div class="relative">
+                    <img src="https://lh3.googleusercontent.com/aida/ALJJyrBGfhqknYPyyXuqQRtKTEP8fH7UfztsbX6T5UP0_DYW6sqcgS3KdJF_Vw0LBlCbIIsKNqUWNiN286IDmLSjW386Pb0dyWotVgDtOvenINZ6MeQ5q5cdVDlPhDwIgCInsyVcek3hn387wGxT5MDWcv__Tr_PmYRtaBko10uk68u-HddLOdUyRjPvhjffk3VmS3AY9vn-fiTYUwq46RSoKOg5aw1-VZbffcsAAUzz5F-OIX4IQo9B_sOfcD5cSWb_" alt="Koraput Wild Honey and Pulses" class="w-full h-40 object-cover rounded-lg">
+                    <span data-design-text-token="label-sm" class="absolute top-gutter-xs left-gutter-xs inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-primary-container text-on-primary-container border border-primary/20 font-label text-label-sm">
+                      <span class="material-symbols-outlined text-[14px]" aria-hidden="true">check_circle</span> In-Stock
+                    </span>
+                    <button type="button" onclick="toggleWishlist(this)" aria-label="Add to wishlist" class="absolute top-gutter-xs right-gutter-xs inline-flex items-center justify-center w-8 h-8 rounded-full bg-surface text-on-surface border border-outline-variant hover:text-secondary">
+                      <span class="material-symbols-outlined text-[18px]" aria-hidden="true">favorite</span>
+                    </button>
+                  </div>
+                  <div class="flex items-center justify-between gap-gutter-xs">
+                    <span data-design-text-token="label-sm" class="font-label text-label-sm text-secondary">Organic Products</span>
+                    <span data-design-text-token="label-sm" class="inline-flex items-center gap-gutter-xs font-label text-label-sm text-on-surface tabular-nums shrink-0">★ 4.9</span>
+                  </div>
+                  <div>
+                    <h3 data-design-text-token="title-md" class="font-headline text-title-md text-on-surface">Wild Honey &amp; Pulses</h3>
+                    <span lang="or" data-design-text-token="odia-body" class="text-odia-body text-secondary">ଜଙ୍ଗଲୀ ମହୁ ଓ ଡାଲି</span>
+                  </div>
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Sample Highland SHG • Koraput</span>
+                </div>
+                <footer class="flex items-center justify-between pt-gutter-sm border-t border-outline-variant">
+                  <span data-design-text-token="title-md" class="font-title text-title-md text-on-surface tabular-nums">₹420</span>
+                  <button type="button" onclick="addToBasket()" class="px-gutter-sm py-gutter-xs min-h-[36px] rounded bg-primary text-on-primary hover:opacity-90 font-label text-label-sm">
+                    <span data-i18n="add_cart" data-design-text-token="label-sm">Add to Cart</span>
+                  </button>
+                </footer>
+              </article>
+
+              <!-- 5. Sustainable: Bamboo & Coir Home Set -->
+              <article data-category="eco" data-district="Mayurbhanj" data-price="560" data-avail="instock" data-rating="4.8" data-order="5" class="market-product h-full flex flex-col justify-between bg-surface border border-outline-variant rounded-xl p-gutter-md gap-gutter-sm">
+                <div class="flex flex-col gap-gutter-sm">
+                  <div class="relative">
+                    <img src="https://lh3.googleusercontent.com/aida/ALJJyrA0Qmko5p4S7VFHxknaP-kiFzPMlpmtu0SPH57Iw2_lAyCL6mEl2Yebkb__6xJNJlzNQ2jLk6wCg9hq2433EpQviDhvdecxc8irbT9n6WWZ4zobkvPX47cqywQDnaio4KZI5Nx3bH4ojue63v4ASjEMVyczM1i6WlumYCSAYmWZm_hMuNbKp9B2GOeqc5HXVb0XPus_ZHS6S5ArwX4-yDsFya4XcZ4Ws9tJzwXZmYzBaTTpNkh9WfiUt84b-vGsDYI" alt="Eco-friendly Bamboo Home Set" class="w-full h-40 object-cover rounded-lg">
+                    <span data-design-text-token="label-sm" class="absolute top-gutter-xs left-gutter-xs inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-primary-container text-on-primary-container border border-primary/20 font-label text-label-sm">
+                      <span class="material-symbols-outlined text-[14px]" aria-hidden="true">check_circle</span> In-Stock
+                    </span>
+                    <button type="button" onclick="toggleWishlist(this)" aria-label="Add to wishlist" class="absolute top-gutter-xs right-gutter-xs inline-flex items-center justify-center w-8 h-8 rounded-full bg-surface text-on-surface border border-outline-variant hover:text-secondary">
+                      <span class="material-symbols-outlined text-[18px]" aria-hidden="true">favorite</span>
+                    </button>
+                  </div>
+                  <div class="flex items-center justify-between gap-gutter-xs">
+                    <span data-design-text-token="label-sm" class="font-label text-label-sm text-secondary">Sustainable</span>
+                    <span data-design-text-token="label-sm" class="inline-flex items-center gap-gutter-xs font-label text-label-sm text-on-surface tabular-nums shrink-0">★ 4.8</span>
+                  </div>
+                  <div>
+                    <h3 data-design-text-token="title-md" class="font-headline text-title-md text-on-surface">Bamboo Homeware Set</h3>
+                    <span lang="or" data-design-text-token="odia-body" class="text-odia-body text-secondary">ବାଉଁଶ ଘରୋଇ ସାମଗ୍ରୀ</span>
+                  </div>
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Sample Eco SHG • Mayurbhanj</span>
+                </div>
+                <footer class="flex items-center justify-between pt-gutter-sm border-t border-outline-variant">
+                  <span data-design-text-token="title-md" class="font-title text-title-md text-on-surface tabular-nums">₹560</span>
+                  <button type="button" onclick="addToBasket()" class="px-gutter-sm py-gutter-xs min-h-[36px] rounded bg-primary text-on-primary hover:opacity-90 font-label text-label-sm">
+                    <span data-i18n="add_cart" data-design-text-token="label-sm">Add to Cart</span>
+                  </button>
+                </footer>
+              </article>
+
+              <!-- 6. Handloom: Kotpad & Ikat Fabric -->
+              <article data-category="handloom" data-district="Koraput" data-price="980" data-avail="instock" data-rating="4.9" data-order="6" class="market-product h-full flex flex-col justify-between bg-surface border border-outline-variant rounded-xl p-gutter-md gap-gutter-sm">
+                <div class="flex flex-col gap-gutter-sm">
+                  <div class="relative">
+                    <img src="https://lh3.googleusercontent.com/aida/ALJJyrB0ir_o5pI7Ao41mx_sIBXbDCsSs7BkP7KwvzqE4lC_GsKVDTqltQDQgub8WGVm28MpUG-EenV5gLnUPExfNPnKYPgcAFsyb0ug98zZMlsiUDb5x1fjNJQbVK-mH92A1JVGo6FX_2akEO7M5HTaYzEFgaDjKJpq-MnzFt-MpWiSYOmDKxJVlch5n0Fu4vai_r29QYyepOzHka6mZkBT3zncjoADWtBSjREggnaBfUic5FJMWvmhpGyK6nsHL2Zj" alt="Handwoven Ikat Cotton Fabric" class="w-full h-40 object-cover rounded-lg">
+                    <span data-design-text-token="label-sm" class="absolute top-gutter-xs left-gutter-xs inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-primary-container text-on-primary-container border border-primary/20 font-label text-label-sm">
+                      <span class="material-symbols-outlined text-[14px]" aria-hidden="true">check_circle</span> In-Stock
+                    </span>
+                    <button type="button" onclick="toggleWishlist(this)" aria-label="Add to wishlist" class="absolute top-gutter-xs right-gutter-xs inline-flex items-center justify-center w-8 h-8 rounded-full bg-surface text-on-surface border border-outline-variant hover:text-secondary">
+                      <span class="material-symbols-outlined text-[18px]" aria-hidden="true">favorite</span>
+                    </button>
+                  </div>
+                  <div class="flex items-center justify-between gap-gutter-xs">
+                    <span data-design-text-token="label-sm" class="font-label text-label-sm text-secondary">Handloom</span>
+                    <span data-design-text-token="label-sm" class="inline-flex items-center gap-gutter-xs font-label text-label-sm text-on-surface tabular-nums shrink-0">★ 4.9</span>
+                  </div>
+                  <div>
+                    <h3 data-design-text-token="title-md" class="font-headline text-title-md text-on-surface">Ikat Handwoven Fabric</h3>
+                    <span lang="or" data-design-text-token="odia-body" class="text-odia-body text-secondary">ଇକତ୍ ହସ୍ତତନ୍ତ କପଡ଼ା</span>
+                  </div>
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Sample Weavers SHG • Koraput</span>
+                </div>
+                <footer class="flex items-center justify-between pt-gutter-sm border-t border-outline-variant">
+                  <span data-design-text-token="title-md" class="font-title text-title-md text-on-surface tabular-nums">₹980</span>
+                  <button type="button" onclick="addToBasket()" class="px-gutter-sm py-gutter-xs min-h-[36px] rounded bg-primary text-on-primary hover:opacity-90 font-label text-label-sm">
+                    <span data-i18n="add_cart" data-design-text-token="label-sm">Add to Cart</span>
+                  </button>
+                </footer>
+              </article>
+
+              <!-- 7. Handicrafts: Handmade Ikat Tote Bag -->
+              <article data-category="handicraft" data-district="Sambalpur" data-price="640" data-avail="instock" data-rating="4.9" data-order="7" class="market-product h-full flex flex-col justify-between bg-surface border border-outline-variant rounded-xl p-gutter-md gap-gutter-sm">
+                <div class="flex flex-col gap-gutter-sm">
+                  <div class="relative">
+                    <img src="https://lh3.googleusercontent.com/aida/ALJJyrAD1XITdGFrA1t6jVpWsRfuumCU13W4GdhhUiwkyAOH7uBigB8i41j6ixWk0X096-WA6wcXs6jwDGOt-6dXS9veF0p83Mk8kU7W23-hakuiRYjMQjI4MoGfHVUfWKNlAf6RPhxRrFWmRz_8N_goRtCL9EG-SPU71dg8_bZadDLIlzJz5YQ2D9kjpg5LtAn7fTt5Ft9iUeiPfBlOD5_kvN0JkU8qgnfeOxwlz535L9sKvmxpgCRhi7oWkU8ryzjS6t0S" alt="Handmade Ikat and Jute Bag" class="w-full h-40 object-cover rounded-lg">
+                    <span data-design-text-token="label-sm" class="absolute top-gutter-xs left-gutter-xs inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-primary-container text-on-primary-container border border-primary/20 font-label text-label-sm">
+                      <span class="material-symbols-outlined text-[14px]" aria-hidden="true">check_circle</span> In-Stock
+                    </span>
+                    <button type="button" onclick="toggleWishlist(this)" aria-label="Add to wishlist" class="absolute top-gutter-xs right-gutter-xs inline-flex items-center justify-center w-8 h-8 rounded-full bg-surface text-on-surface border border-outline-variant hover:text-secondary">
+                      <span class="material-symbols-outlined text-[18px]" aria-hidden="true">favorite</span>
+                    </button>
+                  </div>
+                  <div class="flex items-center justify-between gap-gutter-xs">
+                    <span data-design-text-token="label-sm" class="font-label text-label-sm text-secondary">Handicrafts</span>
+                    <span data-design-text-token="label-sm" class="inline-flex items-center gap-gutter-xs font-label text-label-sm text-on-surface tabular-nums shrink-0">★ 4.9</span>
+                  </div>
+                  <div>
+                    <h3 data-design-text-token="title-md" class="font-headline text-title-md text-on-surface">Handmade Ikat Tote Bag</h3>
+                    <span lang="or" data-design-text-token="odia-body" class="text-odia-body text-secondary">ହାତତିଆରି ବ୍ୟାଗ୍</span>
+                  </div>
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Sample Artisan SHG • Sambalpur</span>
+                </div>
+                <footer class="flex items-center justify-between pt-gutter-sm border-t border-outline-variant">
+                  <span data-design-text-token="title-md" class="font-title text-title-md text-on-surface tabular-nums">₹640</span>
+                  <button type="button" onclick="addToBasket()" class="px-gutter-sm py-gutter-xs min-h-[36px] rounded bg-primary text-on-primary hover:opacity-90 font-label text-label-sm">
+                    <span data-i18n="add_cart" data-design-text-token="label-sm">Add to Cart</span>
+                  </button>
+                </footer>
+              </article>
+
+              <!-- 8. Traditional Food: Mango Pickle -->
+              <article data-category="food" data-district="Cuttack" data-price="240" data-avail="instock" data-rating="4.9" data-order="8" class="market-product h-full flex flex-col justify-between bg-surface border border-outline-variant rounded-xl p-gutter-md gap-gutter-sm">
+                <div class="flex flex-col gap-gutter-sm">
+                  <div class="relative">
+                    <img src="https://lh3.googleusercontent.com/aida/ALJJyrArC2L1iUJEWH58V2SnsVwdJ2TWzynb_Fl5b8cjnG7mDfG0EXVbU5h0q2o8ftzmMhL6qFQO70MD477QQpchgYAEnYk0a0VY2gIDvqQDDPq3_fEimz5e1aUMx8SgcK6HvnKRh21lOaNGExbIk_wn46_N8uK-J8KVLC6lD3LcXqZw_hmWUnj0E3D1fvQR4AJPKdLldB1VJq0CCqHCrwFuipFPCAWLeBRKm9b4rVqky1kGn_2kF2LLB7Z2dItp" alt="Sun-Cured Mango Pickle" class="w-full h-40 object-cover rounded-lg">
+                    <span data-design-text-token="label-sm" class="absolute top-gutter-xs left-gutter-xs inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-primary-container text-on-primary-container border border-primary/20 font-label text-label-sm">
+                      <span class="material-symbols-outlined text-[14px]" aria-hidden="true">check_circle</span> In-Stock
+                    </span>
+                    <button type="button" onclick="toggleWishlist(this)" aria-label="Add to wishlist" class="absolute top-gutter-xs right-gutter-xs inline-flex items-center justify-center w-8 h-8 rounded-full bg-surface text-on-surface border border-outline-variant hover:text-secondary">
+                      <span class="material-symbols-outlined text-[18px]" aria-hidden="true">favorite</span>
+                    </button>
+                  </div>
+                  <div class="flex items-center justify-between gap-gutter-xs">
+                    <span data-design-text-token="label-sm" class="font-label text-label-sm text-secondary">Traditional Food</span>
+                    <span data-design-text-token="label-sm" class="inline-flex items-center gap-gutter-xs font-label text-label-sm text-on-surface tabular-nums shrink-0">★ 4.9</span>
+                  </div>
+                  <div>
+                    <h3 data-design-text-token="title-md" class="font-headline text-title-md text-on-surface">Sun-Cured Mango Pickle</h3>
+                    <span lang="or" data-design-text-token="odia-body" class="text-odia-body text-secondary">ଆମ୍ବ ଆଚାର</span>
+                  </div>
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Sample Spice SHG • Cuttack</span>
+                </div>
+                <footer class="flex items-center justify-between pt-gutter-sm border-t border-outline-variant">
+                  <span data-design-text-token="title-md" class="font-title text-title-md text-on-surface tabular-nums">₹240</span>
+                  <button type="button" onclick="addToBasket()" class="px-gutter-sm py-gutter-xs min-h-[36px] rounded bg-primary text-on-primary hover:opacity-90 font-label text-label-sm">
+                    <span data-i18n="add_cart" data-design-text-token="label-sm">Add to Cart</span>
+                  </button>
+                </footer>
+              </article>
+
+              <!-- 9. Handicrafts: Sabai Grass Basket -->
+              <article data-category="handicraft" data-district="Mayurbhanj" data-price="490" data-avail="instock" data-rating="4.8" data-order="9" class="market-product h-full flex flex-col justify-between bg-surface border border-outline-variant rounded-xl p-gutter-md gap-gutter-sm">
+                <div class="flex flex-col gap-gutter-sm">
+                  <div class="relative">
+                    <img src="https://lh3.googleusercontent.com/aida/ALJJyrCaD5gvRP-2TAL1lNBr8kp01rUQmPMVSznx02MhcD6TMOF4MZmlPmPBNRKqRW9_0DthClu2xraEcawXd3LG_ovlzvYV07st0B590MhSqU7k_OztG28Ofx-0QOcYTuJJINz19ReI4ZZu-mB0ayEuRYJfmM113AA5YgEkeR31_uoiVQxTzAtKEImTgGNHHuukh8WRQGlz9zNAt1J_Vh1QsTALWGyYdIYYTT7drG1yHjiy0tte4xxx8ak24V4" alt="Sabai Grass Handicraft Basket" class="w-full h-40 object-cover rounded-lg">
+                    <span data-design-text-token="label-sm" class="absolute top-gutter-xs left-gutter-xs inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-primary-container text-on-primary-container border border-primary/20 font-label text-label-sm">
+                      <span class="material-symbols-outlined text-[14px]" aria-hidden="true">check_circle</span> In-Stock
+                    </span>
+                    <button type="button" onclick="toggleWishlist(this)" aria-label="Add to wishlist" class="absolute top-gutter-xs right-gutter-xs inline-flex items-center justify-center w-8 h-8 rounded-full bg-surface text-on-surface border border-outline-variant hover:text-secondary">
+                      <span class="material-symbols-outlined text-[18px]" aria-hidden="true">favorite</span>
+                    </button>
+                  </div>
+                  <div class="flex items-center justify-between gap-gutter-xs">
+                    <span data-design-text-token="label-sm" class="font-label text-label-sm text-secondary">Handicrafts</span>
+                    <span data-design-text-token="label-sm" class="inline-flex items-center gap-gutter-xs font-label text-label-sm text-on-surface tabular-nums shrink-0">★ 4.8</span>
+                  </div>
+                  <div>
+                    <h3 data-design-text-token="title-md" class="font-headline text-title-md text-on-surface">Sabai Grass Baskets</h3>
+                    <span lang="or" data-design-text-token="odia-body" class="text-odia-body text-secondary">ସବାଇ ଘାସ ଟୋକେଇ</span>
+                  </div>
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Sample Sabai SHG • Mayurbhanj</span>
+                </div>
+                <footer class="flex items-center justify-between pt-gutter-sm border-t border-outline-variant">
+                  <span data-design-text-token="title-md" class="font-title text-title-md text-on-surface tabular-nums">₹490</span>
+                  <button type="button" onclick="addToBasket()" class="px-gutter-sm py-gutter-xs min-h-[36px] rounded bg-primary text-on-primary hover:opacity-90 font-label text-label-sm">
+                    <span data-i18n="add_cart" data-design-text-token="label-sm">Add to Cart</span>
+                  </button>
+                </footer>
+              </article>
+
+              <!-- 10. Organic: Millet Cookies & Spices -->
+              <article data-category="organic" data-district="Koraput" data-price="320" data-avail="instock" data-rating="4.9" data-order="10" class="market-product h-full flex flex-col justify-between bg-surface border border-outline-variant rounded-xl p-gutter-md gap-gutter-sm">
+                <div class="flex flex-col gap-gutter-sm">
+                  <div class="relative">
+                    <img src="https://lh3.googleusercontent.com/aida/ALJJyrCi50IWdhXdFmva7p0BUhINpa2d9yzi2NP9J90W7O1dPuL0f3Q4G1wybCerqkppcUtiCWjd67tgEm3fET7-z5VF09k-3JjlqNDGS3H8GpXQhFvhhBgKOo19dtD-Xb3zCtJy9OLO6Em15ECvxG6KjVcoIciIcy08YNOKhGCnLNUWvmOGL_EweV7yALmxT_7_mOiSq9kJwyV_NMNFbadogRmqNU38kFCFJ8_bhsiTy0k233nYw_tyIalfUqmR7so" alt="Koraput Ragi Millet Cookies" class="w-full h-40 object-cover rounded-lg">
+                    <span data-design-text-token="label-sm" class="absolute top-gutter-xs left-gutter-xs inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-primary-container text-on-primary-container border border-primary/20 font-label text-label-sm">
+                      <span class="material-symbols-outlined text-[14px]" aria-hidden="true">check_circle</span> In-Stock
+                    </span>
+                    <button type="button" onclick="toggleWishlist(this)" aria-label="Add to wishlist" class="absolute top-gutter-xs right-gutter-xs inline-flex items-center justify-center w-8 h-8 rounded-full bg-surface text-on-surface border border-outline-variant hover:text-secondary">
+                      <span class="material-symbols-outlined text-[18px]" aria-hidden="true">favorite</span>
+                    </button>
+                  </div>
+                  <div class="flex items-center justify-between gap-gutter-xs">
+                    <span data-design-text-token="label-sm" class="font-label text-label-sm text-secondary">Organic Products</span>
+                    <span data-design-text-token="label-sm" class="inline-flex items-center gap-gutter-xs font-label text-label-sm text-on-surface tabular-nums shrink-0">★ 4.9</span>
+                  </div>
+                  <div>
+                    <h3 data-design-text-token="title-md" class="font-headline text-title-md text-on-surface">Ragi Millet Cookies</h3>
+                    <span lang="or" data-design-text-token="odia-body" class="text-odia-body text-secondary">ମାଣ୍ଡିଆ ବିସ୍କୁଟ</span>
+                  </div>
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Sample Millet SHG • Koraput</span>
+                </div>
+                <footer class="flex items-center justify-between pt-gutter-sm border-t border-outline-variant">
+                  <span data-design-text-token="title-md" class="font-title text-title-md text-on-surface tabular-nums">₹320</span>
+                  <button type="button" onclick="addToBasket()" class="px-gutter-sm py-gutter-xs min-h-[36px] rounded bg-primary text-on-primary hover:opacity-90 font-label text-label-sm">
+                    <span data-i18n="add_cart" data-design-text-token="label-sm">Add to Cart</span>
+                  </button>
+                </footer>
+              </article>
+
+              <!-- 11. Sustainable: Terracotta & Palm-Leaf Decor -->
+              <article data-category="eco" data-district="Khordha" data-price="450" data-avail="mto" data-rating="4.8" data-order="11" class="market-product h-full flex flex-col justify-between bg-surface border border-outline-variant rounded-xl p-gutter-md gap-gutter-sm">
+                <div class="flex flex-col gap-gutter-sm">
+                  <div class="relative">
+                    <img src="https://lh3.googleusercontent.com/aida/ALJJyrDITt6f6NSOrQTrqe706FetihinIlPDpdaFPBPb_PH_f19tzQIHKFWoas93TJmMLlaSYY2so15_Pvg2eju7hklfOQ0UcNmd3AsOBmjSqtO3koXdXmF0W6e4xuS0yvs8NbwWzMJyfzo_VgZ_Lqpn6cX9I4m6iNhu2noiYR8snpagm9Qkq3IKefibh0JqaMuNCDHITwFncG21mazZisxmHxkTfIRj889Li5zyIsX-fZz3Qw4SezweQUJXkOM4Dgpr104mOCpDBO4" alt="Terracotta and Palm-Leaf Lifestyle Decor" class="w-full h-40 object-cover rounded-lg">
+                    <span data-design-text-token="label-sm" class="absolute top-gutter-xs left-gutter-xs inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-tertiary text-on-tertiary font-label text-label-sm">
+                      <span class="material-symbols-outlined text-[14px]" aria-hidden="true">schedule</span> Made-to-Order
+                    </span>
+                    <button type="button" onclick="toggleWishlist(this)" aria-label="Add to wishlist" class="absolute top-gutter-xs right-gutter-xs inline-flex items-center justify-center w-8 h-8 rounded-full bg-surface text-on-surface border border-outline-variant hover:text-secondary">
+                      <span class="material-symbols-outlined text-[18px]" aria-hidden="true">favorite</span>
+                    </button>
+                  </div>
+                  <div class="flex items-center justify-between gap-gutter-xs">
+                    <span data-design-text-token="label-sm" class="font-label text-label-sm text-secondary">Sustainable</span>
+                    <span data-design-text-token="label-sm" class="inline-flex items-center gap-gutter-xs font-label text-label-sm text-on-surface tabular-nums shrink-0">★ 4.8</span>
+                  </div>
+                  <div>
+                    <h3 data-design-text-token="title-md" class="font-headline text-title-md text-on-surface">Terracotta Lifestyle Set</h3>
+                    <span lang="or" data-design-text-token="odia-body" class="text-odia-body text-secondary">ମାଟି ଓ ତାଳପତ୍ର ସାମଗ୍ରୀ</span>
+                  </div>
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Sample Clay SHG • Khordha</span>
+                </div>
+                <footer class="flex items-center justify-between pt-gutter-sm border-t border-outline-variant">
+                  <span data-design-text-token="title-md" class="font-title text-title-md text-on-surface tabular-nums">₹450</span>
+                  <button type="button" onclick="addToBasket()" class="px-gutter-sm py-gutter-xs min-h-[36px] rounded bg-primary text-on-primary hover:opacity-90 font-label text-label-sm">
+                    <span data-i18n="add_cart" data-design-text-token="label-sm">Add to Cart</span>
+                  </button>
+                </footer>
+              </article>
+
+              <!-- 12. Traditional Food: Keonjhar Phula Badi -->
+              <article data-category="food" data-district="Balasore" data-price="180" data-avail="instock" data-rating="4.8" data-order="12" class="market-product h-full flex flex-col justify-between bg-surface border border-outline-variant rounded-xl p-gutter-md gap-gutter-sm">
+                <div class="flex flex-col gap-gutter-sm">
+                  <div class="relative">
+                    <img src="https://lh3.googleusercontent.com/aida/ALJJyrBwZbc5h5g5uYgIlzWX_0fiHMetLX8hw1BAEoAYAeQSJNSVXT_WyvlVR_fzvSAUhxgxyL_HNR1k8qZCAuYMUy90jtMHYkVMm3ECeltqsiJEyLrdkXN806mzfO_ll8gmH3jpCZo6_ZL3-2Co3JNK3JPgI_kVyxkPXGlOAzuk7gy0L_llWeojKNbX1qN8aAfHCG_1SdRNMNs4GGY-D_zyo2vxsNQYv3SfTbrgeS1TFDYv3WCkuDucg_9OBUVL_w" alt="Keonjhar Phula Badi" class="w-full h-40 object-cover rounded-lg">
+                    <span data-design-text-token="label-sm" class="absolute top-gutter-xs left-gutter-xs inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-primary-container text-on-primary-container border border-primary/20 font-label text-label-sm">
+                      <span class="material-symbols-outlined text-[14px]" aria-hidden="true">check_circle</span> In-Stock
+                    </span>
+                    <button type="button" onclick="toggleWishlist(this)" aria-label="Add to wishlist" class="absolute top-gutter-xs right-gutter-xs inline-flex items-center justify-center w-8 h-8 rounded-full bg-surface text-on-surface border border-outline-variant hover:text-secondary">
+                      <span class="material-symbols-outlined text-[18px]" aria-hidden="true">favorite</span>
+                    </button>
+                  </div>
+                  <div class="flex items-center justify-between gap-gutter-xs">
+                    <span data-design-text-token="label-sm" class="font-label text-label-sm text-secondary">Traditional Food</span>
+                    <span data-design-text-token="label-sm" class="inline-flex items-center gap-gutter-xs font-label text-label-sm text-on-surface tabular-nums shrink-0">★ 4.8</span>
+                  </div>
+                  <div>
+                    <h3 data-design-text-token="title-md" class="font-headline text-title-md text-on-surface">Keonjhar Phula Badi</h3>
+                    <span lang="or" data-design-text-token="odia-body" class="text-odia-body text-secondary">ଫୁଲ ବଡ଼ି</span>
+                  </div>
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Sample Harvest SHG • Balasore</span>
+                </div>
+                <footer class="flex items-center justify-between pt-gutter-sm border-t border-outline-variant">
+                  <span data-design-text-token="title-md" class="font-title text-title-md text-on-surface tabular-nums">₹180</span>
+                  <button type="button" onclick="addToBasket()" class="px-gutter-sm py-gutter-xs min-h-[36px] rounded bg-primary text-on-primary hover:opacity-90 font-label text-label-sm">
+                    <span data-i18n="add_cart" data-design-text-token="label-sm">Add to Cart</span>
+                  </button>
+                </footer>
+              </article>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 5. LOCAL DISCOVERY ("Discover Products from Your District") -->
+      <section id="districts" class="max-w-7xl mx-auto px-gutter-lg py-section">
+        <div class="flex flex-col gap-gutter-xs mb-gutter-xl">
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-secondary uppercase tracking-wider">Regional Craft &amp; Kitchens</span>
+          <h2 data-i18n="districts_heading" data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-surface">Discover Products from Your District</h2>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-gutter-md items-stretch">
+          <article class="bg-surface-container border border-outline-variant rounded-xl p-gutter-md flex flex-col justify-between gap-gutter-sm">
+            <div class="flex flex-col gap-gutter-xs">
+              <span class="material-symbols-outlined text-[20px] text-primary" aria-hidden="true">location_on</span>
+              <h3 data-design-text-token="title-lg" class="font-headline text-title-lg text-on-surface">Cuttack</h3>
+              <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">Traditional pickles, silver filigree &amp; festive snacks.</p>
+            </div>
+            <a href="#explore-products" class="inline-flex items-center gap-gutter-xs font-label text-label-lg text-primary hover:underline">
+              <span>Explore District</span>
+              <span class="material-symbols-outlined text-[16px]" aria-hidden="true">arrow_forward</span>
+            </a>
+          </article>
+
+          <article class="bg-surface-container border border-outline-variant rounded-xl p-gutter-md flex flex-col justify-between gap-gutter-sm">
+            <div class="flex flex-col gap-gutter-xs">
+              <span class="material-symbols-outlined text-[20px] text-primary" aria-hidden="true">location_on</span>
+              <h3 data-design-text-token="title-lg" class="font-headline text-title-lg text-on-surface">Puri</h3>
+              <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">Pattachitra art, Arisa Pitha &amp; coastal preserves.</p>
+            </div>
+            <a href="#explore-products" class="inline-flex items-center gap-gutter-xs font-label text-label-lg text-primary hover:underline">
+              <span>Explore District</span>
+              <span class="material-symbols-outlined text-[16px]" aria-hidden="true">arrow_forward</span>
+            </a>
+          </article>
+
+          <article class="bg-surface-container border border-outline-variant rounded-xl p-gutter-md flex flex-col justify-between gap-gutter-sm">
+            <div class="flex flex-col gap-gutter-xs">
+              <span class="material-symbols-outlined text-[20px] text-primary" aria-hidden="true">location_on</span>
+              <h3 data-design-text-token="title-lg" class="font-headline text-title-lg text-on-surface">Khordha</h3>
+              <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">Chhena Poda, terracotta crafts &amp; homemade sweets.</p>
+            </div>
+            <a href="#explore-products" class="inline-flex items-center gap-gutter-xs font-label text-label-lg text-primary hover:underline">
+              <span>Explore District</span>
+              <span class="material-symbols-outlined text-[16px]" aria-hidden="true">arrow_forward</span>
+            </a>
+          </article>
+
+          <article class="bg-surface-container border border-outline-variant rounded-xl p-gutter-md flex flex-col justify-between gap-gutter-sm">
+            <div class="flex flex-col gap-gutter-xs">
+              <span class="material-symbols-outlined text-[20px] text-primary" aria-hidden="true">location_on</span>
+              <h3 data-design-text-token="title-lg" class="font-headline text-title-lg text-on-surface">Sambalpur</h3>
+              <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">Sambalpuri Ikat handloom &amp; sun-dried badi.</p>
+            </div>
+            <a href="#explore-products" class="inline-flex items-center gap-gutter-xs font-label text-label-lg text-primary hover:underline">
+              <span>Explore District</span>
+              <span class="material-symbols-outlined text-[16px]" aria-hidden="true">arrow_forward</span>
+            </a>
+          </article>
+
+          <article class="bg-surface-container border border-outline-variant rounded-xl p-gutter-md flex flex-col justify-between gap-gutter-sm">
+            <div class="flex flex-col gap-gutter-xs">
+              <span class="material-symbols-outlined text-[20px] text-primary" aria-hidden="true">location_on</span>
+              <h3 data-design-text-token="title-lg" class="font-headline text-title-lg text-on-surface">Balasore</h3>
+              <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">Phula Badi, hand-rolled papad &amp; cane work.</p>
+            </div>
+            <a href="#explore-products" class="inline-flex items-center gap-gutter-xs font-label text-label-lg text-primary hover:underline">
+              <span>Explore District</span>
+              <span class="material-symbols-outlined text-[16px]" aria-hidden="true">arrow_forward</span>
+            </a>
+          </article>
+
+          <article class="bg-surface-container border border-outline-variant rounded-xl p-gutter-md flex flex-col justify-between gap-gutter-sm">
+            <div class="flex flex-col gap-gutter-xs">
+              <span class="material-symbols-outlined text-[20px] text-primary" aria-hidden="true">location_on</span>
+              <h3 data-design-text-token="title-lg" class="font-headline text-title-lg text-on-surface">Ganjam</h3>
+              <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">Berhampur achar, papad &amp; silk weaves.</p>
+            </div>
+            <a href="#explore-products" class="inline-flex items-center gap-gutter-xs font-label text-label-lg text-primary hover:underline">
+              <span>Explore District</span>
+              <span class="material-symbols-outlined text-[16px]" aria-hidden="true">arrow_forward</span>
+            </a>
+          </article>
+
+          <article class="bg-surface-container border border-outline-variant rounded-xl p-gutter-md flex flex-col justify-between gap-gutter-sm">
+            <div class="flex flex-col gap-gutter-xs">
+              <span class="material-symbols-outlined text-[20px] text-primary" aria-hidden="true">location_on</span>
+              <h3 data-design-text-token="title-lg" class="font-headline text-title-lg text-on-surface">Mayurbhanj</h3>
+              <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">Golden Sabai grass baskets &amp; dokra craft.</p>
+            </div>
+            <a href="#explore-products" class="inline-flex items-center gap-gutter-xs font-label text-label-lg text-primary hover:underline">
+              <span>Explore District</span>
+              <span class="material-symbols-outlined text-[16px]" aria-hidden="true">arrow_forward</span>
+            </a>
+          </article>
+
+          <article class="bg-surface-container border border-outline-variant rounded-xl p-gutter-md flex flex-col justify-between gap-gutter-sm">
+            <div class="flex flex-col gap-gutter-xs">
+              <span class="material-symbols-outlined text-[20px] text-primary" aria-hidden="true">location_on</span>
+              <h3 data-design-text-token="title-lg" class="font-headline text-title-lg text-on-surface">Koraput</h3>
+              <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">Organic millets, wild honey &amp; stone-ground spices.</p>
+            </div>
+            <a href="#explore-products" class="inline-flex items-center gap-gutter-xs font-label text-label-lg text-primary hover:underline">
+              <span>Explore District</span>
+              <span class="material-symbols-outlined text-[16px]" aria-hidden="true">arrow_forward</span>
+            </a>
+          </article>
+        </div>
+      </section>
+
+      <!-- 6. WOMEN-LED BRANDS ("Meet the Makers" — Illustrative Sample Profiles) -->
+      <section id="makers" class="bg-surface-container-low border-y border-outline-variant py-section">
+        <div class="max-w-7xl mx-auto px-gutter-lg flex flex-col gap-gutter-xl">
+          <div class="flex flex-col gap-gutter-xs">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-secondary uppercase tracking-wider">Illustrative Sample SHG Storefronts</span>
+            <h2 data-i18n="makers_heading" data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-surface">Meet the Makers</h2>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-gutter-lg items-stretch">
+            <article class="bg-surface border border-outline-variant rounded-xl p-gutter-lg flex flex-col justify-between gap-gutter-md">
+              <div class="flex flex-col gap-gutter-md">
+                <img src="https://lh3.googleusercontent.com/aida/ALJJyrAhFVuXr7fuj0Ff-yxbWj7JPAkx9uZ77CgXX5d6tqUh6OOZmXRxWH0jcP96jOSHDTsMTKNTiUnKMjX_pGlOKqbodAEPr7CTMIMt8t1r5WaNxmDo6yl5HMILAiInJRdoXGLXM9QOIpcqcC4GPH-ICA6I2orruzEpxGkf1YtB9asMW0ziayL5hLN5NPXQ66ca137OKNfvQx2CqP0TG46iFgdVo2CBBh6JGeGTkSGAkIbejVWFfwTySb-__yTC0NroF2J0lwg" alt="Illustrative SHG storefront from Puri" class="w-full h-52 rounded-lg object-cover object-top border border-outline-variant">
+                <div class="flex flex-col gap-gutter-xs">
+                  <h3 data-design-text-token="title-lg" class="font-headline text-title-lg text-on-surface">Sample Kitchen SHG</h3>
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm text-secondary">Puri District • 12 Women Makers</span>
+                </div>
+                <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">Specialties: Arisa Pitha, Manda Pitha, and sun-cured coastal mango pickles.</p>
+              </div>
+              <a href="#explore-products" class="inline-flex items-center justify-center gap-gutter-xs px-gutter-md py-gutter-sm min-h-[40px] rounded border border-primary text-primary hover:bg-surface-container font-label text-label-lg">
+                <span>View Store</span>
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_forward</span>
+              </a>
+            </article>
+
+            <article class="bg-surface border border-outline-variant rounded-xl p-gutter-lg flex flex-col justify-between gap-gutter-md">
+              <div class="flex flex-col gap-gutter-md">
+                <img src="https://lh3.googleusercontent.com/aida/ALJJyrDDEzwf1HScqZaXkO1TC7Ip-cYJHc4KBhGo4yFyQlXgC12Afo_XCCiSYFiud4o9BYx7aAOKhS0JcRuYkPS8yvUvR9oV6cmMG5qfPEoGEcQICN0-zQoRwO2oSj5tB39pD_FsYo6lxdxlA2jOiB5ztIXmXQde7ezgXT3JIiZ7QwZ7SM4sqw7mRUeIGF_XNLCtGTQxQqNVyyhDDA9iEc-BmlBBVtDe0B7VWL-6RTfoL05nQXugYfox8lP5eavFCc-dc1aFpvulEe5sJW8zew" alt="Illustrative SHG storefront from Sambalpur" class="w-full h-52 rounded-lg object-cover object-top border border-outline-variant">
+                <div class="flex flex-col gap-gutter-xs">
+                  <h3 data-design-text-token="title-lg" class="font-headline text-title-lg text-on-surface">Sample Loom &amp; Food SHG</h3>
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm text-secondary">Sambalpur District • 18 Women Makers</span>
+                </div>
+                <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">Specialties: Sambalpuri Ikat stoles, cotton weaves, and Phula Badi.</p>
+              </div>
+              <a href="#explore-products" class="inline-flex items-center justify-center gap-gutter-xs px-gutter-md py-gutter-sm min-h-[40px] rounded border border-primary text-primary hover:bg-surface-container font-label text-label-lg">
+                <span>View Store</span>
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_forward</span>
+              </a>
+            </article>
+
+            <article class="bg-surface border border-outline-variant rounded-xl p-gutter-lg flex flex-col justify-between gap-gutter-md">
+              <div class="flex flex-col gap-gutter-md">
+                <img src="https://lh3.googleusercontent.com/aida/ALJJyrAWIULINO1wH_5P8g3TgHvqLc6KBh6UflgAQ0wzwhVRFHzoZbGHaCJVLLQYWk7I3uTXsJx1419ODAW_OUwMXhF5RyYXZTu9YiTyAFz-inhyWNDngxEJ8JosIPe9HqZJ7aIhXaaG0bB0YMJVHsGLY2xITCK3fZft0QF-hIL_1fnkOxljyhaPJgjcgszKEyLDYKnE96RhrqFFtsEtMfCjFVKAe5kW92sXJu-PuSnZlfJY_QLjaerOqBP6_phi9MTObhygvBN3" alt="Illustrative SHG storefront from Koraput" class="w-full h-52 rounded-lg object-cover object-top border border-outline-variant">
+                <div class="flex flex-col gap-gutter-xs">
+                  <h3 data-design-text-token="title-lg" class="font-headline text-title-lg text-on-surface">Sample Highland SHG</h3>
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm text-secondary">Koraput District • 15 Women Makers</span>
+                </div>
+                <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">Specialties: Organic millet cookies, wild forest honey, and turmeric blends.</p>
+              </div>
+              <a href="#explore-products" class="inline-flex items-center justify-center gap-gutter-xs px-gutter-md py-gutter-sm min-h-[40px] rounded border border-primary text-primary hover:bg-surface-container font-label text-label-lg">
+                <span>View Store</span>
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_forward</span>
+              </a>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- 7. TRUST SECTION -->
+      <section id="trust" class="max-w-7xl mx-auto px-gutter-lg py-section">
+        <div class="bg-primary text-on-primary rounded-xl p-gutter-xl grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-gutter-lg">
+          <div class="flex items-start gap-gutter-md">
+            <span class="material-symbols-outlined text-[28px] text-mustard shrink-0" aria-hidden="true">storefront</span>
+            <div class="flex flex-col gap-gutter-xs">
+              <span data-design-text-token="title-md" class="font-title text-title-md text-on-primary">Directly sourced from SHGs</span>
+              <span data-design-text-token="body-md" class="font-body text-body-md text-on-primary/90">Zero middlemen between makers and your home.</span>
+            </div>
+          </div>
+          <div class="flex items-start gap-gutter-md">
+            <span class="material-symbols-outlined text-[28px] text-mustard shrink-0" aria-hidden="true">diversity_1</span>
+            <div class="flex flex-col gap-gutter-xs">
+              <span data-design-text-token="title-md" class="font-title text-title-md text-on-primary">Supporting women entrepreneurs</span>
+              <span data-design-text-token="body-md" class="font-body text-body-md text-on-primary/90">Every order strengthens rural women collectives.</span>
+            </div>
+          </div>
+          <div class="flex items-start gap-gutter-md">
+            <span class="material-symbols-outlined text-[28px] text-mustard shrink-0" aria-hidden="true">verified</span>
+            <div class="flex flex-col gap-gutter-xs">
+              <span data-design-text-token="title-md" class="font-title text-title-md text-on-primary">Authentic local products</span>
+              <span data-design-text-token="body-md" class="font-body text-body-md text-on-primary/90">Traditional Odia recipes and regional crafts.</span>
+            </div>
+          </div>
+          <div class="flex items-start gap-gutter-md">
+            <span class="material-symbols-outlined text-[28px] text-mustard shrink-0" aria-hidden="true">fact_check</span>
+            <div class="flex flex-col gap-gutter-xs">
+              <span data-design-text-token="title-md" class="font-title text-title-md text-on-primary">Transparent product information</span>
+              <span data-design-text-token="body-md" class="font-body text-body-md text-on-primary/90">Clear district origin, SHG credit, and stock status.</span>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- 8. FOOTER (Exact Reuse from Homepage) -->
+    <footer id="footer" class="bg-surface-container-low border-t border-outline-variant py-section">
+      <div class="max-w-7xl mx-auto px-gutter-lg grid grid-cols-1 md:grid-cols-4 gap-gutter-xl">
+        <div class="flex flex-col gap-gutter-sm">
+          <span data-design-text-token="title-lg" class="font-headline text-title-lg text-primary">UDYAMINI</span>
+          <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">Empowering Women, Celebrating Odisha.</p>
+          <p lang="or" data-design-text-token="odia-body" class="text-odia-body text-primary">ମହିଳା ସଶକ୍ତିକରଣ, ଓଡ଼ିଶାର ଗୌରବ।</p>
+        </div>
+
+        <div class="flex flex-col gap-gutter-sm">
+          <span data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Platform</span>
+          <a href="#trust" data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant hover:text-primary">About UDYAMINI</a>
+          <a href="#makers" data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant hover:text-primary">Become an SHG seller</a>
+          <a href="#districts" data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant hover:text-primary">Explore Odisha Districts</a>
+        </div>
+
+        <div class="flex flex-col gap-gutter-sm">
+          <span data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Support</span>
+          <a href="#footer" data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant hover:text-primary">Customer support</a>
+          <a href="#footer" data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant hover:text-primary">Contact</a>
+          <a href="#footer" data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant hover:text-primary">Privacy policy</a>
+        </div>
+
+        <div class="flex flex-col gap-gutter-sm">
+          <span data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Connect</span>
+          <div class="flex items-center gap-gutter-md">
+            <a href="#footer" data-design-text-token="label-lg" class="font-label text-label-lg text-primary hover:underline">Instagram</a>
+            <a href="#footer" data-design-text-token="label-lg" class="font-label text-label-lg text-primary hover:underline">Facebook</a>
+            <a href="#footer" data-design-text-token="label-lg" class="font-label text-label-lg text-primary hover:underline">YouTube</a>
+          </div>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Bhubaneswar, Odisha • India</span>
+        </div>
+      </div>
+    </footer>
+
+  </div>
+
+  <script>
+    const translations = {
+      en: {
+        tagline_short: "Odisha SHG Marketplace",
+        nav_home: "Home",
+        nav_kitchen: "Our Odia Kitchen",
+        nav_shop: "Shop",
+        nav_about: "About Us",
+        nav_shgs: "Our SHGs",
+        nav_login: "Login / Sign Up",
+        hero_title: "Discover Local. Shop with Purpose.",
+        hero_subtitle: "Explore authentic homemade products, traditional crafts and beautiful creations made by women entrepreneurs across Odisha.",
+        cat_heading: "Shop All Categories",
+        collections_heading: "Featured Collections",
+        explore_heading: "Explore All Products",
+        add_cart: "Add to Cart",
+        districts_heading: "Discover Products from Your District",
+        makers_heading: "Meet the Makers"
+      },
+      or: {
+        tagline_short: "ଓଡ଼ିଶା ସ୍ୱୟଂ ସହାୟକ ଗୋଷ୍ଠୀ ବଜାର",
+        nav_home: "ମୂଳ ପୃଷ୍ଠା",
+        nav_kitchen: "ଆମ ଓଡ଼ିଆ ରୋଷେଇଘର",
+        nav_shop: "ଦୋକାନ",
+        nav_about: "ଆମ ବିଷୟରେ",
+        nav_shgs: "ଆମ SHG ଗୋଷ୍ଠୀ",
+        nav_login: "ଲଗଇନ୍ / ସାଇନ୍ ଅପ୍",
+        hero_title: "ସ୍ଥାନୀୟ ଆବିଷ୍କାର କରନ୍ତୁ। ଉଦ୍ଦେଶ୍ୟ ସହ କିଣନ୍ତୁ।",
+        hero_subtitle: "ଓଡ଼ିଶାର ମହିଳା ଉଦ୍ୟୋଗୀଙ୍କ ଦ୍ୱାରା ପ୍ରସ୍ତୁତ ପ୍ରାମାଣିକ ଘରୋଇ ସାମଗ୍ରୀ ଓ ପାରମ୍ପରିକ ହସ୍ତଶିଳ୍ପ ଦେଖନ୍ତୁ।",
+        cat_heading: "ସମସ୍ତ ବର୍ଗ ଦେଖନ୍ତୁ",
+        collections_heading: "ବିଶେଷ ସଂଗ୍ରହ",
+        explore_heading: "ସମସ୍ତ ସାମଗ୍ରୀ ଦେଖନ୍ତୁ",
+        add_cart: "କାର୍ଟରେ ଯୋଡ଼ନ୍ତୁ",
+        districts_heading: "ଆପଣଙ୍କ ଜିଲ୍ଲାରୁ ସାମଗ୍ରୀ ଆବିଷ୍କାର କରନ୍ତୁ",
+        makers_heading: "ନିର୍ମାତାଙ୍କୁ ଭେଟନ୍ତୁ"
+      }
+    };
+
+    function setLanguage(lang) {
+      const dict = translations[lang] || translations.en;
+      document.documentElement.lang = lang;
+      document.querySelectorAll('[data-i18n]').forEach((el) => {
+        const key = el.getAttribute('data-i18n');
+        if (dict[key]) {
+          el.textContent = dict[key];
+          if (lang === 'or') el.setAttribute('lang', 'or');
+          else el.removeAttribute('lang');
+        }
+      });
+      const btnEn = document.getElementById('lang-en');
+      const btnOr = document.getElementById('lang-or');
+      if (lang === 'or') {
+        btnOr.classList.add('bg-primary', 'text-on-primary');
+        btnOr.classList.remove('text-on-surface');
+        btnEn.classList.remove('bg-primary', 'text-on-primary');
+        btnEn.classList.add('text-on-surface');
+      } else {
+        btnEn.classList.add('bg-primary', 'text-on-primary');
+        btnEn.classList.remove('text-on-surface');
+        btnOr.classList.remove('bg-primary', 'text-on-primary');
+        btnOr.classList.add('text-on-surface');
+      }
+    }
+
+    function selectCategoryFilter(cat) {
+      document.getElementById('filter-category').value = cat;
+      applyFilters();
+    }
+
+    function applyFilters() {
+      const query = (document.getElementById('hero-search-input').value || '').toLowerCase();
+      const cat = document.getElementById('filter-category').value;
+      const dist = document.getElementById('filter-district').value;
+      const priceVal = document.querySelector('input[name="price"]:checked').value;
+      const showMto = document.getElementById('avail-mto').checked;
+      const showInstock = document.getElementById('avail-instock').checked;
+      const minRating = parseFloat(document.querySelector('input[name="rating"]:checked').value);
+
+      let visible = 0;
+      const cards = document.querySelectorAll('.market-product');
+      cards.forEach((card) => {
+        const text = card.textContent.toLowerCase();
+        const price = parseInt(card.dataset.price, 10);
+        const rating = parseFloat(card.dataset.rating);
+        const avail = card.dataset.avail;
+
+        const matchQuery = !query || text.includes(query);
+        const matchCat = cat === 'all' || card.dataset.category === cat;
+        const matchDist = dist === 'all' || card.dataset.district === dist;
+        const matchPrice =
+          priceVal === 'all' ||
+          (priceVal === 'under300' && price < 300) ||
+          (priceVal === '300to700' && price >= 300 && price <= 700) ||
+          (priceVal === 'above700' && price > 700);
+        const matchAvail = (avail === 'mto' && showMto) || (avail === 'instock' && showInstock);
+        const matchRating = rating >= minRating;
+
+        const show = matchQuery && matchCat && matchDist && matchPrice && matchAvail && matchRating;
+        card.hidden = !show;
+        if (show) visible += 1;
+      });
+      document.getElementById('product-count').textContent = `Showing ${visible} of ${cards.length} illustrative sample products`;
+    }
+
+    function sortProducts() {
+      const grid = document.getElementById('product-grid');
+      const mode = document.getElementById('sort-select').value;
+      const items = Array.from(grid.querySelectorAll('.market-product'));
+      items.sort((a, b) => {
+        if (mode === 'price-asc') return parseInt(a.dataset.price, 10) - parseInt(b.dataset.price, 10);
+        if (mode === 'price-desc') return parseInt(b.dataset.price, 10) - parseInt(a.dataset.price, 10);
+        if (mode === 'newest') return parseInt(b.dataset.order, 10) - parseInt(a.dataset.order, 10);
+        return parseInt(a.dataset.order, 10) - parseInt(b.dataset.order, 10);
+      });
+      items.forEach((el) => grid.appendChild(el));
+    }
+
+    function resetFilters() {
+      document.getElementById('hero-search-input').value = '';
+      document.getElementById('filter-category').value = 'all';
+      document.getElementById('filter-district').value = 'all';
+      document.querySelector('input[name="price"][value="all"]').checked = true;
+      document.getElementById('avail-mto').checked = true;
+      document.getElementById('avail-instock').checked = true;
+      document.querySelector('input[name="rating"][value="0"]').checked = true;
+      applyFilters();
+    }
+
+    function toggleWishlist(btn) {
+      btn.classList.toggle('text-secondary');
+      const icon = btn.querySelector('.material-symbols-outlined');
+      icon.style.fontVariationSettings = btn.classList.contains('text-secondary') ? "'FILL' 1" : "'FILL' 0";
+    }
+
+    let basketCount = 0;
+    function addToBasket() {
+      basketCount += 1;
+      document.getElementById('basket-count').textContent = basketCount;
+    }
+  </script>
+
+
+</body></html>

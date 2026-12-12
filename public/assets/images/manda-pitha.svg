@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" fill="none">
+  <rect width="800" height="600" fill="#F1F1EB"/>
+  <rect x="24" y="24" width="752" height="552" rx="20" fill="#FAF8F2" stroke="#C1C8C2" stroke-width="2"/>
+  <!-- Banana leaf base -->
+  <ellipse cx="400" cy="340" rx="220" ry="118" fill="#234B38"/>
+  <path d="M190 340H610" stroke="#CEFBE0" stroke-width="3" opacity="0.5"/>
+  <!-- Steamed white Manda dumplings -->
+  <circle cx="320" cy="325" r="56" fill="#FAF8F2" stroke="#C1C8C2" stroke-width="3"/>
+  <circle cx="430" cy="305" r="56" fill="#FAF8F2" stroke="#C1C8C2" stroke-width="3"/>
+  <circle cx="395" cy="375" r="56" fill="#FAF8F2" stroke="#C1C8C2" stroke-width="3"/>
+  <circle cx="320" cy="325" r="10" fill="#D5AD61"/>
+  <circle cx="430" cy="305" r="10" fill="#D5AD61"/>
+  <circle cx="395" cy="375" r="10" fill="#D5AD61"/>
+  <text x="400" y="120" text-anchor="middle" fill="#234B38" font-family="Georgia, serif" font-size="32" font-weight="600">Steamed Manda Pitha</text>
+  <text x="400" y="520" text-anchor="middle" fill="#8E4D30" font-family="sans-serif" font-size="18" font-weight="600">Spiced Coconut &amp; Chhena Filling</text>
+</svg>
