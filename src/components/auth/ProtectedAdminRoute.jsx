@@ -79,7 +79,12 @@ export function ProtectedAdminRoute({ children }) {
               </p>
 
               <div className="flex flex-wrap gap-gutter-sm pt-gutter-xs">
-                <Button to="/" variant="primary">
+                {!isAuthenticated ? (
+                  <Button to="/login?redirect=/admin" variant="primary">
+                    {t('nav_login')}
+                  </Button>
+                ) : null}
+                <Button to="/" variant={isAuthenticated ? 'primary' : 'outline'}>
                   {t('admin_back_home')}
                 </Button>
                 <Button to="/account" variant="outline">

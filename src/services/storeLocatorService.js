@@ -1,4 +1,5 @@
 import { calculateDistanceKm, ODISHA_LOCATION_COORDS } from '../data/odishaGeoData'
+import { SHG_REGISTRY_126 } from '../data/shgRegistryData'
 import { isSupabaseConfigured, supabase } from '../lib/supabase'
 import { fetchMarketplaceProducts } from './marketplaceService'
 import { resolvePublicStorageUrl, STORAGE_BUCKETS } from './storageService'
@@ -125,7 +126,7 @@ export async function fetchPublicShgStoreDirectory(customerCoords = null) {
         )
         .eq('visibility_status', 'active')
 
-      if (!sfErr && Array.isArray(sfRows)) {
+      if (!sfErr && Array.isArray(sfRows) && sfRows.length > 0) {
         source = 'supabase_storefronts'
         directoryRows = sfRows
           .filter(
@@ -157,6 +158,41 @@ export async function fetchPublicShgStoreDirectory(customerCoords = null) {
             image_path: sf.logo_path,
             verification_status: 'approved',
           }))
+      } else {
+        const { data: shgRows, error: shgErr } = await supabase
+          .from('shgs')
+          .select('*')
+          .eq('verification_status', 'approved')
+          .eq('account_status', 'active')
+          .order('name_en', { ascending: true })
+
+        if (!shgErr && Array.isArray(shgRows)) {
+          source = 'supabase_shgs'
+          directoryRows = shgRows.map((s) => ({
+            shg_id: s.shg_code || s.id,
+            name_en: s.name_en,
+            name_or: s.name_or || s.name_en,
+            district: s.district || 'Odisha',
+            block: s.block || '',
+            locality: s.village_town || s.district || 'Odisha',
+            pin_code: s.pin_code || '',
+            public_business_address: '',
+            public_pickup_point: '',
+            latitude: null,
+            longitude: null,
+            visibility_mode: 'district_only',
+            public_location_consented: false,
+            opening_hours: '',
+            location_verified: false,
+            storefront_slug: '',
+            storefront_name_en: s.name_en,
+            storefront_name_or: s.name_or || s.name_en,
+            description_en: s.description_en || `${s.name_en} collective in ${s.district || 'Odisha'}.`,
+            description_or: s.description_or || `${s.district || 'ଓଡ଼ିଶା'} ର ମହିଳା SHG ଗୋଷ୍ଠୀ।`,
+            image_path: s.profile_image_path || '',
+            verification_status: 'approved',
+          }))
+        }
       }
     }
   }
@@ -195,12 +231,51 @@ export async function fetchPublicShgStoreDirectory(customerCoords = null) {
     }
   }
 
+  // Ensure all 126 official Odisha SHG registry groups appear alongside DB/catalog SHGs
+  const seenStoreIds = new Set(directoryRows.map((r) => String(r.shg_id || '')))
+  const seenStoreNames = new Set(directoryRows.map((r) => String(r.name_en || '').toLowerCase()))
+  for (const reg of SHG_REGISTRY_126) {
+    if (seenStoreIds.has(reg.shgCode) || seenStoreNames.has(reg.name.toLowerCase())) continue
+    seenStoreIds.add(reg.shgCode)
+    seenStoreNames.add(reg.name.toLowerCase())
+    directoryRows.push({
+      shg_id: reg.shgCode,
+      name_en: reg.name,
+      name_or: reg.name,
+      district: reg.district || 'Odisha',
+      block: '',
+      locality: reg.district || 'Odisha',
+      pin_code: '',
+      public_business_address: '',
+      public_pickup_point: '',
+      latitude: null,
+      longitude: null,
+      visibility_mode: 'district_only',
+      public_location_consented: false,
+      opening_hours: '',
+      location_verified: false,
+      storefront_slug: '',
+      storefront_name_en: reg.name,
+      storefront_name_or: reg.name,
+      description_en: reg.descriptionEn,
+      description_or: reg.descriptionOr,
+      image_path: '/images/hero-women-entrepreneurs.jpg',
+      verification_status: 'approved',
+      categories: [reg.category],
+    })
+  }
+
   const stores = directoryRows.map((row) => {
     const shgProducts =
       productsByShgId.get(row.shg_id) ||
       productsByShgName.get(String(row.name_en || '').toLowerCase()) ||
       []
-    const categories = Array.from(new Set(shgProducts.map((p) => p.category).filter(Boolean)))
+    const categories = Array.from(
+      new Set([
+        ...(Array.isArray(row.categories) ? row.categories : []),
+        ...shgProducts.map((p) => p.category),
+      ].filter(Boolean))
+    )
 
     const hasConsentedPreciseCoords =
       row.public_location_consented === true &&

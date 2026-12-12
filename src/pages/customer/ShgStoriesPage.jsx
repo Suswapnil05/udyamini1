@@ -1,6 +1,7 @@
 import { useMemo } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { FeaturedStorySpotlight } from '../../components/stories/FeaturedStorySpotlight'
+import { ShgRegistryDirectorySection } from '../../components/stories/ShgRegistryDirectorySection'
 import { StoriesCollectionSection } from '../../components/stories/StoriesCollectionSection'
 import { StoryHeroSection } from '../../components/stories/StoryHeroSection'
 import { StoryImpactSection } from '../../components/stories/StoryImpactSection'
@@ -74,6 +75,8 @@ export function ShgStoriesPage() {
         onSelectDistrict={handleSelectDistrict}
         onSelectStory={handleSelectStory}
       />
+
+      <ShgRegistryDirectorySection />
 
       <StoryProductsSection activeStory={activeStory} />
 

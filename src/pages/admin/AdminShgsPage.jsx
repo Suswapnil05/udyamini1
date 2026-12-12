@@ -24,7 +24,7 @@ import {
   SHG_DATA_SOURCE,
 } from '../../services/adminShgsService'
 
-const PAGE_SIZE = 5
+const PAGE_SIZE = 15
 
 /**
  * Super Admin — All SHGs Directory & District Distribution (/admin/shgs).
