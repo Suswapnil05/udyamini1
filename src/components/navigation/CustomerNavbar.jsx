@@ -67,14 +67,14 @@ export function CustomerNavbar() {
           </Link>
 
           {/* Desktop Primary Links */}
-          <nav aria-label="Primary navigation" className="hidden xl:flex items-center gap-gutter-sm 2xl:gap-gutter-md shrink-0">
+          <nav aria-label="Primary navigation" className="hidden xl:flex items-center gap-3 2xl:gap-gutter-md shrink-0">
             {CUSTOMER_NAV_LINKS.map((item) => (
               <NavLink
                 key={item.to}
                 to={item.to}
                 end={item.end}
                 className={({ isActive }) =>
-                  `font-label text-label-lg whitespace-nowrap transition-colors duration-state-change ${
+                  `font-label text-[13px] 2xl:text-label-lg whitespace-nowrap transition-colors duration-state-change ${
                     isActive ? 'text-primary underline underline-offset-4' : 'text-on-surface hover:text-primary'
                   }`
                 }
@@ -91,7 +91,7 @@ export function CustomerNavbar() {
             onSubmit={handleSearch}
             placeholder={t('nav_search_placeholder')}
             ariaLabel={t('nav_search_aria')}
-            className="hidden lg:flex w-44 xl:w-48 2xl:w-64"
+            className="hidden lg:flex w-36 xl:w-40 2xl:w-60"
           />
 
           {/* Right Controls */}
@@ -121,17 +121,22 @@ export function CustomerNavbar() {
               to={isAuthenticated ? '/account' : '/login'}
               aria-label={isAuthenticated ? t('nav_account') : t('nav_login')}
               data-nav-auth-link
-              className="hidden sm:inline-flex items-center justify-center gap-gutter-xs px-gutter-sm 2xl:px-gutter-md py-gutter-xs min-h-[40px] rounded border border-outline-variant bg-surface text-on-surface hover:bg-surface-container-low font-label text-label-lg whitespace-nowrap transition-colors duration-state-change"
+              className={
+                isAuthenticated
+                  ? 'inline-flex items-center justify-center gap-1.5 px-2.5 sm:px-3 py-gutter-xs min-h-[38px] sm:min-h-[40px] rounded-lg border border-outline-variant bg-surface text-on-surface hover:bg-surface-container-low font-label text-xs sm:text-label-md whitespace-nowrap transition-colors duration-state-change'
+                  : 'inline-flex items-center justify-center gap-1.5 px-2.5 sm:px-3.5 py-gutter-xs min-h-[38px] sm:min-h-[40px] rounded-lg bg-primary text-on-primary hover:bg-primary-dim font-label text-xs sm:text-label-md font-semibold whitespace-nowrap transition-colors duration-state-change shadow-xs'
+              }
             >
               {isAuthenticated ? (
                 <User className="w-4 h-4 shrink-0 text-primary" aria-hidden="true" />
               ) : (
                 <LogIn className="w-4 h-4 shrink-0" aria-hidden="true" />
               )}
-              <span className="hidden 2xl:inline">
-                {isAuthenticated
-                  ? profile?.full_name?.split(' ')[0] || t('nav_account')
-                  : t('nav_login')}
+              <span className="sm:hidden">
+                {isAuthenticated ? profile?.full_name?.split(' ')[0] || t('nav_account') : t('auth_tab_login')}
+              </span>
+              <span className="hidden sm:inline">
+                {isAuthenticated ? profile?.full_name?.split(' ')[0] || t('nav_account') : t('nav_login')}
               </span>
             </Link>
 
