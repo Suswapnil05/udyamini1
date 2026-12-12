@@ -23,6 +23,10 @@ export function ExploreFiltersSidebar({
   onCategoryChange,
   selectedDistrict,
   onDistrictChange,
+  fulfillmentFilter = 'all',
+  onFulfillmentFilterChange,
+  perishableFilter = 'all',
+  onPerishableFilterChange,
   priceRange,
   onPriceRangeChange,
   availability,
@@ -62,6 +66,9 @@ export function ExploreFiltersSidebar({
           className="min-h-[42px] rounded border border-outline-variant bg-surface-container-low px-gutter-sm py-gutter-xs text-body-md text-on-surface focus:border-primary focus:outline-none"
         >
           <option value="all">{t('filter_all_categories')}</option>
+          <option value="traditional-food">
+            {isOr ? 'ପାରମ୍ପରିକ ଓଡ଼ିଆ ଖାଦ୍ୟ (ସମସ୍ତ)' : 'Traditional Food (All)'}
+          </option>
           {categories.map((category) => (
             <option key={category.id} value={category.id}>
               {isOr ? category.titleOr : category.title}
@@ -109,6 +116,67 @@ export function ExploreFiltersSidebar({
               className="accent-primary w-4 h-4"
             />
             <span>{t(option.key)}</span>
+          </label>
+        ))}
+      </fieldset>
+
+      {/* Fulfilment Type Filter */}
+      <fieldset className="flex flex-col gap-gutter-xs">
+        <legend className="font-title text-title-md text-on-surface mb-gutter-xs">
+          {isOr ? 'ପ୍ରେରଣ ପ୍ରକାର' : 'Fulfilment Type'}
+        </legend>
+        {[
+          { id: 'all', label: isOr ? 'ସମସ୍ତ ସାମଗ୍ରୀ' : 'All Products' },
+          { id: 'made_to_order', label: t('filter_avail_mto') },
+          { id: 'in_stock', label: t('filter_avail_instock') },
+        ].map((option) => (
+          <label
+            key={option.id}
+            className="inline-flex items-center gap-gutter-sm text-body-md text-on-surface-variant cursor-pointer"
+          >
+            <input
+              type="radio"
+              name="explore-fulfillment"
+              value={option.id}
+              checked={fulfillmentFilter === option.id}
+              onChange={(e) =>
+                onFulfillmentFilterChange
+                  ? onFulfillmentFilterChange(e.target.value)
+                  : onAvailabilityChange({
+                      mto: e.target.value !== 'in_stock',
+                      instock: e.target.value !== 'made_to_order',
+                    })
+              }
+              className="accent-primary w-4 h-4"
+            />
+            <span>{option.label}</span>
+          </label>
+        ))}
+      </fieldset>
+
+      {/* Perishability Filter */}
+      <fieldset className="flex flex-col gap-gutter-xs">
+        <legend className="font-title text-title-md text-on-surface mb-gutter-xs">
+          {isOr ? 'ସାମଗ୍ରୀ ପ୍ରକୃତି' : 'Product Type'}
+        </legend>
+        {[
+          { id: 'all', label: isOr ? 'ସମସ୍ତ' : 'All' },
+          { id: 'true', label: isOr ? 'ପଚନଶୀଳ / ତାଜା' : 'Perishable' },
+          { id: 'false', label: isOr ? 'ଅପଚନଶୀଳ' : 'Non-Perishable' },
+        ].map((option) => (
+          <label
+            key={option.id}
+            className="inline-flex items-center gap-gutter-sm text-body-md text-on-surface-variant cursor-pointer"
+          >
+            <input
+              type="radio"
+              name="explore-perishable"
+              value={option.id}
+              checked={perishableFilter === option.id}
+              onChange={(e) => onPerishableFilterChange?.(e.target.value)}
+              className="accent-primary w-4 h-4"
+            />
+            <span>{option.label}</span>
           </label>
         ))}
       </fieldset>

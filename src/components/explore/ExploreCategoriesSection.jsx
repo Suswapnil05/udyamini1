@@ -40,7 +40,7 @@ export function ExploreCategoriesSection({
           )}
         </div>
 
-        <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-gutter-sm lg:gap-gutter-md items-stretch">
+        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-gutter-sm lg:gap-gutter-md items-stretch">
           {categories.map((category) => {
             const isActive = activeCategory === category.id
             return (

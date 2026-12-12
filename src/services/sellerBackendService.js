@@ -146,6 +146,14 @@ function mapDbProductToSellerProduct(row) {
     })
   }
 
+  const rawAvailability = row.availability || 'instock'
+  const fulfillmentType =
+    row.fulfillment_type || (rawAvailability === 'mto' ? 'made_to_order' : 'in_stock')
+  const isPerishable =
+    typeof row.is_perishable === 'boolean'
+      ? row.is_perishable
+      : ['pitha', 'sweets', 'pickles'].includes(row.categories?.slug || '')
+
   return {
     id: row.id,
     dbId: row.id,
@@ -156,17 +164,37 @@ function mapDbProductToSellerProduct(row) {
     nameEn: row.name_en,
     nameOr: row.name_or || '',
     category: row.categories?.slug || 'other',
+    subcategory: row.subcategory || '',
     descriptionEn: row.description_en || '',
     descriptionOr: row.description_or || '',
     price: Number(row.price) || 0,
     originalPrice: row.original_price !== null ? Number(row.original_price) : null,
     stockQuantity: Number(row.stock_quantity ?? 0),
     sku: row.sku || '',
+    fulfillmentType,
+    isPerishable,
+    preparationTimeDays:
+      row.preparation_time_days !== null && row.preparation_time_days !== undefined
+        ? String(row.preparation_time_days)
+        : '',
+    dispatchTimeDays:
+      row.dispatch_time_days !== null && row.dispatch_time_days !== undefined
+        ? String(row.dispatch_time_days)
+        : '1',
+    shelfLifeDays:
+      row.shelf_life_days !== null && row.shelf_life_days !== undefined
+        ? String(row.shelf_life_days)
+        : '',
+    minOrderQuantity:
+      row.min_order_quantity !== null && row.min_order_quantity !== undefined
+        ? String(row.min_order_quantity)
+        : '1',
     ingredients: Array.isArray(row.ingredients) ? row.ingredients.join(', ') : '',
     weightSize: row.weight_size || row.unit_en || '',
     craftDetails: row.craft_details || '',
     shelfLife: row.shelf_life || '',
     packaging: row.packaging || '',
+    shippingInfo: row.packaging || '',
     images,
     status: row.is_published ? 'published' : 'draft',
     moderationStatus: row.moderation_status || 'approved',
@@ -281,12 +309,21 @@ export async function saveSellerProductToSupabase({
     .map((s) => s.trim())
     .filter(Boolean)
 
-  const payload = {
+  const isMadeToOrder = formValues.fulfillmentType === 'made_to_order'
+  const isPerishable = Boolean(formValues.isPerishable)
+  const stockQty = Math.max(0, Number(formValues.stockQuantity) || 0)
+  const derivedAvailability = isMadeToOrder ? 'mto' : stockQty > 0 ? 'instock' : 'out_of_stock'
+  const shippingNotes = String(formValues.shippingInfo || formValues.packaging || '').trim()
+
+  const basePayload = {
     shg_id: shg.id,
     category_id: categoryRow.id,
     name_en: formValues.nameEn.trim(),
     name_or: formValues.nameOr.trim(),
-    subtitle_en: formValues.weightSize.trim() || formValues.descriptionEn.trim().slice(0, 80),
+    subtitle_en:
+      String(formValues.subcategory || '').trim() ||
+      formValues.weightSize.trim() ||
+      formValues.descriptionEn.trim().slice(0, 80),
     description_en: formValues.descriptionEn.trim(),
     description_or: formValues.descriptionOr.trim(),
     sku: String(formValues.sku || '').trim(),
@@ -297,40 +334,66 @@ export async function saveSellerProductToSupabase({
         : null,
     unit_en: formValues.weightSize.trim() || 'pack',
     weight_size: formValues.weightSize.trim(),
-    stock_quantity: Math.max(0, Number(formValues.stockQuantity) || 0),
-    availability: Number(formValues.stockQuantity) > 0 ? 'instock' : 'out_of_stock',
+    stock_quantity: stockQty,
+    availability: derivedAvailability,
     district: shg.district || 'Odisha',
     ingredients: ingredientsList,
     craft_details: formValues.craftDetails.trim(),
-    shelf_life: formValues.shelfLife.trim(),
-    packaging: formValues.packaging.trim(),
+    shelf_life: isPerishable ? formValues.shelfLife.trim() : '',
+    packaging: shippingNotes,
     primary_image_path: primaryPath,
     is_published: wantPublish,
   }
 
-  let savedRow = null
-  if (existingProduct?.id) {
-    const { data, error } = await supabase
-      .from('products')
-      .update(payload)
-      .eq('id', existingProduct.id)
-      .eq('shg_id', shg.id)
-      .select('*')
-      .single()
-    if (error) return { ok: false, error: error.message }
-    savedRow = data
-  } else {
-    const { data, error } = await supabase
+  const extendedPayload = {
+    ...basePayload,
+    subcategory: String(formValues.subcategory || '').trim() || null,
+    fulfillment_type: isMadeToOrder ? 'made_to_order' : 'in_stock',
+    is_perishable: isPerishable,
+    preparation_time_days:
+      isMadeToOrder && formValues.preparationTimeDays !== ''
+        ? Math.max(0, Number(formValues.preparationTimeDays) || 0)
+        : null,
+    dispatch_time_days:
+      formValues.dispatchTimeDays !== ''
+        ? Math.max(0, Number(formValues.dispatchTimeDays) || 0)
+        : null,
+    shelf_life_days:
+      isPerishable && formValues.shelfLifeDays !== ''
+        ? Math.max(1, Number(formValues.shelfLifeDays) || 1)
+        : null,
+    min_order_quantity: Math.max(1, Number(formValues.minOrderQuantity) || 1),
+  }
+
+  const runPersist = async (payloadToSave) => {
+    if (existingProduct?.id) {
+      return supabase
+        .from('products')
+        .update(payloadToSave)
+        .eq('id', existingProduct.id)
+        .eq('shg_id', shg.id)
+        .select('*')
+        .single()
+    }
+    return supabase
       .from('products')
       .insert({
-        ...payload,
+        ...payloadToSave,
         slug: slugifyProduct(formValues.nameEn),
       })
       .select('*')
       .single()
-    if (error) return { ok: false, error: error.message }
-    savedRow = data
   }
+
+  let { data: savedRow, error: saveError } = await runPersist(extendedPayload)
+  // Graceful fallback if DB migration for new columns has not yet been applied
+  if (saveError && /column .* does not exist|schema cache/i.test(saveError.message || '')) {
+    const retry = await runPersist(basePayload)
+    savedRow = retry.data
+    saveError = retry.error
+  }
+
+  if (saveError) return { ok: false, error: saveError.message }
 
   if (savedRow?.id && uploadedPaths.length > 0) {
     await supabase.from('product_images').delete().eq('product_id', savedRow.id)
@@ -368,11 +431,21 @@ export async function updateSellerProductStockInSupabase({ productId, shgId, sto
     return { ok: false, error: 'Missing product or SHG context.' }
   }
   const safeQty = Math.max(0, Number(stockQuantity) || 0)
+  const { data: currentRow } = await supabase
+    .from('products')
+    .select('availability')
+    .eq('id', productId)
+    .eq('shg_id', shgId)
+    .maybeSingle()
+
+  const nextAvailability =
+    currentRow?.availability === 'mto' ? 'mto' : safeQty > 0 ? 'instock' : 'out_of_stock'
+
   const { data, error } = await supabase
     .from('products')
     .update({
       stock_quantity: safeQty,
-      availability: safeQty > 0 ? 'instock' : 'out_of_stock',
+      availability: nextAvailability,
     })
     .eq('id', productId)
     .eq('shg_id', shgId)

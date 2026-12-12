@@ -17,8 +17,27 @@ export function ProductInfoTabs({ product }) {
   const { language, t } = useLanguage()
   const [activeTab, setActiveTab] = useState('description')
   const isOr = language === 'or'
-
   const ingredientsList = isOr ? product.ingredientsOr : product.ingredients
+  const isMadeToOrder =
+    product.fulfillmentType === 'made_to_order' || product.availability === 'mto'
+  const visibleTabs = product.isPerishable === false
+    ? TABS.filter((tab) => tab.id !== 'storage' || Boolean(product.storage))
+    : TABS
+  const dynamicSpecs = [
+    ...(Array.isArray(product.specs) ? product.specs : []),
+    {
+      label: 'Fulfilment',
+      labelOr: 'ପ୍ରେରଣ ପ୍ରକାର',
+      value: isMadeToOrder ? 'Made-to-Order' : 'In-Stock',
+      valueOr: isMadeToOrder ? 'ଅର୍ଡର ଅନୁଯାୟୀ' : 'ଷ୍ଟକରେ ଅଛି',
+    },
+    {
+      label: 'Classification',
+      labelOr: 'ସାମଗ୍ରୀ ଶ୍ରେଣୀ',
+      value: product.isPerishable ? 'Perishable' : 'Non-Perishable',
+      valueOr: product.isPerishable ? 'ପଚନଶୀଳ' : 'ଅପଚନଶୀଳ',
+    },
+  ]
 
   return (
     <section className="bg-surface-container-low border-y border-outline-variant py-gutter-xl lg:py-section">
@@ -30,7 +49,7 @@ export function ProductInfoTabs({ product }) {
             aria-label={t('pd_tabs_aria')}
             className="flex flex-wrap items-center gap-gutter-sm border-b border-outline-variant pb-gutter-md"
           >
-            {TABS.map((tab) => {
+            {visibleTabs.map((tab) => {
               const isSelected = activeTab === tab.id
               return (
                 <button
@@ -119,7 +138,7 @@ export function ProductInfoTabs({ product }) {
           </div>
 
           <dl className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-gutter-md pt-gutter-sm border-t border-outline-variant">
-            {product.specs.map((spec) => (
+            {dynamicSpecs.map((spec) => (
               <div key={spec.label} className="flex flex-col gap-gutter-xs">
                 <dt className="font-label text-label-sm text-on-surface-variant">
                   {isOr ? spec.labelOr : spec.label}

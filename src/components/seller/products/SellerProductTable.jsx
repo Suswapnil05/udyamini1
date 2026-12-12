@@ -84,8 +84,25 @@ export function SellerProductTable({
                     </div>
                   </td>
 
-                  <td className="py-3 px-2 text-xs text-on-surface-variant max-w-[125px]">
-                    <span className="line-clamp-2">{catLabel}</span>
+                  <td className="py-3 px-2 text-xs text-on-surface-variant max-w-[140px]">
+                    <div className="flex flex-col gap-1">
+                      <span className="line-clamp-2">{catLabel}</span>
+                      <span
+                        className={`inline-flex w-fit px-1.5 py-0.5 rounded-full text-[10px] font-semibold ${
+                          product.fulfillmentType === 'made_to_order'
+                            ? 'bg-tertiary-container text-on-tertiary-container'
+                            : 'bg-primary-container text-on-primary-container'
+                        }`}
+                      >
+                        {product.fulfillmentType === 'made_to_order'
+                          ? isOr
+                            ? 'ଅର୍ଡର ଅନୁଯାୟୀ'
+                            : 'Made-to-Order'
+                          : isOr
+                            ? 'ଷ୍ଟକରେ ଅଛି'
+                            : 'In-Stock'}
+                      </span>
+                    </div>
                   </td>
 
                   <td className="py-3 px-2 font-title font-semibold text-on-surface tabular-nums whitespace-nowrap">

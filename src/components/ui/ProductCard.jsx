@@ -24,18 +24,37 @@ export function ProductCard({
   const isOr = language === 'or'
   const wishlisted = isWishlisted(product.id)
   const bgClass = cardTone === 'tonal' ? 'bg-surface-container-low' : 'bg-surface'
-
   const isOutOfStock = product.availability === 'out_of_stock'
-  const badgeClass =
-    product.statusTone === 'tertiary'
+  const isMadeToOrder =
+    !isOutOfStock && (product.fulfillmentType === 'made_to_order' || product.availability === 'mto')
+  const isCraftItem = ['artifacts', 'pattachitra', 'handicrafts', 'handloom'].includes(product.category)
+
+  const badgeLabel = isOutOfStock
+    ? isOr
+      ? 'ଷ୍ଟକ୍ ନାହିଁ'
+      : 'Out of Stock'
+    : isMadeToOrder
+      ? isOr
+        ? 'ଅର୍ଡର ଅନୁଯାୟୀ (Made-to-Order)'
+        : 'Made-to-Order'
+      : isOr
+        ? 'ଷ୍ଟକରେ ଅଛି (In-Stock)'
+        : 'In-Stock'
+
+  const badgeClass = isOutOfStock
+    ? 'bg-surface-container text-on-surface-variant border border-outline-variant'
+    : isMadeToOrder
       ? 'bg-tertiary-container text-on-tertiary-container'
-      : isOutOfStock || product.statusTone === 'secondary'
-        ? 'bg-surface-container text-on-surface-variant border border-outline-variant'
-        : 'bg-primary-container text-on-primary-container'
+      : 'bg-primary-container text-on-primary-container'
+
+  const prepDays = Number(product.preparationTimeDays) || 1
+  const dispatchDays = Number(product.dispatchTimeDays) || (isMadeToOrder ? 1 : 2)
+  const shelfDays = product.shelfLifeDays ? Number(product.shelfLifeDays) : null
+  const minOrderQty = Number(product.minOrderQuantity) || 1
 
   const handleAdd = () => {
     if (isOutOfStock) return
-    addToCart(product, 1)
+    addToCart(product, minOrderQty)
     setRecentlyAdded(true)
     window.setTimeout(() => setRecentlyAdded(false), 1500)
   }
@@ -58,12 +77,12 @@ export function ProductCard({
           <span
             className={`absolute top-gutter-xs left-gutter-xs inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full font-label text-label-sm ${badgeClass}`}
           >
-            {product.availability === 'mto' || product.statusTone === 'tertiary' ? (
+            {isMadeToOrder ? (
               <Clock className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
             ) : (
               <CheckCircle2 className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
             )}
-            <span>{isOr ? product.statusOr : product.status}</span>
+            <span>{badgeLabel}</span>
           </span>
 
           {showWishlist && (
@@ -121,6 +140,24 @@ export function ProductCard({
         <span className="font-label text-label-sm text-on-surface-variant truncate">
           {product.shgName} • {product.district}
         </span>
+
+        {isMadeToOrder ? (
+          <p className="font-label text-label-sm text-tertiary">
+            {isOr
+              ? `ପ୍ରସ୍ତୁତି: ${prepDays} ଦିନ • ପ୍ରେରଣ: ${dispatchDays} ଦିନ${minOrderQty > 1 ? ` • ସର୍ବନିମ୍ନ ${minOrderQty}` : ''}`
+              : `Prep: ${prepDays}d • Dispatch: ${dispatchDays}d${minOrderQty > 1 ? ` • Min ${minOrderQty}` : ''}`}
+          </p>
+        ) : isCraftItem && (product.craftDetails || product.subtitle) ? (
+          <p className="font-body text-xs text-on-surface-variant line-clamp-2">
+            {product.craftDetails || product.subtitle}
+          </p>
+        ) : null}
+
+        {product.isPerishable && shelfDays ? (
+          <span className="font-label text-[11px] text-secondary">
+            {isOr ? `ତାଜା ସାମଗ୍ରୀ • ସେଲ୍ଫ ଲାଇଫ୍: ${shelfDays} ଦିନ` : `Perishable • Shelf life: ${shelfDays} days`}
+          </span>
+        ) : null}
 
         <span className="font-title text-title-md text-on-surface tabular-nums">
           ₹{product.price.toLocaleString('en-IN')}{' '}

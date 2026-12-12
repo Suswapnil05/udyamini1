@@ -1,6 +1,10 @@
 import { useState } from 'react'
 import { AlertCircle, CheckCircle2, ImagePlus, Sparkles, Trash2 } from 'lucide-react'
-import { SELLER_PRODUCT_CATEGORIES } from '../../../data/sellerProductsData'
+import {
+  getDefaultClassificationForCategory,
+  SELLER_PRODUCT_CATEGORIES,
+  SUBCATEGORIES_BY_CATEGORY,
+} from '../../../data/sellerProductsData'
 import { useLanguage } from '../../../hooks/useLanguage'
 import {
   PRODUCT_IMAGE_MAX_COUNT,
@@ -29,6 +33,24 @@ export function SellerProductForm({ initialData, isEditMode = false, onSave, onD
       setErrors(validateSellerProductForm(next))
     }
   }
+
+  const handleCategoryChange = (nextCategory) => {
+    const defaults = !isEditMode ? getDefaultClassificationForCategory(nextCategory) : {}
+    const next = {
+      ...form,
+      category: nextCategory,
+      subcategory: '',
+      ...defaults,
+    }
+    setForm(next)
+    if (submitAttempted) {
+      setErrors(validateSellerProductForm(next))
+    }
+  }
+
+  const isMadeToOrder = form.fulfillmentType === 'made_to_order'
+  const isPerishable = Boolean(form.isPerishable)
+  const subcategoryOptions = SUBCATEGORIES_BY_CATEGORY[form.category] || []
 
   const handleImagesSelect = (event) => {
     const files = Array.from(event.target.files || [])
@@ -82,6 +104,7 @@ export function SellerProductForm({ initialData, isEditMode = false, onSave, onD
       nameEn: 'Traditional Sesame Arisa Pitha',
       nameOr: 'ପାରମ୍ପରିକ ରାଶି ଆରିସା ପିଠା',
       category: 'pitha',
+      subcategory: 'Arisa Pitha',
       descriptionEn:
         'Crisp golden rice-flour and organic palm-jaggery rounds coated with toasted white sesame seeds, prepared fresh in small SHG kitchen batches.',
       descriptionOr:
@@ -90,11 +113,18 @@ export function SellerProductForm({ initialData, isEditMode = false, onSave, onD
       originalPrice: '320',
       stockQuantity: '18',
       sku: 'SHG-ARISA-500G',
+      fulfillmentType: 'made_to_order',
+      isPerishable: true,
+      preparationTimeDays: '1',
+      dispatchTimeDays: '1',
+      shelfLifeDays: '15',
+      minOrderQuantity: '1',
       ingredients: 'Aged rice flour, palm jaggery, toasted white sesame seeds, cold-pressed oil',
       weightSize: '500g pack (12 pcs)',
       craftDetails: 'Soaked rice stone-milled overnight and slow-fried fresh to order.',
       shelfLife: '14 days in an airtight container at cool room temperature',
       packaging: 'Sealed food-grade kraft box lined with butter paper',
+      shippingInfo: 'Sealed food-grade kraft box lined with butter paper; dispatched within 24h.',
     }))
     setErrors({})
     setImageError('')
@@ -187,14 +217,14 @@ export function SellerProductForm({ initialData, isEditMode = false, onSave, onD
             ) : null}
           </div>
 
-          <div className="md:col-span-2 flex flex-col gap-1.5">
+          <div className="flex flex-col gap-1.5">
             <label htmlFor="sp-category" className="font-label text-label-lg text-on-surface">
               {t('sp_category')} <span className="text-secondary">*</span>
             </label>
             <select
               id="sp-category"
               value={form.category}
-              onChange={(e) => handleField('category', e.target.value)}
+              onChange={(e) => handleCategoryChange(e.target.value)}
               aria-invalid={Boolean(errors.category)}
               className={`rounded-lg border px-4 py-2.5 text-sm bg-surface-container-low focus:outline-none ${
                 errors.category ? 'border-secondary' : 'border-outline-variant focus:border-primary'
@@ -210,6 +240,34 @@ export function SellerProductForm({ initialData, isEditMode = false, onSave, onD
             {errors.category ? (
               <span className="text-xs font-medium text-secondary">{t(errors.category)}</span>
             ) : null}
+          </div>
+
+          <div className="flex flex-col gap-1.5">
+            <label htmlFor="sp-subcategory" className="font-label text-label-lg text-on-surface">
+              {isOr ? 'ଉପ-ବର୍ଗ (Subcategory)' : 'Subcategory'}
+            </label>
+            <select
+              id="sp-subcategory"
+              value={form.subcategory || ''}
+              onChange={(e) => handleField('subcategory', e.target.value)}
+              disabled={!form.category}
+              className="rounded-lg border border-outline-variant bg-surface-container-low px-4 py-2.5 text-sm focus:border-primary focus:outline-none disabled:opacity-60"
+            >
+              <option value="">
+                {form.category
+                  ? isOr
+                    ? 'ଉପ-ବର୍ଗ ବାଛନ୍ତୁ'
+                    : 'Select subcategory'
+                  : isOr
+                    ? 'ପ୍ରଥମେ ମୁଖ୍ୟ ବର୍ଗ ବାଛନ୍ତୁ'
+                    : 'Select main category first'}
+              </option>
+              {subcategoryOptions.map((sub) => (
+                <option key={sub} value={sub}>
+                  {sub}
+                </option>
+              ))}
+            </select>
           </div>
 
           <div className="flex flex-col gap-1.5">
@@ -259,11 +317,130 @@ export function SellerProductForm({ initialData, isEditMode = false, onSave, onD
         </div>
       </section>
 
-      {/* SECTION 2: PRICING & INVENTORY */}
+      {/* SECTION 2: FULFILMENT, PERISHABILITY, PRICING & INVENTORY */}
       <section className="bg-surface border border-outline-variant rounded-2xl p-gutter-lg space-y-gutter-md shadow-sm">
         <h2 className="font-headline font-semibold text-2xl text-on-surface border-b border-outline-variant pb-3">
           {t('sp_sec_pricing')}
         </h2>
+
+        {/* Fulfilment & Perishability Selectors */}
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-gutter-md">
+          <fieldset className="rounded-xl border border-outline-variant bg-surface-container-low p-gutter-md space-y-2">
+            <legend className="px-1 font-label text-label-lg text-on-surface">
+              {isOr ? 'ପ୍ରେରଣ ପ୍ରକାର (Fulfilment Type)' : 'Fulfilment Type'}{' '}
+              <span className="text-secondary">*</span>
+            </legend>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              <label
+                className={`flex items-start gap-2 rounded-lg border p-2.5 cursor-pointer text-sm ${
+                  !isMadeToOrder
+                    ? 'border-primary bg-primary-container/30 text-on-surface'
+                    : 'border-outline-variant bg-surface text-on-surface-variant'
+                }`}
+              >
+                <input
+                  type="radio"
+                  name="sp-fulfillment-type"
+                  value="in_stock"
+                  checked={!isMadeToOrder}
+                  onChange={() => handleField('fulfillmentType', 'in_stock')}
+                  className="accent-primary mt-0.5"
+                />
+                <span className="flex flex-col">
+                  <strong className="font-semibold text-on-surface">
+                    {isOr ? 'ଷ୍ଟକରେ ଅଛି (In-Stock)' : 'In-Stock'}
+                  </strong>
+                  <span className="text-xs">
+                    {isOr ? 'ପ୍ୟାକ୍ ହୋଇ ପଠାଇବାକୁ ପ୍ରସ୍ତୁତ' : 'Packaged & ready to ship'}
+                  </span>
+                </span>
+              </label>
+
+              <label
+                className={`flex items-start gap-2 rounded-lg border p-2.5 cursor-pointer text-sm ${
+                  isMadeToOrder
+                    ? 'border-primary bg-tertiary-container/40 text-on-surface'
+                    : 'border-outline-variant bg-surface text-on-surface-variant'
+                }`}
+              >
+                <input
+                  type="radio"
+                  name="sp-fulfillment-type"
+                  value="made_to_order"
+                  checked={isMadeToOrder}
+                  onChange={() => handleField('fulfillmentType', 'made_to_order')}
+                  className="accent-primary mt-0.5"
+                />
+                <span className="flex flex-col">
+                  <strong className="font-semibold text-on-surface">
+                    {isOr ? 'ଅର୍ଡର ଅନୁଯାୟୀ (Made-to-Order)' : 'Made-to-Order'}
+                  </strong>
+                  <span className="text-xs">
+                    {isOr ? 'ଅର୍ଡର ପରେ ତାଜା ପ୍ରସ୍ତୁତ' : 'Prepared fresh after order'}
+                  </span>
+                </span>
+              </label>
+            </div>
+          </fieldset>
+
+          <fieldset className="rounded-xl border border-outline-variant bg-surface-container-low p-gutter-md space-y-2">
+            <legend className="px-1 font-label text-label-lg text-on-surface">
+              {isOr ? 'ସାମଗ୍ରୀ ପ୍ରକୃତି (Perishable / Non-Perishable)' : 'Perishability'}{' '}
+              <span className="text-secondary">*</span>
+            </legend>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              <label
+                className={`flex items-start gap-2 rounded-lg border p-2.5 cursor-pointer text-sm ${
+                  isPerishable
+                    ? 'border-primary bg-secondary-container/40 text-on-surface'
+                    : 'border-outline-variant bg-surface text-on-surface-variant'
+                }`}
+              >
+                <input
+                  type="radio"
+                  name="sp-perishable"
+                  value="true"
+                  checked={isPerishable}
+                  onChange={() => handleField('isPerishable', true)}
+                  className="accent-primary mt-0.5"
+                />
+                <span className="flex flex-col">
+                  <strong className="font-semibold text-on-surface">
+                    {isOr ? 'ପଚନଶୀଳ / ତାଜା' : 'Perishable'}
+                  </strong>
+                  <span className="text-xs">
+                    {isOr ? 'ସେଲ୍ଫ ଲାଇଫ୍ ଓ ସଂରକ୍ଷଣ ଆବଶ୍ୟକ' : 'Requires shelf-life & storage info'}
+                  </span>
+                </span>
+              </label>
+
+              <label
+                className={`flex items-start gap-2 rounded-lg border p-2.5 cursor-pointer text-sm ${
+                  !isPerishable
+                    ? 'border-primary bg-primary-container/30 text-on-surface'
+                    : 'border-outline-variant bg-surface text-on-surface-variant'
+                }`}
+              >
+                <input
+                  type="radio"
+                  name="sp-perishable"
+                  value="false"
+                  checked={!isPerishable}
+                  onChange={() => handleField('isPerishable', false)}
+                  className="accent-primary mt-0.5"
+                />
+                <span className="flex flex-col">
+                  <strong className="font-semibold text-on-surface">
+                    {isOr ? 'ଅପଚନଶୀଳ' : 'Non-Perishable'}
+                  </strong>
+                  <span className="text-xs">
+                    {isOr ? 'ହସ୍ତଶିଳ୍ପ, ପଟ୍ଟଚିତ୍ର, ବସ୍ତ୍ର, ଶୁଖିଲା ସାମଗ୍ରୀ' : 'Crafts, textiles & dry staples'}
+                  </span>
+                </span>
+              </label>
+            </div>
+          </fieldset>
+        </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-gutter-md">
           <div className="flex flex-col gap-1.5">
@@ -310,7 +487,12 @@ export function SellerProductForm({ initialData, isEditMode = false, onSave, onD
 
           <div className="flex flex-col gap-1.5">
             <label htmlFor="sp-stock" className="font-label text-label-lg text-on-surface">
-              {t('sp_stock')} <span className="text-secondary">*</span>
+              {isMadeToOrder
+                ? isOr
+                  ? 'ଦୈନିକ ବ୍ୟାଚ୍ କ୍ଷମତା'
+                  : 'Batch Capacity / Stock'
+                : t('sp_stock')}{' '}
+              {!isMadeToOrder && <span className="text-secondary">*</span>}
             </label>
             <input
               id="sp-stock"
@@ -325,6 +507,19 @@ export function SellerProductForm({ initialData, isEditMode = false, onSave, onD
                   : 'border-outline-variant focus:border-primary'
               }`}
             />
+            <span className="text-[11px] text-on-surface-variant">
+              {isMadeToOrder
+                ? isOr
+                  ? 'ଅର୍ଡର ପରେ ପ୍ରସ୍ତୁତ ହେବ'
+                  : 'Order availability: Prepared fresh on order'
+                : Number(form.stockQuantity) > 0
+                  ? isOr
+                    ? 'ତୁରନ୍ତ ପ୍ରେରଣ ପାଇଁ ଉପଲବ୍ଧ'
+                    : 'Dispatch availability: Ready for immediate dispatch'
+                  : isOr
+                    ? '୦ ହେଲେ ଷ୍ଟକ୍ ନାହିଁ ଦେଖାଇବ'
+                    : 'Set > 0 for In-Stock dispatch'}
+            </span>
             {errors.stockQuantity ? (
               <span className="text-xs font-medium text-secondary">{t(errors.stockQuantity)}</span>
             ) : null}
@@ -343,6 +538,79 @@ export function SellerProductForm({ initialData, isEditMode = false, onSave, onD
               className="rounded-lg border border-outline-variant bg-surface-container-low px-4 py-2.5 text-sm focus:border-primary focus:outline-none"
             />
           </div>
+        </div>
+
+        {/* Conditional Fulfilment Timing Row */}
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-gutter-md pt-2 border-t border-outline-variant">
+          {isMadeToOrder ? (
+            <div className="flex flex-col gap-1.5">
+              <label htmlFor="sp-prep-days" className="font-label text-label-lg text-on-surface">
+                {isOr ? 'ପ୍ରସ୍ତୁତି ସମୟ (ଦିନ)' : 'Preparation Time (days)'}{' '}
+                <span className="text-secondary">*</span>
+              </label>
+              <input
+                id="sp-prep-days"
+                type="number"
+                min="1"
+                value={form.preparationTimeDays}
+                onChange={(e) => handleField('preparationTimeDays', e.target.value)}
+                placeholder="1"
+                aria-invalid={Boolean(errors.preparationTimeDays)}
+                className={`rounded-lg border px-4 py-2.5 text-sm tabular-nums bg-surface-container-low focus:outline-none ${
+                  errors.preparationTimeDays
+                    ? 'border-secondary'
+                    : 'border-outline-variant focus:border-primary'
+                }`}
+              />
+              {errors.preparationTimeDays ? (
+                <span className="text-xs font-medium text-secondary">
+                  {isOr ? 'ସର୍ବନିମ୍ନ ୧ ଦିନ ପ୍ରସ୍ତୁତି ସମୟ ଦିଅନ୍ତୁ।' : 'Enter preparation time (at least 1 day).'}
+                </span>
+              ) : null}
+            </div>
+          ) : null}
+
+          <div className="flex flex-col gap-1.5">
+            <label htmlFor="sp-dispatch-days" className="font-label text-label-lg text-on-surface">
+              {isOr ? 'ଆନୁମାନିକ ପ୍ରେରଣ ସମୟ (ଦିନ)' : 'Expected Dispatch Time (days)'}{' '}
+              {isMadeToOrder && <span className="text-secondary">*</span>}
+            </label>
+            <input
+              id="sp-dispatch-days"
+              type="number"
+              min="0"
+              value={form.dispatchTimeDays}
+              onChange={(e) => handleField('dispatchTimeDays', e.target.value)}
+              placeholder={isMadeToOrder ? '1' : '1'}
+              aria-invalid={Boolean(errors.dispatchTimeDays)}
+              className={`rounded-lg border px-4 py-2.5 text-sm tabular-nums bg-surface-container-low focus:outline-none ${
+                errors.dispatchTimeDays
+                  ? 'border-secondary'
+                  : 'border-outline-variant focus:border-primary'
+              }`}
+            />
+            {errors.dispatchTimeDays ? (
+              <span className="text-xs font-medium text-secondary">
+                {isOr ? 'ବୈଧ ପ୍ରେରଣ ସମୟ ଦିଅନ୍ତୁ।' : 'Enter a valid dispatch time in days.'}
+              </span>
+            ) : null}
+          </div>
+
+          {isMadeToOrder ? (
+            <div className="flex flex-col gap-1.5">
+              <label htmlFor="sp-min-qty" className="font-label text-label-lg text-on-surface">
+                {isOr ? 'ସର୍ବନିମ୍ନ ଅର୍ଡର ପରିମାଣ' : 'Minimum Order Quantity'}
+              </label>
+              <input
+                id="sp-min-qty"
+                type="number"
+                min="1"
+                value={form.minOrderQuantity}
+                onChange={(e) => handleField('minOrderQuantity', e.target.value)}
+                className="rounded-lg border border-outline-variant bg-surface-container-low px-4 py-2.5 text-sm tabular-nums focus:border-primary focus:outline-none"
+              />
+            </div>
+          ) : null}
         </div>
       </section>
 
@@ -419,37 +687,74 @@ export function SellerProductForm({ initialData, isEditMode = false, onSave, onD
             ) : null}
           </div>
 
-          <div className="flex flex-col gap-1.5">
-            <label htmlFor="sp-shelf" className="font-label text-label-lg text-on-surface">
-              {t('sp_shelf_life')} <span className="text-secondary">*</span>
-            </label>
-            <input
-              id="sp-shelf"
-              type="text"
-              value={form.shelfLife}
-              onChange={(e) => handleField('shelfLife', e.target.value)}
-              placeholder={t('sp_shelf_life_ph')}
-              aria-invalid={Boolean(errors.shelfLife)}
-              className={`rounded-lg border px-4 py-2.5 text-sm bg-surface-container-low focus:outline-none ${
-                errors.shelfLife
-                  ? 'border-secondary'
-                  : 'border-outline-variant focus:border-primary'
-              }`}
-            />
-            {errors.shelfLife ? (
-              <span className="text-xs font-medium text-secondary">{t(errors.shelfLife)}</span>
-            ) : null}
-          </div>
+          {isPerishable ? (
+            <>
+              <div className="flex flex-col gap-1.5">
+                <label htmlFor="sp-shelf-days" className="font-label text-label-lg text-on-surface">
+                  {isOr ? 'ସେଲ୍ଫ ଲାଇଫ୍ (ଦିନ)' : 'Shelf Life (days)'}{' '}
+                  <span className="text-secondary">*</span>
+                </label>
+                <input
+                  id="sp-shelf-days"
+                  type="number"
+                  min="1"
+                  value={form.shelfLifeDays}
+                  onChange={(e) => handleField('shelfLifeDays', e.target.value)}
+                  placeholder="7"
+                  aria-invalid={Boolean(errors.shelfLifeDays)}
+                  className={`rounded-lg border px-4 py-2.5 text-sm tabular-nums bg-surface-container-low focus:outline-none ${
+                    errors.shelfLifeDays
+                      ? 'border-secondary'
+                      : 'border-outline-variant focus:border-primary'
+                  }`}
+                />
+                {errors.shelfLifeDays ? (
+                  <span className="text-xs font-medium text-secondary">
+                    {isOr ? 'ସେଲ୍ଫ ଲାଇଫ୍ ଦିନ ସଂଖ୍ୟା ଦିଅନ୍ତୁ।' : 'Enter shelf life in days.'}
+                  </span>
+                ) : null}
+              </div>
 
-          <div className="flex flex-col gap-1.5">
+              <div className="flex flex-col gap-1.5">
+                <label htmlFor="sp-shelf" className="font-label text-label-lg text-on-surface">
+                  {t('sp_shelf_life')} <span className="text-secondary">*</span>
+                </label>
+                <input
+                  id="sp-shelf"
+                  type="text"
+                  value={form.shelfLife}
+                  onChange={(e) => handleField('shelfLife', e.target.value)}
+                  placeholder={t('sp_shelf_life_ph')}
+                  aria-invalid={Boolean(errors.shelfLife)}
+                  className={`rounded-lg border px-4 py-2.5 text-sm bg-surface-container-low focus:outline-none ${
+                    errors.shelfLife
+                      ? 'border-secondary'
+                      : 'border-outline-variant focus:border-primary'
+                  }`}
+                />
+                {errors.shelfLife ? (
+                  <span className="text-xs font-medium text-secondary">{t(errors.shelfLife)}</span>
+                ) : null}
+              </div>
+            </>
+          ) : null}
+
+          <div className={`${isPerishable ? 'md:col-span-2' : 'md:col-span-2'} flex flex-col gap-1.5`}>
             <label htmlFor="sp-packaging" className="font-label text-label-lg text-on-surface">
-              {t('sp_packaging')} <span className="text-secondary">*</span>
+              {isOr ? 'ପ୍ୟାକେଜିଂ ଓ ପ୍ରେରଣ ସୂଚନା (Shipping Information)' : 'Packaging & Shipping Information'}{' '}
+              <span className="text-secondary">*</span>
             </label>
             <input
               id="sp-packaging"
               type="text"
-              value={form.packaging}
-              onChange={(e) => handleField('packaging', e.target.value)}
+              value={form.shippingInfo || form.packaging}
+              onChange={(e) => {
+                const next = { ...form, packaging: e.target.value, shippingInfo: e.target.value }
+                setForm(next)
+                if (submitAttempted) {
+                  setErrors(validateSellerProductForm(next))
+                }
+              }}
               placeholder={t('sp_packaging_ph')}
               aria-invalid={Boolean(errors.packaging)}
               className={`rounded-lg border px-4 py-2.5 text-sm bg-surface-container-low focus:outline-none ${

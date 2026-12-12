@@ -4,6 +4,110 @@ import { isSupabaseConfigured, supabase } from '../lib/supabase'
 import { resolvePublicStorageUrl, STORAGE_BUCKETS } from './storageService'
 
 const FOOD_CATEGORY_SLUGS = new Set(['pitha', 'snacks', 'pickles', 'badi', 'sweets', 'organic'])
+const CRAFT_CATEGORY_SLUGS = new Set(['artifacts', 'pattachitra', 'handicrafts', 'handloom'])
+const MTO_DEFAULT_SLUGS = new Set([
+  'arisa-pitha',
+  'manda-pitha',
+  'festive-odia-pitha-platter',
+  'kakara-pitha',
+  'sal-leaf-chhena-poda',
+  'puri-khaja-rasabali-combo',
+])
+const PERISHABLE_IN_STOCK_SLUGS = new Set([
+  'sun-dried-mango-kasundi',
+  'ambula-bamboo-shoot-pickle',
+])
+
+const DEFAULT_SHELF_LIFE_DAYS_BY_SLUG = {
+  'arisa-pitha': 15,
+  'manda-pitha': 3,
+  'festive-odia-pitha-platter': 5,
+  'kakara-pitha': 5,
+  'sal-leaf-chhena-poda': 5,
+  'puri-khaja-rasabali-combo': 7,
+  'sun-dried-mango-kasundi': 180,
+  'ambula-bamboo-shoot-pickle': 180,
+}
+
+function resolveClassificationMeta(row, categorySlug) {
+  const slug = String(row.slug || '')
+  const stockQuantity = Number(row.stock_quantity ?? 0)
+  const rawAvailability = row.availability || 'instock'
+
+  let fulfillmentType = row.fulfillment_type
+  if (!fulfillmentType) {
+    if (CRAFT_CATEGORY_SLUGS.has(categorySlug)) {
+      fulfillmentType = 'in_stock'
+    } else if (MTO_DEFAULT_SLUGS.has(slug) || rawAvailability === 'mto') {
+      fulfillmentType = 'made_to_order'
+    } else {
+      fulfillmentType = 'in_stock'
+    }
+  }
+
+  let isPerishable
+  if (typeof row.is_perishable === 'boolean') {
+    isPerishable = row.is_perishable
+  } else if (CRAFT_CATEGORY_SLUGS.has(categorySlug)) {
+    isPerishable = false
+  } else if (
+    fulfillmentType === 'made_to_order' ||
+    categorySlug === 'pitha' ||
+    categorySlug === 'sweets' ||
+    categorySlug === 'pickles' ||
+    PERISHABLE_IN_STOCK_SLUGS.has(slug)
+  ) {
+    isPerishable = true
+  } else {
+    isPerishable = false
+  }
+
+  const preparationTimeDays =
+    row.preparation_time_days !== null && row.preparation_time_days !== undefined
+      ? Number(row.preparation_time_days)
+      : fulfillmentType === 'made_to_order'
+        ? 1
+        : null
+
+  const dispatchTimeDays =
+    row.dispatch_time_days !== null && row.dispatch_time_days !== undefined
+      ? Number(row.dispatch_time_days)
+      : CRAFT_CATEGORY_SLUGS.has(categorySlug)
+        ? 2
+        : 1
+
+  const shelfLifeDays =
+    row.shelf_life_days !== null && row.shelf_life_days !== undefined
+      ? Number(row.shelf_life_days)
+      : isPerishable
+        ? DEFAULT_SHELF_LIFE_DAYS_BY_SLUG[slug] || 7
+        : null
+
+  const minOrderQuantity = Math.max(1, Number(row.min_order_quantity ?? 1) || 1)
+
+  let availability
+  if (fulfillmentType === 'made_to_order') {
+    availability = rawAvailability === 'out_of_stock' ? 'out_of_stock' : 'mto'
+  } else if (
+    rawAvailability === 'out_of_stock' ||
+    (row.stock_quantity !== null && row.stock_quantity !== undefined && stockQuantity <= 0)
+  ) {
+    availability = 'out_of_stock'
+  } else {
+    availability = 'instock'
+  }
+
+  return {
+    fulfillmentType,
+    isPerishable,
+    preparationTimeDays,
+    dispatchTimeDays,
+    shelfLifeDays,
+    minOrderQuantity,
+    availability,
+    stockQuantity,
+  }
+}
 
 function toSlug(value) {
   return String(value || '')
@@ -14,23 +118,35 @@ function toSlug(value) {
 }
 
 export function mapDbProductToMarketplaceItem(row, storefrontByShgId = null) {
-  const categorySlug = row.categories?.slug || 'other'
-  const categoryLabel = row.categories?.name_en || 'Traditional Product'
-  const categoryLabelOr = row.categories?.name_or || categoryLabel
+  let categorySlug = row.categories?.slug || 'other'
+  let categoryLabel = row.categories?.name_en || 'Traditional Product'
+  let categoryLabelOr = row.categories?.name_or || categoryLabel
+
+  // Align palm-leaf scroll under Pattachitra and Handloom label seamlessly even pre-migration.
+  if (categorySlug === 'handicrafts' && String(row.slug || '').includes('palm-leaf-scroll')) {
+    categorySlug = 'pattachitra'
+    categoryLabel = 'Pattachitra'
+    categoryLabelOr = 'ପଟ୍ଟଚିତ୍ର କଳା'
+  } else if (categorySlug === 'handloom' && categoryLabel === 'Handloom & Sarees') {
+    categoryLabel = 'Handloom & Textiles'
+    categoryLabelOr = 'ହସ୍ତତନ୍ତ ଓ ବସ୍ତ୍ର'
+  }
+
   const storefront = storefrontByShgId instanceof Map ? storefrontByShgId.get(row.shg_id) : null
   const shgName = storefront?.display_name_en || row.shgs?.name_en || 'UDYAMINI SHG'
   const shgNameOr = storefront?.display_name_or || row.shgs?.name_or || shgName
   const district = row.district || row.shgs?.district || 'Odisha'
-  const stockQuantity = Number(row.stock_quantity ?? 0)
-  const rawAvailability = row.availability || 'instock'
-  const availability =
-    rawAvailability === 'out_of_stock' ||
-    (rawAvailability === 'instock' &&
-      row.stock_quantity !== null &&
-      row.stock_quantity !== undefined &&
-      stockQuantity <= 0)
-      ? 'out_of_stock'
-      : rawAvailability
+
+  const {
+    fulfillmentType,
+    isPerishable,
+    preparationTimeDays,
+    dispatchTimeDays,
+    shelfLifeDays,
+    minOrderQuantity,
+    availability,
+    stockQuantity,
+  } = resolveClassificationMeta(row, categorySlug)
 
   const statusMap = {
     instock: { status: 'In-Stock', statusOr: 'ଷ୍ଟକରେ ଅଛି', tone: 'primary' },
@@ -69,7 +185,14 @@ export function mapDbProductToMarketplaceItem(row, storefrontByShgId = null) {
     categoryId: row.category_id,
     categoryLabel,
     categoryLabelOr,
+    subcategory: row.subcategory || '',
     group: FOOD_CATEGORY_SLUGS.has(categorySlug) ? 'food' : 'craft',
+    fulfillmentType,
+    isPerishable,
+    preparationTimeDays,
+    dispatchTimeDays,
+    shelfLifeDays,
+    minOrderQuantity,
     availability,
     status: statusMeta.status,
     statusOr: statusMeta.statusOr,
@@ -129,22 +252,38 @@ export async function fetchMarketplaceCategories() {
       return { source: 'static', categories: EXPLORE_CATEGORIES, error: error?.message }
     }
 
+    const mapped = data.map((row) => ({
+      id: row.slug,
+      dbId: row.id,
+      slug: row.slug,
+      title:
+        row.slug === 'handloom' && row.name_en === 'Handloom & Sarees'
+          ? 'Handloom & Textiles'
+          : row.name_en,
+      titleOr:
+        row.slug === 'handloom' && (!row.name_or || row.name_or === 'ହସ୍ତତନ୍ତ ଓ ଶାଢ଼ୀ')
+          ? 'ହସ୍ତତନ୍ତ ଓ ବସ୍ତ୍ର'
+          : row.name_or || row.name_en,
+      subtitle: row.subtitle_en || '',
+      subtitleOr: row.subtitle_or || row.subtitle_en || '',
+      image: resolvePublicStorageUrl(
+        STORAGE_BUCKETS.PRODUCT_IMAGES,
+        row.image_path || '/images/traditional-pitha-platter.jpg'
+      ),
+      iconName: row.icon_name || 'Package',
+    }))
+
+    const seenSlugs = new Set(mapped.map((cat) => cat.id))
+    for (const fallbackCat of EXPLORE_CATEGORIES) {
+      if (!seenSlugs.has(fallbackCat.id)) {
+        mapped.push({ ...fallbackCat, slug: fallbackCat.id })
+        seenSlugs.add(fallbackCat.id)
+      }
+    }
+
     return {
       source: 'supabase',
-      categories: data.map((row) => ({
-        id: row.slug,
-        dbId: row.id,
-        slug: row.slug,
-        title: row.name_en,
-        titleOr: row.name_or || row.name_en,
-        subtitle: row.subtitle_en || '',
-        subtitleOr: row.subtitle_or || row.subtitle_en || '',
-        image: resolvePublicStorageUrl(
-          STORAGE_BUCKETS.PRODUCT_IMAGES,
-          row.image_path || '/images/traditional-pitha-platter.jpg'
-        ),
-        iconName: row.icon_name || 'Package',
-      })),
+      categories: mapped,
     }
   } catch (err) {
     return { source: 'static', categories: EXPLORE_CATEGORIES, error: err?.message }
