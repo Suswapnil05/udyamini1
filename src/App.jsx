@@ -78,6 +78,7 @@ function App() {
                 <Route element={<CustomerLayout />}>
                   <Route path="/" element={<HomePage />} />
                   <Route path="/explore" element={<ExplorePage />} />
+                  <Route path="/odia-kitchen" element={<ExplorePage defaultCollection="odia-kitchen" />} />
                   <Route path="/products/:slug" element={<ProductDetailsPage />} />
                   <Route path="/stories" element={<ShgStoriesPage />} />
                   <Route path="/about" element={<AboutPage />} />
@@ -96,6 +97,7 @@ function App() {
                     (page) =>
                       page.path !== '/' &&
                       page.path !== '/explore' &&
+                      page.path !== '/odia-kitchen' &&
                       page.path !== '/products/:slug' &&
                       page.path !== '/stories' &&
                       page.path !== '/about' &&

@@ -25,12 +25,16 @@ export function ProductCard({
   const wishlisted = isWishlisted(product.id)
   const bgClass = cardTone === 'tonal' ? 'bg-surface-container-low' : 'bg-surface'
 
+  const isOutOfStock = product.availability === 'out_of_stock'
   const badgeClass =
     product.statusTone === 'tertiary'
       ? 'bg-tertiary-container text-on-tertiary-container'
-      : 'bg-primary-container text-on-primary-container'
+      : isOutOfStock || product.statusTone === 'secondary'
+        ? 'bg-surface-container text-on-surface-variant border border-outline-variant'
+        : 'bg-primary-container text-on-primary-container'
 
   const handleAdd = () => {
+    if (isOutOfStock) return
     addToCart(product, 1)
     setRecentlyAdded(true)
     window.setTimeout(() => setRecentlyAdded(false), 1500)
@@ -130,13 +134,18 @@ export function ProductCard({
         <button
           type="button"
           onClick={handleAdd}
+          disabled={isOutOfStock}
           className={`min-h-[40px] inline-flex items-center justify-center gap-gutter-xs px-gutter-xs sm:px-gutter-sm py-gutter-xs rounded font-label text-label-sm xl:text-label-lg whitespace-nowrap transition-all duration-state-change ${
-            recentlyAdded
-              ? 'bg-success text-on-success'
-              : 'bg-primary text-on-primary hover:opacity-90'
+            isOutOfStock
+              ? 'bg-surface-container text-on-surface-variant border border-outline-variant cursor-not-allowed'
+              : recentlyAdded
+                ? 'bg-success text-on-success'
+                : 'bg-primary text-on-primary hover:opacity-90'
           }`}
         >
-          {recentlyAdded ? (
+          {isOutOfStock ? (
+            <span>{isOr ? 'ଷ୍ଟକ୍ ନାହିଁ' : 'Out of Stock'}</span>
+          ) : recentlyAdded ? (
             <>
               <Check className="w-4 h-4 shrink-0" aria-hidden="true" />
               <span>{t('added_cart')}</span>

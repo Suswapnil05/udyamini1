@@ -13,14 +13,24 @@ function toSlug(value) {
     .replace(/^-+|-+$/g, '')
 }
 
-export function mapDbProductToMarketplaceItem(row) {
+export function mapDbProductToMarketplaceItem(row, storefrontByShgId = null) {
   const categorySlug = row.categories?.slug || 'other'
   const categoryLabel = row.categories?.name_en || 'Traditional Product'
   const categoryLabelOr = row.categories?.name_or || categoryLabel
-  const shgName = row.shgs?.name_en || 'UDYAMINI SHG'
-  const shgNameOr = row.shgs?.name_or || shgName
+  const storefront = storefrontByShgId instanceof Map ? storefrontByShgId.get(row.shg_id) : null
+  const shgName = storefront?.display_name_en || row.shgs?.name_en || 'UDYAMINI SHG'
+  const shgNameOr = storefront?.display_name_or || row.shgs?.name_or || shgName
   const district = row.district || row.shgs?.district || 'Odisha'
-  const availability = row.availability || 'instock'
+  const stockQuantity = Number(row.stock_quantity ?? 0)
+  const rawAvailability = row.availability || 'instock'
+  const availability =
+    rawAvailability === 'out_of_stock' ||
+    (rawAvailability === 'instock' &&
+      row.stock_quantity !== null &&
+      row.stock_quantity !== undefined &&
+      stockQuantity <= 0)
+      ? 'out_of_stock'
+      : rawAvailability
 
   const statusMap = {
     instock: { status: 'In-Stock', statusOr: 'ଷ୍ଟକରେ ଅଛି', tone: 'primary' },
@@ -71,10 +81,11 @@ export function mapDbProductToMarketplaceItem(row) {
     unit: row.unit_en || 'pack',
     unitOr: row.unit_or || row.unit_en || 'ପ୍ୟାକ୍',
     weightSize: row.weight_size || '',
-    stockQuantity: Number(row.stock_quantity ?? 0),
+    stockQuantity,
     shgId: row.shg_id,
     shgName,
     shgNameOr,
+    storefrontSlug: storefront?.slug || null,
     shgMeta: row.shgs || null,
     district,
     districtSlug: toSlug(district),
@@ -128,7 +139,10 @@ export async function fetchMarketplaceCategories() {
         titleOr: row.name_or || row.name_en,
         subtitle: row.subtitle_en || '',
         subtitleOr: row.subtitle_or || row.subtitle_en || '',
-        image: row.image_path || '/images/traditional-pitha-platter.jpg',
+        image: resolvePublicStorageUrl(
+          STORAGE_BUCKETS.PRODUCT_IMAGES,
+          row.image_path || '/images/traditional-pitha-platter.jpg'
+        ),
         iconName: row.icon_name || 'Package',
       })),
     }
@@ -162,14 +176,24 @@ export async function fetchMarketplaceProducts({ featuredOnly = false } = {}) {
       query = query.eq('is_featured', true)
     }
 
-    const { data, error } = await query
+    const [{ data, error }, { data: storefrontRows }] = await Promise.all([
+      query,
+      supabase
+        .from('storefronts')
+        .select('shg_id, slug, display_name_en, display_name_or, visibility_status')
+        .eq('visibility_status', 'active'),
+    ])
     if (error || !Array.isArray(data)) {
       return { source: 'static', products: EXPLORE_PRODUCTS, error: error?.message }
     }
 
+    const storefrontByShgId = new Map(
+      (Array.isArray(storefrontRows) ? storefrontRows : []).map((sf) => [sf.shg_id, sf])
+    )
+
     return {
       source: 'supabase',
-      products: data.map(mapDbProductToMarketplaceItem),
+      products: data.map((row) => mapDbProductToMarketplaceItem(row, storefrontByShgId)),
     }
   } catch (err) {
     return { source: 'static', products: EXPLORE_PRODUCTS, error: err?.message }

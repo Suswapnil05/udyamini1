@@ -42,7 +42,7 @@ export function OdiaKitchenSection() {
           <article className="lg:col-span-6 bg-surface border border-outline-variant rounded-xl p-gutter-md flex flex-col justify-between gap-gutter-md">
             <div className="flex flex-col gap-gutter-md">
               <Link
-                to="/explore?category=pitha"
+                to={`/explore?collection=${pithaPlatter.collectionSlug}`}
                 className="block aspect-[16/10] w-full overflow-hidden rounded-lg bg-surface-container-low"
               >
                 <SmartImage
@@ -60,7 +60,10 @@ export function OdiaKitchenSection() {
                   {isOr ? pithaPlatter.dispatchNoteOr : pithaPlatter.dispatchNote}
                 </span>
               </div>
-              <Link to="/explore?category=pitha" className="hover:text-primary transition-colors">
+              <Link
+                to={`/explore?collection=${pithaPlatter.collectionSlug}`}
+                className="hover:text-primary transition-colors"
+              >
                 <h3 className="font-headline text-headline-md text-on-surface">
                   {isOr ? pithaPlatter.titleOr : pithaPlatter.title}
                 </h3>
@@ -73,7 +76,7 @@ export function OdiaKitchenSection() {
               {pithaPlatter.tags.map((tag) => (
                 <Link
                   key={tag.label}
-                  to={`/explore?category=pitha&q=${encodeURIComponent(tag.label)}`}
+                  to={`/explore?collection=${tag.collectionSlug}`}
                   className="px-gutter-sm py-gutter-xs rounded-full bg-surface-container hover:bg-primary hover:text-on-primary text-on-surface font-label text-label-sm transition-colors duration-state-change"
                 >
                   {isOr ? tag.labelOr : tag.label}
@@ -87,7 +90,7 @@ export function OdiaKitchenSection() {
             {cards.map((card) => (
               <Link
                 key={card.id}
-                to={`/explore?category=${card.categorySlug}`}
+                to={`/explore?collection=${card.collectionSlug}&category=${card.categorySlug}`}
                 className="group bg-surface border border-outline-variant hover:border-primary rounded-xl p-gutter-md flex flex-col justify-between gap-gutter-sm transition-colors duration-state-change"
               >
                 <div className="flex flex-col gap-gutter-sm">
@@ -116,7 +119,7 @@ export function OdiaKitchenSection() {
             ))}
 
             <Link
-              to="/explore?category=sweets"
+              to={`/explore?collection=${sweetsBanner.collectionSlug}&category=${sweetsBanner.categorySlug}`}
               className="group sm:col-span-2 bg-surface border border-outline-variant hover:border-primary rounded-xl p-gutter-md flex flex-col sm:flex-row items-center gap-gutter-md transition-colors duration-state-change"
             >
               <div className="w-full sm:w-48 aspect-[4/3] sm:aspect-[16/11] overflow-hidden rounded-md bg-surface-container-low shrink-0">
