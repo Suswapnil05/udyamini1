@@ -18,7 +18,8 @@ export function validateSellerProductImage(file) {
 }
 
 /**
- * Validates Add / Edit Seller Product form fields.
+ * Validates Add / Edit Seller Product form fields with conditional Made-to-Order
+ * and Perishable requirements so non-perishable / In-Stock items don't require expiry or prep fields.
  */
 export function validateSellerProductForm(form) {
   const errors = {}
@@ -51,13 +52,39 @@ export function validateSellerProductForm(form) {
     }
   }
 
-  const stockNum = Number(form?.stockQuantity)
-  if (
-    form?.stockQuantity === '' ||
-    !Number.isInteger(stockNum) ||
-    stockNum < 0
-  ) {
-    errors.stockQuantity = 'val_sp_stock'
+  const isMadeToOrder = form?.fulfillmentType === 'made_to_order'
+  const stockRaw = form?.stockQuantity
+  if (!isMadeToOrder) {
+    const stockNum = Number(stockRaw)
+    if (stockRaw === '' || !Number.isInteger(stockNum) || stockNum < 0) {
+      errors.stockQuantity = 'val_sp_stock'
+    }
+  } else if (stockRaw !== '' && stockRaw !== undefined && stockRaw !== null) {
+    const stockNum = Number(stockRaw)
+    if (!Number.isInteger(stockNum) || stockNum < 0) {
+      errors.stockQuantity = 'val_sp_stock'
+    }
+  }
+
+  if (isMadeToOrder) {
+    const prepNum = Number(form?.preparationTimeDays)
+    if (form?.preparationTimeDays === '' || !Number.isInteger(prepNum) || prepNum < 1) {
+      errors.preparationTimeDays = 'val_sp_prep_days'
+    }
+    const dispatchNum = Number(form?.dispatchTimeDays)
+    if (form?.dispatchTimeDays === '' || !Number.isInteger(dispatchNum) || dispatchNum < 0) {
+      errors.dispatchTimeDays = 'val_sp_dispatch_days'
+    }
+  }
+
+  if (form?.isPerishable) {
+    const shelfDaysNum = Number(form?.shelfLifeDays)
+    if (form?.shelfLifeDays === '' || !Number.isInteger(shelfDaysNum) || shelfDaysNum < 1) {
+      errors.shelfLifeDays = 'val_sp_shelf_days'
+    }
+    if (String(form?.shelfLife || '').trim().length < 2) {
+      errors.shelfLife = 'val_sp_shelf'
+    }
   }
 
   if (String(form?.ingredients || '').trim().length < 3) {
@@ -69,10 +96,7 @@ export function validateSellerProductForm(form) {
   if (String(form?.craftDetails || '').trim().length < 5) {
     errors.craftDetails = 'val_sp_craft'
   }
-  if (String(form?.shelfLife || '').trim().length < 2) {
-    errors.shelfLife = 'val_sp_shelf'
-  }
-  if (String(form?.packaging || '').trim().length < 2) {
+  if (String(form?.packaging || form?.shippingInfo || '').trim().length < 2) {
     errors.packaging = 'val_sp_packaging'
   }
 

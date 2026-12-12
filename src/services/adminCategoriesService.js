@@ -98,6 +98,13 @@ const EXISTING_META_BY_ID = {
     seoTitle: 'Odisha Pattachitra Art | UDYAMINI',
     seoDescription: 'Hand-painted heritage Pattachitra artworks by Chitrakar women artisans.',
   },
+  artifacts: {
+    icon: 'Sparkles',
+    descriptionEn: 'Brass decorative pieces, Dhokra crafts, wooden & cultural home decor.',
+    descriptionOr: 'ପିତ୍ତଳ, ଡୋକ୍ରା, କାଠ ଓ ସାଂସ୍କୃତିକ ଘର ସଜା କଳାକୃତି।',
+    seoTitle: 'Odisha Decorative Artifacts | UDYAMINI',
+    seoDescription: 'Traditional handcrafted Odisha brass, Dhokra, and wooden decorative artifacts.',
+  },
   other: {
     icon: 'Package',
     descriptionEn: 'Additional regional village staples and seasonal SHG offerings.',

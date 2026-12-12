@@ -4,6 +4,7 @@ import { DistrictsSection } from '../../components/home/DistrictsSection'
 import { EntrepreneursSection } from '../../components/home/EntrepreneursSection'
 import { FeaturedProductsSection } from '../../components/home/FeaturedProductsSection'
 import { HeroSection } from '../../components/home/HeroSection'
+import { HomeCollectionsSection } from '../../components/home/HomeCollectionsSection'
 import { HowItWorksSection } from '../../components/home/HowItWorksSection'
 import { ImpactSection } from '../../components/home/ImpactSection'
 import { OdiaKitchenSection } from '../../components/home/OdiaKitchenSection'
@@ -48,6 +49,7 @@ export function HomePage() {
       />
       <OdiaKitchenSection />
       <CategoriesSection />
+      <HomeCollectionsSection />
       <FeaturedProductsSection searchQuery={searchQuery} onClearSearch={handleClearSearch} />
       <EntrepreneursSection />
       <DistrictsSection />

@@ -93,6 +93,11 @@ export function SellerProductFormPage() {
             ? String(existingProduct.originalPrice)
             : '',
         stockQuantity: String(existingProduct.stockQuantity ?? ''),
+        preparationTimeDays: String(existingProduct.preparationTimeDays ?? ''),
+        dispatchTimeDays: String(existingProduct.dispatchTimeDays ?? '1'),
+        shelfLifeDays: String(existingProduct.shelfLifeDays ?? ''),
+        minOrderQuantity: String(existingProduct.minOrderQuantity ?? '1'),
+        shippingInfo: existingProduct.shippingInfo || existingProduct.packaging || '',
       }
     : DEFAULT_SELLER_PRODUCT_FORM
 
@@ -130,6 +135,7 @@ export function SellerProductFormPage() {
       nameEn: formValues.nameEn.trim(),
       nameOr: formValues.nameOr.trim(),
       category: formValues.category,
+      subcategory: String(formValues.subcategory || '').trim(),
       descriptionEn: formValues.descriptionEn.trim(),
       descriptionOr: formValues.descriptionOr.trim(),
       price: Number(formValues.price),
@@ -137,13 +143,27 @@ export function SellerProductFormPage() {
         formValues.originalPrice !== '' && formValues.originalPrice !== null
           ? Number(formValues.originalPrice)
           : null,
-      stockQuantity: Number(formValues.stockQuantity),
+      stockQuantity: Number(formValues.stockQuantity) || 0,
       sku: String(formValues.sku || '').trim(),
+      fulfillmentType: formValues.fulfillmentType === 'made_to_order' ? 'made_to_order' : 'in_stock',
+      isPerishable: Boolean(formValues.isPerishable),
+      preparationTimeDays:
+        formValues.fulfillmentType === 'made_to_order' && formValues.preparationTimeDays !== ''
+          ? Number(formValues.preparationTimeDays)
+          : null,
+      dispatchTimeDays:
+        formValues.dispatchTimeDays !== '' ? Number(formValues.dispatchTimeDays) : 1,
+      shelfLifeDays:
+        formValues.isPerishable && formValues.shelfLifeDays !== ''
+          ? Number(formValues.shelfLifeDays)
+          : null,
+      minOrderQuantity: Math.max(1, Number(formValues.minOrderQuantity) || 1),
       ingredients: formValues.ingredients.trim(),
       weightSize: formValues.weightSize.trim(),
       craftDetails: formValues.craftDetails.trim(),
-      shelfLife: formValues.shelfLife.trim(),
-      packaging: formValues.packaging.trim(),
+      shelfLife: formValues.isPerishable ? formValues.shelfLife.trim() : '',
+      packaging: String(formValues.shippingInfo || formValues.packaging || '').trim(),
+      shippingInfo: String(formValues.shippingInfo || formValues.packaging || '').trim(),
       images: Array.isArray(formValues.images) ? formValues.images : [],
       status: targetStatus === 'published' ? 'published' : 'draft',
       createdAt: existingProduct?.createdAt || nowIso,

@@ -9,7 +9,12 @@ import { ExploreHeroSection } from '../../components/explore/ExploreHeroSection'
 import { SearchBar } from '../../components/ui/FormField'
 import { ProductCard } from '../../components/ui/ProductCard'
 import { getCollectionBySlug, matchesSearchTokens } from '../../data/collectionsData'
-import { EXPLORE_CATEGORIES, EXPLORE_DISTRICTS, EXPLORE_PRODUCTS } from '../../data/productsData'
+import {
+  EXPLORE_CATEGORIES,
+  EXPLORE_DISTRICTS,
+  EXPLORE_PRODUCTS,
+  TRADITIONAL_FOOD_CATEGORY_IDS,
+} from '../../data/productsData'
 import { useLanguage } from '../../hooks/useLanguage'
 import {
   fetchMarketplaceCategories,
@@ -41,6 +46,8 @@ export function ExplorePage({ defaultCollection = '' }) {
   const searchQuery = searchParams.get('q') || ''
   const selectedCategory = searchParams.get('category') || 'all'
   const selectedDistrict = searchParams.get('district') || 'all'
+  const fulfillmentFilter = searchParams.get('fulfillment') || 'all'
+  const perishableFilter = searchParams.get('perishable') || 'all'
   const collectionSlug = searchParams.get('collection') || defaultCollection || ''
 
   const activeCollection = useMemo(() => getCollectionBySlug(collectionSlug), [collectionSlug])
@@ -49,6 +56,8 @@ export function ExplorePage({ defaultCollection = '' }) {
     activeCollection ||
       selectedCategory !== 'all' ||
       selectedDistrict !== 'all' ||
+      fulfillmentFilter !== 'all' ||
+      perishableFilter !== 'all' ||
       searchQuery.trim()
   )
 
@@ -119,7 +128,15 @@ export function ExplorePage({ defaultCollection = '' }) {
     }, 40)
 
     return () => window.clearTimeout(timer)
-  }, [hasActiveSelection, collectionSlug, selectedCategory, selectedDistrict, location.pathname])
+  }, [
+    hasActiveSelection,
+    collectionSlug,
+    selectedCategory,
+    selectedDistrict,
+    fulfillmentFilter,
+    perishableFilter,
+    location.pathname,
+  ])
 
   const commitParams = (nextParams, { replace = false } = {}) => {
     setVisibleCount(PAGE_SIZE)
@@ -180,6 +197,14 @@ export function ExplorePage({ defaultCollection = '' }) {
     updateUrlParam('district', districtSlug)
   }
 
+  const handleFulfillmentChange = (val) => {
+    updateUrlParam('fulfillment', val)
+  }
+
+  const handlePerishableChange = (val) => {
+    updateUrlParam('perishable', val)
+  }
+
   const handleResetAll = () => {
     setPriceRange('all')
     setAvailability({ mto: true, instock: true })
@@ -198,8 +223,23 @@ export function ExplorePage({ defaultCollection = '' }) {
 
     const filtered = catalogProducts.filter((product) => {
       if (activeCollection && !activeCollection.matches(product)) return false
-      if (selectedCategory !== 'all' && product.category !== selectedCategory) return false
+      if (selectedCategory !== 'all') {
+        if (selectedCategory === 'traditional-food') {
+          if (!TRADITIONAL_FOOD_CATEGORY_IDS.has(product.category)) return false
+        } else if (product.category !== selectedCategory) {
+          return false
+        }
+      }
       if (selectedDistrict !== 'all' && product.districtSlug !== selectedDistrict) return false
+      if (fulfillmentFilter !== 'all') {
+        const prodFulfillment =
+          product.fulfillmentType || (product.availability === 'mto' ? 'made_to_order' : 'in_stock')
+        if (prodFulfillment !== fulfillmentFilter) return false
+      }
+      if (perishableFilter !== 'all') {
+        const wantPerishable = perishableFilter === 'true'
+        if (Boolean(product.isPerishable) !== wantPerishable) return false
+      }
       if (!matchesPriceRange(product.price, priceRange)) return false
 
       if (!availability.mto && !availability.instock) return false
@@ -234,6 +274,8 @@ export function ExplorePage({ defaultCollection = '' }) {
     searchQuery,
     selectedCategory,
     selectedDistrict,
+    fulfillmentFilter,
+    perishableFilter,
     priceRange,
     availability,
     minRating,
@@ -257,12 +299,41 @@ export function ExplorePage({ defaultCollection = '' }) {
         description: isOr ? activeCollection.descriptionOr : activeCollection.description,
       }
     }
+    if (selectedCategory === 'traditional-food') {
+      return {
+        eyebrow: isOr ? 'ଓଡ଼ିଆ ଖାଦ୍ୟ ପରମ୍ପରା' : 'Odisha Culinary Heritage',
+        badge: isOr ? 'ପାରମ୍ପରିକ ଖାଦ୍ୟ' : 'Traditional Food',
+        title: isOr ? 'ପାରମ୍ପରିକ ଓଡ଼ିଆ ଖାଦ୍ୟ' : 'Traditional Food',
+        description: isOr
+          ? 'ପିଠା, ଆଚାର, ବଡ଼ି ଓ ପାମ୍ପଡ଼, ଜଳଖିଆ, ମିଠା ଏବଂ ଜୈବିକ ସାମଗ୍ରୀ।'
+          : 'Pithas, pickles & ambula, badi & papad, traditional snacks, sweets, and organic harvests.',
+      }
+    }
     if (selectedCategory !== 'all' && activeCategoryObj) {
       return {
         eyebrow: t('explore_cat_eyebrow'),
         badge: null,
         title: isOr ? activeCategoryObj.titleOr : activeCategoryObj.title,
         description: isOr ? activeCategoryObj.subtitleOr : activeCategoryObj.subtitle,
+      }
+    }
+    if (fulfillmentFilter !== 'all' || perishableFilter !== 'all') {
+      const titleParts = []
+      if (fulfillmentFilter === 'made_to_order') {
+        titleParts.push(isOr ? 'ତାଜା ଅର୍ଡର ଅନୁଯାୟୀ (Made-to-Order)' : 'Made-to-Order Products')
+      } else if (fulfillmentFilter === 'in_stock') {
+        titleParts.push(isOr ? 'ଷ୍ଟକରେ ଉପଲବ୍ଧ (In-Stock)' : 'In-Stock Ready-to-Ship Products')
+      }
+      if (perishableFilter === 'true') {
+        titleParts.push(isOr ? 'ପଚନଶୀଳ ସାମଗ୍ରୀ' : 'Perishable')
+      } else if (perishableFilter === 'false') {
+        titleParts.push(isOr ? 'ଅପଚନଶୀଳ ସାମଗ୍ରୀ' : 'Non-Perishable')
+      }
+      return {
+        eyebrow: isOr ? 'ଫିଲ୍ଟର ଫଳାଫଳ' : 'Filtered Collection',
+        badge: null,
+        title: titleParts.join(' • '),
+        description: null,
       }
     }
     if (selectedDistrict !== 'all' && activeDistrictObj) {
@@ -293,6 +364,8 @@ export function ExplorePage({ defaultCollection = '' }) {
     activeCategoryObj,
     selectedDistrict,
     activeDistrictObj,
+    fulfillmentFilter,
+    perishableFilter,
     searchQuery,
     isOr,
     t,
@@ -323,8 +396,41 @@ export function ExplorePage({ defaultCollection = '' }) {
   if (selectedCategory !== 'all' && (!activeCollection || activeCollection.categorySlug !== selectedCategory)) {
     activeFilters.push({
       id: 'category',
-      label: activeCategoryObj ? (isOr ? activeCategoryObj.titleOr : activeCategoryObj.title) : selectedCategory,
+      label:
+        selectedCategory === 'traditional-food'
+          ? isOr
+            ? 'ପାରମ୍ପରିକ ଖାଦ୍ୟ'
+            : 'Traditional Food'
+          : activeCategoryObj
+            ? isOr
+              ? activeCategoryObj.titleOr
+              : activeCategoryObj.title
+            : selectedCategory,
       onRemove: () => updateUrlParam('category', 'all'),
+    })
+  }
+  if (fulfillmentFilter !== 'all') {
+    activeFilters.push({
+      id: 'fulfillment',
+      label:
+        fulfillmentFilter === 'made_to_order'
+          ? t('filter_avail_mto')
+          : t('filter_avail_instock'),
+      onRemove: () => handleFulfillmentChange('all'),
+    })
+  }
+  if (perishableFilter !== 'all') {
+    activeFilters.push({
+      id: 'perishable',
+      label:
+        perishableFilter === 'true'
+          ? isOr
+            ? 'ପଚନଶୀଳ'
+            : 'Perishable'
+          : isOr
+            ? 'ଅପଚନଶୀଳ'
+            : 'Non-Perishable',
+      onRemove: () => handlePerishableChange('all'),
     })
   }
   if (selectedDistrict !== 'all') {
@@ -451,6 +557,10 @@ export function ExplorePage({ defaultCollection = '' }) {
             onCategoryChange={handleSelectCategory}
             selectedDistrict={selectedDistrict}
             onDistrictChange={handleSelectDistrict}
+            fulfillmentFilter={fulfillmentFilter}
+            onFulfillmentFilterChange={handleFulfillmentChange}
+            perishableFilter={perishableFilter}
+            onPerishableFilterChange={handlePerishableChange}
             priceRange={priceRange}
             onPriceRangeChange={(val) => {
               setPriceRange(val)
@@ -470,6 +580,111 @@ export function ExplorePage({ defaultCollection = '' }) {
           />
 
           <div className="lg:col-span-9 flex flex-col gap-gutter-lg min-w-0">
+            {/* Quick Marketplace Classification & Category Pills */}
+            <div
+              role="group"
+              aria-label={isOr ? 'ଶୀଘ୍ର ଫିଲ୍ଟର' : 'Quick marketplace filters'}
+              className="flex flex-wrap items-center gap-gutter-xs"
+            >
+              {[
+                {
+                  id: 'all',
+                  label: isOr ? 'ସମସ୍ତ ସାମଗ୍ରୀ' : 'All Products',
+                  active:
+                    selectedCategory === 'all' &&
+                    !activeCollection &&
+                    fulfillmentFilter === 'all' &&
+                    perishableFilter === 'all',
+                  onClick: handleResetAll,
+                },
+                {
+                  id: 'mto',
+                  label: t('filter_avail_mto'),
+                  active: fulfillmentFilter === 'made_to_order',
+                  onClick: () =>
+                    handleFulfillmentChange(
+                      fulfillmentFilter === 'made_to_order' ? 'all' : 'made_to_order'
+                    ),
+                },
+                {
+                  id: 'instock',
+                  label: t('filter_avail_instock'),
+                  active: fulfillmentFilter === 'in_stock',
+                  onClick: () =>
+                    handleFulfillmentChange(fulfillmentFilter === 'in_stock' ? 'all' : 'in_stock'),
+                },
+                {
+                  id: 'perishable',
+                  label: isOr ? 'ପଚନଶୀଳ' : 'Perishable',
+                  active: perishableFilter === 'true',
+                  onClick: () =>
+                    handlePerishableChange(perishableFilter === 'true' ? 'all' : 'true'),
+                },
+                {
+                  id: 'non-perishable',
+                  label: isOr ? 'ଅପଚନଶୀଳ' : 'Non-Perishable',
+                  active: perishableFilter === 'false',
+                  onClick: () =>
+                    handlePerishableChange(perishableFilter === 'false' ? 'all' : 'false'),
+                },
+                {
+                  id: 'artifacts',
+                  label: isOr ? 'ଓଡ଼ିଶା କଳାକୃତି' : 'Artifacts',
+                  active: highlightedCategoryId === 'artifacts',
+                  onClick: () =>
+                    handleSelectCategory(highlightedCategoryId === 'artifacts' ? 'all' : 'artifacts'),
+                },
+                {
+                  id: 'pattachitra',
+                  label: isOr ? 'ପଟ୍ଟଚିତ୍ର' : 'Pattachitra',
+                  active: highlightedCategoryId === 'pattachitra',
+                  onClick: () =>
+                    handleSelectCategory(
+                      highlightedCategoryId === 'pattachitra' ? 'all' : 'pattachitra'
+                    ),
+                },
+                {
+                  id: 'handicrafts',
+                  label: isOr ? 'ହସ୍ତଶିଳ୍ପ' : 'Handicrafts',
+                  active: highlightedCategoryId === 'handicrafts',
+                  onClick: () =>
+                    handleSelectCategory(
+                      highlightedCategoryId === 'handicrafts' ? 'all' : 'handicrafts'
+                    ),
+                },
+                {
+                  id: 'handloom',
+                  label: isOr ? 'ହସ୍ତତନ୍ତ ଓ ବସ୍ତ୍ର' : 'Handloom & Textiles',
+                  active: highlightedCategoryId === 'handloom',
+                  onClick: () =>
+                    handleSelectCategory(highlightedCategoryId === 'handloom' ? 'all' : 'handloom'),
+                },
+                {
+                  id: 'traditional-food',
+                  label: isOr ? 'ପାରମ୍ପରିକ ଖାଦ୍ୟ' : 'Traditional Food',
+                  active: highlightedCategoryId === 'traditional-food',
+                  onClick: () =>
+                    handleSelectCategory(
+                      highlightedCategoryId === 'traditional-food' ? 'all' : 'traditional-food'
+                    ),
+                },
+              ].map((pill) => (
+                <button
+                  key={pill.id}
+                  type="button"
+                  onClick={pill.onClick}
+                  aria-pressed={pill.active}
+                  className={`px-gutter-sm py-gutter-xs rounded-full font-label text-label-sm border transition-colors duration-state-change ${
+                    pill.active
+                      ? 'bg-primary text-on-primary border-primary'
+                      : 'bg-surface text-on-surface border-outline-variant hover:border-primary'
+                  }`}
+                >
+                  {pill.label}
+                </button>
+              ))}
+            </div>
+
             <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-gutter-md">
               <div className="flex flex-col gap-gutter-xs">
                 {!hasActiveSelection && (

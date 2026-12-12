@@ -1,7 +1,7 @@
 import { ODIA_KITCHEN_SPOTLIGHT } from './homeData'
-import { EXPLORE_COLLECTIONS } from './productsData'
+import { EXPLORE_COLLECTIONS, TRADITIONAL_FOOD_CATEGORY_IDS } from './productsData'
 
-const ODIA_KITCHEN_CATEGORY_SLUGS = new Set(['pitha', 'snacks', 'pickles', 'badi', 'sweets', 'organic'])
+const ODIA_KITCHEN_CATEGORY_SLUGS = TRADITIONAL_FOOD_CATEGORY_IDS
 
 function buildSearchText(product) {
   return [
@@ -189,6 +189,36 @@ export const MARKETPLACE_COLLECTIONS = {
     badgeOr: ODIA_KITCHEN_SPOTLIGHT.sweetsBanner.badgeOr,
     matches: (product) => product.category === 'sweets',
   },
+  'fresh-made-to-order': {
+    id: 'fresh-made-to-order',
+    eyebrow: 'Prepared Fresh After Order',
+    eyebrowOr: 'ଅର୍ଡର ପରେ ତାଜା ପ୍ରସ୍ତୁତ',
+    title: 'Fresh Made-to-Order',
+    titleOr: 'ତାଜା ଅର୍ଡର ଅନୁଯାୟୀ ପ୍ରସ୍ତୁତ',
+    description:
+      'Authentic Odia pithas and traditional sweets crafted fresh by women SHGs only after receiving your order.',
+    descriptionOr:
+      'ଆପଣଙ୍କ ଅର୍ଡର ମିଳିବା ପରେ ମହିଳା SHG ଗୋଷ୍ଠୀ ଦ୍ୱାରା ତାଜା ପ୍ରସ୍ତୁତ ପାରମ୍ପରିକ ପିଠା ଓ ମିଠା।',
+    badge: 'Made-to-Order',
+    badgeOr: 'ଅର୍ଡର ଅନୁଯାୟୀ',
+    matches: (product) =>
+      product.fulfillmentType === 'made_to_order' || product.availability === 'mto',
+  },
+  'traditional-food': {
+    id: 'traditional-food',
+    categorySlug: 'traditional-food',
+    eyebrow: 'Odisha Culinary Heritage',
+    eyebrowOr: 'ଓଡ଼ିଆ ଖାଦ୍ୟ ପରମ୍ପରା',
+    title: 'Traditional Food',
+    titleOr: 'ପାରମ୍ପରିକ ଓଡ଼ିଆ ଖାଦ୍ୟ',
+    description:
+      'Pithas, homemade pickles & ambula, sun-dried badi & papad, traditional snacks, sweets, and organic harvests.',
+    descriptionOr:
+      'ପିଠା, ଘରୋଇ ଆଚାର ଓ ଆମ୍ବୁଲ, ବଡ଼ି ଓ ପାମ୍ପଡ଼, ଜଳଖିଆ, ମିଠା ଏବଂ ଜୈବିକ ସାମଗ୍ରୀ।',
+    badge: 'Traditional Food',
+    badgeOr: 'ଓଡ଼ିଆ ଖାଦ୍ୟ',
+    matches: (product) => ODIA_KITCHEN_CATEGORY_SLUGS.has(product.category),
+  },
 }
 
 // Register Curated Showcases from EXPLORE_COLLECTIONS so clicking any showcase also renders full context.
@@ -205,7 +235,15 @@ for (const showcase of EXPLORE_COLLECTIONS) {
       descriptionOr: showcase.descriptionOr,
       badge: showcase.cta,
       badgeOr: showcase.ctaOr,
-      matches: (product) => product.category === showcase.category,
+      matches: (product) => {
+        if (showcase.category === 'pattachitra') {
+          return (
+            product.category === 'pattachitra' ||
+            String(product.slug || '').includes('palm-leaf-scroll')
+          )
+        }
+        return product.category === showcase.category
+      },
     }
   }
 }

@@ -3,7 +3,6 @@ import { useNavigate } from 'react-router-dom'
 import {
   BadgeCheck,
   CheckCircle2,
-  Circle,
   Heart,
   MapPin,
   Minus,
@@ -28,13 +27,17 @@ export function ProductPurchasePanel({ product }) {
   const navigate = useNavigate()
 
   const isOr = language === 'or'
-  const [availabilityMode, setAvailabilityMode] = useState(
-    product.availability === 'instock' ? 'instock' : 'mto'
-  )
+  const isMadeToOrder =
+    product.fulfillmentType === 'made_to_order' || product.availability === 'mto'
+  const isOutOfStock = product.availability === 'out_of_stock'
+  const prepDays = Number(product.preparationTimeDays) || 1
+  const dispatchDays = Number(product.dispatchTimeDays) || (isMadeToOrder ? 1 : 2)
+  const shelfDays = product.shelfLifeDays ? Number(product.shelfLifeDays) : null
+  const minOrderQty = Math.max(1, Number(product.minOrderQuantity) || 1)
   const [selectedPackIndex, setSelectedPackIndex] = useState(
     product.packs.length > 1 && product.packs[1].price === product.price ? 1 : 0
   )
-  const [quantity, setQuantity] = useState(1)
+  const [quantity, setQuantity] = useState(minOrderQty)
   const [feedback, setFeedback] = useState('')
 
   const activePack = product.packs[selectedPackIndex] || product.packs[0]
@@ -136,63 +139,102 @@ export function ProductPurchasePanel({ product }) {
         </div>
       </div>
 
-      {/* Availability Selector (Made-to-Order vs In-Stock) */}
+      {/* Fulfilment & Freshness Details */}
       <div className="flex flex-col gap-gutter-sm">
-        <span className="font-label text-label-lg text-on-surface">{t('pd_availability_heading')}</span>
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-gutter-sm items-stretch">
-          <button
-            type="button"
-            onClick={() => setAvailabilityMode('mto')}
-            aria-pressed={availabilityMode === 'mto'}
-            className={`text-left rounded-xl p-gutter-md flex flex-col justify-between gap-gutter-xs transition-colors duration-state-change ${
-              availabilityMode === 'mto'
-                ? 'border-2 border-primary bg-tertiary-container/40'
-                : 'border border-outline-variant bg-surface hover:border-primary'
-            }`}
-          >
-            <div className="flex items-center justify-between gap-gutter-xs">
-              <span className="inline-flex items-center px-gutter-sm py-gutter-xs rounded-full bg-tertiary-container text-on-tertiary-container border border-mustard font-label text-label-sm">
-                {t('filter_avail_mto')}
+        <span className="font-label text-label-lg text-on-surface">
+          {isOr ? 'ଉପଲବ୍ଧତା ଓ ପ୍ରେରଣ ବିବରଣୀ' : 'Fulfilment & Availability'}
+        </span>
+        <div
+          className={`rounded-xl p-gutter-md flex flex-col gap-gutter-xs border-2 ${
+            isOutOfStock
+              ? 'border-outline-variant bg-surface-container-low'
+              : isMadeToOrder
+                ? 'border-primary bg-tertiary-container/40'
+                : 'border-primary bg-surface-container/60'
+          }`}
+        >
+          <div className="flex flex-wrap items-center justify-between gap-gutter-xs">
+            <div className="flex flex-wrap items-center gap-gutter-xs">
+              <span
+                className={`inline-flex items-center px-gutter-sm py-gutter-xs rounded-full font-label text-label-sm ${
+                  isOutOfStock
+                    ? 'bg-surface-container text-on-surface-variant border border-outline-variant'
+                    : isMadeToOrder
+                      ? 'bg-tertiary-container text-on-tertiary-container border border-mustard'
+                      : 'bg-primary-container text-on-primary-container border border-primary/20'
+                }`}
+              >
+                {isOutOfStock
+                  ? isOr
+                    ? 'ଷ୍ଟକ୍ ନାହିଁ'
+                    : 'Out of Stock'
+                  : isMadeToOrder
+                    ? t('filter_avail_mto')
+                    : t('filter_avail_instock')}
               </span>
-              {availabilityMode === 'mto' ? (
-                <CheckCircle2 className="w-5 h-5 text-primary shrink-0" aria-hidden="true" />
+              {product.isPerishable ? (
+                <span className="inline-flex items-center px-gutter-sm py-gutter-xs rounded-full bg-secondary-container text-on-secondary-container font-label text-label-sm">
+                  {isOr ? 'ତାଜା / ପଚନଶୀଳ ସାମଗ୍ରୀ' : 'Perishable'}
+                </span>
               ) : (
-                <Circle className="w-5 h-5 text-outline shrink-0" aria-hidden="true" />
+                <span className="inline-flex items-center px-gutter-sm py-gutter-xs rounded-full bg-surface border border-outline-variant text-on-surface-variant font-label text-label-sm">
+                  {isOr ? 'ଅପଚନଶୀଳ' : 'Non-Perishable'}
+                </span>
               )}
             </div>
-            <div className="flex flex-col gap-gutter-xs pt-gutter-xs">
-              <span className="font-label text-label-lg text-on-surface">{t('pd_mto_title')}</span>
-              <span className="font-label text-label-sm text-on-surface-variant">{t('pd_mto_prep')}</span>
-              <span className="font-label text-label-sm text-primary">{t('pd_mto_delivery')}</span>
-            </div>
-          </button>
+            {!isOutOfStock && <CheckCircle2 className="w-5 h-5 text-primary shrink-0" aria-hidden="true" />}
+          </div>
 
-          <button
-            type="button"
-            onClick={() => setAvailabilityMode('instock')}
-            aria-pressed={availabilityMode === 'instock'}
-            className={`text-left rounded-xl p-gutter-md flex flex-col justify-between gap-gutter-xs transition-colors duration-state-change ${
-              availabilityMode === 'instock'
-                ? 'border-2 border-primary bg-surface-container/60'
-                : 'border border-outline-variant bg-surface hover:border-primary'
-            }`}
-          >
-            <div className="flex items-center justify-between gap-gutter-xs">
-              <span className="inline-flex items-center px-gutter-sm py-gutter-xs rounded-full bg-primary-container text-on-primary-container border border-primary/20 font-label text-label-sm">
-                {t('filter_avail_instock')}
+          {isMadeToOrder ? (
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-gutter-xs pt-gutter-xs font-label text-label-sm">
+              <span className="text-on-surface">{t('pd_mto_title')}</span>
+              <span className="text-on-surface-variant">
+                {isOr ? `ପ୍ରସ୍ତୁତି ସମୟ: ${prepDays} ଦିନ` : `Preparation time: ${prepDays} day(s)`}
               </span>
-              {availabilityMode === 'instock' ? (
-                <CheckCircle2 className="w-5 h-5 text-primary shrink-0" aria-hidden="true" />
-              ) : (
-                <Circle className="w-5 h-5 text-outline shrink-0" aria-hidden="true" />
-              )}
+              <span className="text-primary">
+                {isOr ? `ଆନୁମାନିକ ପ୍ରେରଣ: ${dispatchDays} ଦିନ` : `Expected dispatch: ${dispatchDays} day(s)`}
+              </span>
+              {minOrderQty > 1 ? (
+                <span className="text-on-surface-variant">
+                  {isOr ? `ସର୍ବନିମ୍ନ ଅର୍ଡର: ${minOrderQty}` : `Minimum order qty: ${minOrderQty}`}
+                </span>
+              ) : null}
+              {product.isPerishable && shelfDays ? (
+                <span className="text-secondary sm:col-span-2">
+                  {isOr
+                    ? `ତାଜା ଗୁଣବତ୍ତା • ସେଲ୍ଫ ଲାଇଫ୍: ${shelfDays} ଦିନ`
+                    : `Fresh batch • Shelf life: ${shelfDays} days`}
+                </span>
+              ) : null}
             </div>
-            <div className="flex flex-col gap-gutter-xs pt-gutter-xs">
-              <span className="font-label text-label-lg text-on-surface">{t('pd_instock_title')}</span>
-              <span className="font-label text-label-sm text-on-surface-variant">{t('pd_instock_batch')}</span>
-              <span className="font-label text-label-sm text-primary">{t('pd_instock_delivery')}</span>
+          ) : (
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-gutter-xs pt-gutter-xs font-label text-label-sm">
+              <span className="text-on-surface">
+                {isOutOfStock
+                  ? isOr
+                    ? 'ବର୍ତ୍ତମାନ ଷ୍ଟକରେ ଉପଲବ୍ଧ ନାହିଁ'
+                    : 'Currently out of stock'
+                  : t('pd_instock_title')}
+              </span>
+              {typeof product.stockQuantity === 'number' && product.stockQuantity > 0 ? (
+                <span className="text-on-surface-variant tabular-nums">
+                  {isOr
+                    ? `ଉପଲବ୍ଧ ଷ୍ଟକ୍: ${product.stockQuantity}`
+                    : `Available inventory: ${product.stockQuantity} units`}
+                </span>
+              ) : null}
+              <span className="text-primary">
+                {isOr
+                  ? `ପ୍ରେରଣ ସମୟ: ${dispatchDays} ଦିନ ମଧ୍ୟରେ`
+                  : `Dispatch within ${dispatchDays} day(s)`}
+              </span>
+              {product.isPerishable && shelfDays ? (
+                <span className="text-secondary">
+                  {isOr ? `ସେଲ୍ଫ ଲାଇଫ୍: ${shelfDays} ଦିନ` : `Shelf life: ${shelfDays} days`}
+                </span>
+              ) : null}
             </div>
-          </button>
+          )}
         </div>
       </div>
 
@@ -226,7 +268,7 @@ export function ProductPurchasePanel({ product }) {
           <div className="inline-flex items-center rounded border border-outline-variant bg-surface">
             <button
               type="button"
-              onClick={() => setQuantity((q) => Math.max(1, q - 1))}
+              onClick={() => setQuantity((q) => Math.max(minOrderQty, q - 1))}
               aria-label={t('pd_qty_decrease')}
               className="w-10 h-11 inline-flex items-center justify-center text-on-surface hover:bg-surface-container-low"
             >
@@ -251,16 +293,18 @@ export function ProductPurchasePanel({ product }) {
           <button
             type="button"
             onClick={handleAddToCart}
-            className="flex-1 min-w-[160px] inline-flex items-center justify-center gap-gutter-xs px-gutter-lg py-gutter-sm min-h-[44px] rounded bg-primary text-on-primary hover:opacity-90 font-label text-label-lg transition-opacity duration-state-change"
+            disabled={isOutOfStock}
+            className="flex-1 min-w-[160px] inline-flex items-center justify-center gap-gutter-xs px-gutter-lg py-gutter-sm min-h-[44px] rounded bg-primary text-on-primary hover:opacity-90 disabled:opacity-50 disabled:cursor-not-allowed font-label text-label-lg transition-opacity duration-state-change"
           >
             <ShoppingCart className="w-4 h-4" aria-hidden="true" />
-            <span>{t('add_cart')}</span>
+            <span>{isOutOfStock ? (isOr ? 'ଷ୍ଟକ୍ ନାହିଁ' : 'Out of Stock') : t('add_cart')}</span>
           </button>
 
           <button
             type="button"
             onClick={handleBuyNow}
-            className="flex-1 min-w-[140px] inline-flex items-center justify-center gap-gutter-xs px-gutter-lg py-gutter-sm min-h-[44px] rounded bg-secondary text-on-secondary hover:opacity-90 font-label text-label-lg transition-opacity duration-state-change"
+            disabled={isOutOfStock}
+            className="flex-1 min-w-[140px] inline-flex items-center justify-center gap-gutter-xs px-gutter-lg py-gutter-sm min-h-[44px] rounded bg-secondary text-on-secondary hover:opacity-90 disabled:opacity-50 disabled:cursor-not-allowed font-label text-label-lg transition-opacity duration-state-change"
           >
             <Zap className="w-4 h-4" aria-hidden="true" />
             <span>{t('pd_buy_now')}</span>
