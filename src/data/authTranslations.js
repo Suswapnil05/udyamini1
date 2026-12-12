@@ -130,6 +130,11 @@ export const AUTH_TRANSLATIONS = {
       'We sent a verification email to your inbox. Please click the confirmation link, then sign in to access your customer account.',
     auth_reg_verify_desc_seller:
       'We sent a verification email to your inbox. Please verify your email first, then sign in—your SHG Step 1 details are saved locally so you can finish onboarding immediately.',
+    auth_verify_sent_to: 'Verification link sent to:',
+    auth_resend_prompt: "Didn't receive the email or need a new link?",
+    auth_resend_btn: 'Resend Verification Email',
+    auth_resending: 'Sending email...',
+    auth_resend_success: 'A fresh verification email has been sent. Please check your inbox and spam folder.',
     auth_reg_seller_next_title: 'Step 1 Complete — Continue to SHG Onboarding',
     auth_reg_seller_next_desc:
       'Your UDYAMINI account is active, and your SHG details have been prefilled into Step 2. Complete the full SHG onboarding application so our admin team can verify and activate your Seller Dashboard.',
@@ -190,6 +195,8 @@ export const AUTH_TRANSLATIONS = {
       'This email address was rejected by Supabase Auth (dummy/test addresses like 123@gmail.com are blocked). Please enter a valid email address.',
     auth_err_email_rate_limit:
       'Supabase built-in email confirmation rate limit (2 emails/hour) was reached. Wait a bit or disable "Confirm email" in Supabase Dashboard → Authentication → Providers → Email.',
+    auth_err_signup_disabled:
+      'New user signups are currently disabled in Supabase Authentication settings. Please enable Email signups in the Supabase Dashboard.',
     auth_err_network:
       'Unable to reach UDYAMINI authentication servers. Check your internet connection and retry.',
     auth_err_weak_pw:
@@ -331,6 +338,11 @@ export const AUTH_TRANSLATIONS = {
       'ଆପଣଙ୍କ ଇମେଲ୍‌କୁ ଏକ ଯାଞ୍ଚ ଲିଙ୍କ୍ ପଠାଯାଇଛି। ନିଶ୍ଚିତ କରିବା ପରେ ଦୟାକରି ଲଗଇନ୍ କରନ୍ତୁ।',
     auth_reg_verify_desc_seller:
       'ଆପଣଙ୍କ ଇମେଲ୍‌କୁ ଏକ ଯାଞ୍ଚ ଲିଙ୍କ୍ ପଠାଯାଇଛି। ଇମେଲ୍ ନିଶ୍ଚିତ କରି ଲଗଇନ୍ କରନ୍ତୁ — ଆପଣଙ୍କ SHG ସୋପାନ-୧ ସୂଚନା ଅନ୍‌ବୋର୍ଡିଂ ପାଇଁ ସଂରକ୍ଷିତ ଅଛି।',
+    auth_verify_sent_to: 'ଯାଞ୍ଚ ଲିଙ୍କ୍ ପଠାଯାଇଥିବା ଇମେଲ୍:',
+    auth_resend_prompt: 'ଇମେଲ୍ ପାଇନାହାନ୍ତି କିମ୍ବା ନୂଆ ଲିଙ୍କ୍ ଦରକାର କି?',
+    auth_resend_btn: 'ଯାଞ୍ଚ ଇମେଲ୍ ପୁଣି ପଠାନ୍ତୁ',
+    auth_resending: 'ଇମେଲ୍ ପଠାଯାଉଛି...',
+    auth_resend_success: 'ଏକ ନୂଆ ଯାଞ୍ଚ ଇମେଲ୍ ପଠାଯାଇଛି। ଦୟାକରି ଇନବକ୍ସ ଓ ସ୍ପାମ୍ ଫୋଲ୍ଡର ଯାଞ୍ଚ କରନ୍ତୁ।',
     auth_reg_seller_next_title: 'ସୋପାନ ୧ ସମ୍ପୂର୍ଣ୍ଣ — SHG ଅନ୍‌ବୋର୍ଡିଂ କୁ ଯାଆନ୍ତୁ',
     auth_reg_seller_next_desc:
       'ଆପଣଙ୍କ ଆକାଉଣ୍ଟ ସକ୍ରିୟ ଅଛି ଓ SHG ସୂଚନା ସୋପାନ-୨ ରେ ପୂରଣ ହୋଇଛି। ସମ୍ପୂର୍ଣ୍ଣ SHG ଆବେଦନ ଦାଖଲ କଲେ ପ୍ରଶାସକଙ୍କ ଯାଞ୍ଚ ପରେ ବିକ୍ରେତା ଡ୍ୟାସବୋର୍ଡ ଖୋଲିବ।',
@@ -391,6 +403,8 @@ export const AUTH_TRANSLATIONS = {
       'ଏହି ଇମେଲ୍ ଠିକଣା Supabase Auth ଦ୍ୱାରା ଅଗ୍ରାହ୍ୟ ହୋଇଛି (123@gmail.com ପରି ଡମି ଇମେଲ୍ ଗ୍ରହଣୀୟ ନୁହେଁ)। ଦୟାକରି ଏକ ସଠିକ୍ ଇମେଲ୍ ଦିଅନ୍ତୁ।',
     auth_err_email_rate_limit:
       'Supabase ର ବିଲ୍ଟ-ଇନ୍ ଇମେଲ୍ ଯାଞ୍ଚ ସୀମା (ଘଣ୍ଟାକୁ ୨ଟି ଇମେଲ୍) ପୂର୍ଣ୍ଣ ହୋଇଛି। କିଛି ସମୟ ଅପେକ୍ଷା କରନ୍ତୁ କିମ୍ବା Supabase Dashboard ରେ "Confirm email" ବନ୍ଦ କରନ୍ତୁ।',
+    auth_err_signup_disabled:
+      'Supabase Authentication ସେଟିଂସ୍‌ରେ ନୂଆ ସାଇନ୍‌ଅପ୍ ବର୍ତ୍ତମାନ ବନ୍ଦ ଅଛି। ଦୟାକରି Supabase Dashboard ରେ Email ସାଇନ୍‌ଅପ୍ ଚାଲୁ କରନ୍ତୁ।',
     auth_err_network:
       'ଇଣ୍ଟରନେଟ୍ ସଂଯୋଗ କିମ୍ବା ସର୍ଭର ସହ ଯୋଡ଼ି ହେଉନାହିଁ। ଦୟାକରି ପୁଣି ଚେଷ୍ଟା କରନ୍ତୁ।',
     auth_err_weak_pw:

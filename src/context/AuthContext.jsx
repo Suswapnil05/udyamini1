@@ -22,13 +22,13 @@ const DEFAULT_DENIED_STATE = {
   ...EMPTY_AUTH_EXTRAS,
 }
 
-async function fetchUserContextExtras(userId) {
+async function fetchUserContextExtras(userId, authUser = null) {
   if (!isSupabaseConfigured || !supabase || !userId) {
     return EMPTY_AUTH_EXTRAS
   }
 
   try {
-    const [profileRes, rolesRes, shgsRes, appsRes] = await Promise.all([
+    let [profileRes, rolesRes, shgsRes, appsRes] = await Promise.all([
       supabase.from('profiles').select('*').eq('id', userId).maybeSingle(),
       supabase
         .from('user_roles')
@@ -46,6 +46,29 @@ async function fetchUserContextExtras(userId) {
         .eq('applicant_user_id', userId)
         .order('submitted_at', { ascending: false }),
     ])
+
+    // Safely recover missing profile or baseline customer role for pre-existing or newly confirmed users.
+    const missingProfile = !profileRes.data
+    const missingRoles = !Array.isArray(rolesRes.data) || rolesRes.data.length === 0
+    if (missingProfile || missingRoles) {
+      const meta = authUser?.user_metadata || {}
+      await supabase.rpc('ensure_own_profile_and_role', {
+        p_full_name: meta.full_name || null,
+        p_mobile: meta.mobile || null,
+      })
+      const [recoveredProfileRes, recoveredRolesRes] = await Promise.all([
+        missingProfile ? supabase.from('profiles').select('*').eq('id', userId).maybeSingle() : Promise.resolve(profileRes),
+        missingRoles
+          ? supabase
+              .from('user_roles')
+              .select('role, granted_at')
+              .eq('user_id', userId)
+              .is('revoked_at', null)
+          : Promise.resolve(rolesRes),
+      ])
+      profileRes = recoveredProfileRes
+      rolesRes = recoveredRolesRes
+    }
 
     return {
       profile: profileRes.data || null,
@@ -97,7 +120,8 @@ export function AuthProvider({ children }) {
     if (!verified.isAuthenticated || !verified.user?.id) {
       return { ...verified, ...EMPTY_AUTH_EXTRAS }
     }
-    const extras = await fetchUserContextExtras(verified.user.id)
+    const { data: authUserWrap } = await supabase.auth.getUser()
+    const extras = await fetchUserContextExtras(verified.user.id, authUserWrap?.user || null)
     return {
       ...verified,
       ...extras,
@@ -210,7 +234,7 @@ export function AuthProvider({ children }) {
           error: 'Supabase authentication is not configured.',
         }
       }
-      const cleanEmail = String(email || '').trim()
+      const cleanEmail = String(email || '').trim().toLowerCase()
       const cleanName = String(fullName || '').trim()
       const cleanMobile = String(mobile || '').trim()
       const redirectUrl =
@@ -225,6 +249,7 @@ export function AuthProvider({ children }) {
             data: {
               full_name: cleanName,
               mobile: cleanMobile,
+              account_intent: 'customer',
             },
           },
         })
@@ -245,14 +270,23 @@ export function AuthProvider({ children }) {
         }
 
         if (data?.session && data?.user?.id) {
-          await supabase
-            .from('profiles')
-            .update({ full_name: cleanName, mobile: cleanMobile })
-            .eq('id', data.user.id)
+          const { error: syncErr } = await supabase.rpc('ensure_own_profile_and_role', {
+            p_full_name: cleanName,
+            p_mobile: cleanMobile,
+          })
+          if (syncErr) {
+            await supabase
+              .from('profiles')
+              .upsert(
+                { id: data.user.id, full_name: cleanName, mobile: cleanMobile, email: cleanEmail },
+                { onConflict: 'id' }
+              )
+          }
           await refreshAuth()
         }
         return {
           ok: true,
+          email: cleanEmail,
           user: data?.user || null,
           needsEmailConfirmation: Boolean(data?.user && !data?.session),
         }
@@ -288,7 +322,7 @@ export function AuthProvider({ children }) {
         }
       }
 
-      const cleanEmail = String(email || '').trim()
+      const cleanEmail = String(email || '').trim().toLowerCase()
       const cleanName = String(fullName || '').trim()
       const cleanMobile = String(mobile || '').trim()
       const redirectUrl =
@@ -341,15 +375,24 @@ export function AuthProvider({ children }) {
         })
 
         if (data?.session && data?.user?.id) {
-          await supabase
-            .from('profiles')
-            .update({ full_name: cleanName, mobile: cleanMobile })
-            .eq('id', data.user.id)
+          const { error: syncErr } = await supabase.rpc('ensure_own_profile_and_role', {
+            p_full_name: cleanName,
+            p_mobile: cleanMobile,
+          })
+          if (syncErr) {
+            await supabase
+              .from('profiles')
+              .upsert(
+                { id: data.user.id, full_name: cleanName, mobile: cleanMobile, email: cleanEmail },
+                { onConflict: 'id' }
+              )
+          }
           await refreshAuth()
         }
 
         return {
           ok: true,
+          email: cleanEmail,
           user: data?.user || null,
           needsEmailConfirmation: Boolean(data?.user && !data?.session),
         }
@@ -363,6 +406,54 @@ export function AuthProvider({ children }) {
     },
     [refreshAuth]
   )
+
+  const resendVerificationEmail = useCallback(async ({ email, accountType = 'customer' }) => {
+    if (!isSupabaseConfigured || !supabase) {
+      return {
+        ok: false,
+        errorKey: 'auth_unconfigured_banner',
+        error: 'Supabase authentication is not configured.',
+      }
+    }
+    const cleanEmail = String(email || '').trim().toLowerCase()
+    if (!cleanEmail) {
+      return {
+        ok: false,
+        errorKey: 'auth_val_email',
+        error: 'Please enter a valid email address.',
+      }
+    }
+    const redirectUrl =
+      typeof window !== 'undefined'
+        ? accountType === 'seller'
+          ? `${window.location.origin}/auth?type=seller&verified=1`
+          : `${window.location.origin}/auth?verified=1`
+        : undefined
+
+    try {
+      const { error } = await supabase.auth.resend({
+        type: 'signup',
+        email: cleanEmail,
+        options: {
+          emailRedirectTo: redirectUrl,
+        },
+      })
+      if (error) {
+        return {
+          ok: false,
+          errorKey: mapSupabaseAuthErrorKey(error.message, error.code),
+          error: error.message,
+        }
+      }
+      return { ok: true }
+    } catch (err) {
+      return {
+        ok: false,
+        errorKey: mapSupabaseAuthErrorKey(err instanceof Error ? err.message : ''),
+        error: err instanceof Error ? err.message : 'Unable to resend verification email.',
+      }
+    }
+  }, [])
 
   const requestPasswordReset = useCallback(async (email) => {
     if (!isSupabaseConfigured || !supabase) {
@@ -472,6 +563,7 @@ export function AuthProvider({ children }) {
       signInWithPassword,
       signUpCustomer,
       signUpSeller,
+      resendVerificationEmail,
       requestPasswordReset,
       updatePassword,
       signOut,
@@ -485,6 +577,7 @@ export function AuthProvider({ children }) {
       signInWithPassword,
       signUpCustomer,
       signUpSeller,
+      resendVerificationEmail,
       requestPasswordReset,
       updatePassword,
       signOut,

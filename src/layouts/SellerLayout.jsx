@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { Outlet } from 'react-router-dom'
+import { UdyaminiChatbotWidget } from '../components/chatbot/UdyaminiChatbotWidget'
 import { MobileNavDrawer } from '../components/navigation/MobileNavDrawer'
 import { SellerHeader } from '../components/navigation/SellerHeader'
 import { SellerSidebar, SellerSidebarContent } from '../components/navigation/SellerSidebar'
@@ -33,6 +34,8 @@ export function SellerLayout() {
           </div>
         </div>
       </main>
+
+      <UdyaminiChatbotWidget />
     </div>
   )
 }

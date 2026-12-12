@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { AUTH_TRANSLATIONS } from '../data/authTranslations'
+import { CHATBOT_TRANSLATIONS } from '../data/chatbotTranslations'
 import { LanguageContext } from './languageContextValue'
 
 const STORAGE_KEY = 'udyamini_lang'
@@ -2892,6 +2893,7 @@ const TRANSLATIONS = {
     admfin_col_order_id: 'Order ID',
     admfin_col_reason: 'Reason',
     ...AUTH_TRANSLATIONS.en,
+    ...CHATBOT_TRANSLATIONS.en,
   },
   or: {
     brand_name: 'ଉଦ୍ୟମିନୀ',
@@ -5739,6 +5741,7 @@ const TRANSLATIONS = {
     admfin_col_order_id: 'ଅର୍ଡର ID',
     admfin_col_reason: 'କାରଣ',
     ...AUTH_TRANSLATIONS.or,
+    ...CHATBOT_TRANSLATIONS.or,
   },
 }
 

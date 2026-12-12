@@ -1,5 +1,6 @@
 import { Link, Outlet } from 'react-router-dom'
 import { CheckCircle2 } from 'lucide-react'
+import { UdyaminiChatbotWidget } from '../components/chatbot/UdyaminiChatbotWidget'
 import { CustomerFooter } from '../components/navigation/CustomerFooter'
 import { CustomerNavbar } from '../components/navigation/CustomerNavbar'
 import { useCart } from '../hooks/useCart'
@@ -41,6 +42,8 @@ export function CustomerLayout() {
           </Link>
         </div>
       )}
+
+      <UdyaminiChatbotWidget />
     </div>
   )
 }

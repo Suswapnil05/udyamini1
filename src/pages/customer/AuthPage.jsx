@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { ArrowRight, CheckCircle2, MailCheck, ShieldCheck, Store } from 'lucide-react'
+import { ArrowRight, CheckCircle2, Loader2, MailCheck, RefreshCw, ShieldCheck, Store } from 'lucide-react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { AccountTypeSelector } from '../../components/auth/AccountTypeSelector'
 import { AuthLegalModal } from '../../components/auth/AuthLegalModal'
@@ -68,6 +68,7 @@ export function AuthPage({ initialView = 'auth', defaultMode = 'signin' }) {
     signInWithPassword,
     signUpCustomer,
     signUpSeller,
+    resendVerificationEmail,
     requestPasswordReset,
     updatePassword,
     signOut,
@@ -86,13 +87,22 @@ export function AuthPage({ initialView = 'auth', defaultMode = 'signin' }) {
   const [submitting, setSubmitting] = useState(false)
   const [legalModalOpen, setLegalModalOpen] = useState(false)
 
-  // Post-action screens: null | { kind: 'verify_customer' | 'verify_seller' | 'customer_success' | 'seller_step2' | 'seller_status', sellerStatus?: object }
+  // Post-action screens: null | { kind: 'verify_customer' | 'verify_seller' | 'customer_success' | 'seller_step2' | 'seller_status', email?: string, sellerStatus?: object }
   const [postAuthScreen, setPostAuthScreen] = useState(null)
+  const [resendingEmail, setResendingEmail] = useState(false)
+  const [resendState, setResendState] = useState({ status: '', errorKey: '' })
   const submitLockRef = useRef(false)
+  const postSignupFlowRef = useRef(false)
 
   // Redirect already-authenticated sessions away from auth forms appropriately
   useEffect(() => {
-    if (initialView !== 'auth' || isLoading || !isAuthenticated || postAuthScreen) {
+    if (
+      initialView !== 'auth' ||
+      isLoading ||
+      !isAuthenticated ||
+      postAuthScreen ||
+      postSignupFlowRef.current
+    ) {
       return
     }
 
@@ -195,10 +205,13 @@ export function AuthPage({ initialView = 'auth', defaultMode = 'signin' }) {
     if (Object.keys(nextErrors).length > 0) return
 
     submitLockRef.current = true
+    postSignupFlowRef.current = true
     setSubmitting(true)
+    setResendState({ status: '', errorKey: '' })
     try {
+      const cleanEmail = values.email.trim().toLowerCase()
       const res = await signUpCustomer({
-        email: values.email.trim(),
+        email: cleanEmail,
         password: values.password,
         fullName: values.fullName.trim(),
         mobile: normalizedMobile,
@@ -208,11 +221,12 @@ export function AuthPage({ initialView = 'auth', defaultMode = 'signin' }) {
         return
       }
       if (res.needsEmailConfirmation) {
-        setPostAuthScreen({ kind: 'verify_customer' })
+        setPostAuthScreen({ kind: 'verify_customer', email: res.email || cleanEmail })
         return
       }
-      setPostAuthScreen({ kind: 'customer_success' })
+      setPostAuthScreen({ kind: 'customer_success', email: res.email || cleanEmail })
     } finally {
+      postSignupFlowRef.current = false
       setSubmitting(false)
       window.setTimeout(() => {
         submitLockRef.current = false
@@ -230,10 +244,13 @@ export function AuthPage({ initialView = 'auth', defaultMode = 'signin' }) {
     if (Object.keys(nextErrors).length > 0) return
 
     submitLockRef.current = true
+    postSignupFlowRef.current = true
     setSubmitting(true)
+    setResendState({ status: '', errorKey: '' })
     try {
+      const cleanEmail = values.email.trim().toLowerCase()
       const res = await signUpSeller({
-        email: values.email.trim(),
+        email: cleanEmail,
         password: values.password,
         fullName: values.fullName.trim(),
         mobile: normalizedMobile,
@@ -249,11 +266,12 @@ export function AuthPage({ initialView = 'auth', defaultMode = 'signin' }) {
         return
       }
       if (res.needsEmailConfirmation) {
-        setPostAuthScreen({ kind: 'verify_seller' })
+        setPostAuthScreen({ kind: 'verify_seller', email: res.email || cleanEmail })
         return
       }
-      setPostAuthScreen({ kind: 'seller_step2' })
+      setPostAuthScreen({ kind: 'seller_step2', email: res.email || cleanEmail })
     } finally {
+      postSignupFlowRef.current = false
       setSubmitting(false)
       window.setTimeout(() => {
         submitLockRef.current = false
@@ -261,9 +279,29 @@ export function AuthPage({ initialView = 'auth', defaultMode = 'signin' }) {
     }
   }
 
+  const handleResendVerification = async (targetEmail, targetType = accountType) => {
+    if (resendingEmail || !targetEmail) return
+    setResendingEmail(true)
+    setResendState({ status: '', errorKey: '' })
+    try {
+      const res = await resendVerificationEmail({
+        email: targetEmail,
+        accountType: targetType,
+      })
+      if (!res.ok) {
+        setResendState({ status: 'error', errorKey: res.errorKey || 'auth_err_generic' })
+        return
+      }
+      setResendState({ status: 'sent', errorKey: '' })
+    } finally {
+      setResendingEmail(false)
+    }
+  }
+
   const resetFormAlerts = () => {
     setErrors({})
     setServerErrorKey('')
+    setResendState({ status: '', errorKey: '' })
   }
 
   const renderRightCardBody = () => {
@@ -303,6 +341,7 @@ export function AuthPage({ initialView = 'auth', defaultMode = 'signin' }) {
 
     if (postAuthScreen?.kind === 'verify_customer' || postAuthScreen?.kind === 'verify_seller') {
       const isSellerVerify = postAuthScreen.kind === 'verify_seller'
+      const targetEmail = postAuthScreen.email || values.email.trim().toLowerCase()
       return (
         <div data-auth-verify-email className="space-y-4 py-2">
           <div className="rounded-2xl border border-primary/30 bg-primary-container/45 p-5 space-y-2.5">
@@ -315,7 +354,31 @@ export function AuthPage({ initialView = 'auth', defaultMode = 'signin' }) {
                 ? t('auth_reg_verify_desc_seller')
                 : t('auth_reg_verify_desc_customer')}
             </p>
+            {targetEmail ? (
+              <p className="text-xs font-semibold text-primary">
+                {t('auth_verify_sent_to')} <span className="underline">{targetEmail}</span>
+              </p>
+            ) : null}
           </div>
+
+          {resendState.status === 'sent' ? (
+            <div
+              role="status"
+              data-auth-resend-success
+              className="rounded-xl border border-primary/35 bg-primary-container px-4 py-3 text-xs sm:text-sm text-on-primary-container"
+            >
+              {t('auth_resend_success')}
+            </div>
+          ) : null}
+
+          {resendState.status === 'error' && resendState.errorKey ? (
+            <div
+              role="alert"
+              className="rounded-xl border border-error/40 bg-secondary-container px-4 py-3 text-xs sm:text-sm text-error"
+            >
+              {t(resendState.errorKey)}
+            </div>
+          ) : null}
 
           <div className="flex flex-wrap gap-3">
             <button
@@ -330,6 +393,24 @@ export function AuthPage({ initialView = 'auth', defaultMode = 'signin' }) {
               <span>{t('auth_back_to_login')}</span>
               <ArrowRight className="w-4 h-4" aria-hidden="true" />
             </button>
+            {targetEmail ? (
+              <button
+                type="button"
+                disabled={resendingEmail}
+                data-auth-resend-btn
+                onClick={() =>
+                  handleResendVerification(targetEmail, isSellerVerify ? 'seller' : 'customer')
+                }
+                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-outline-variant text-sm font-semibold text-on-surface hover:bg-surface-container-low disabled:opacity-60 cursor-pointer"
+              >
+                {resendingEmail ? (
+                  <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />
+                ) : (
+                  <RefreshCw className="w-4 h-4" aria-hidden="true" />
+                )}
+                <span>{resendingEmail ? t('auth_resending') : t('auth_resend_btn')}</span>
+              </button>
+            ) : null}
             <Link
               to="/"
               className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-outline-variant text-sm font-semibold text-on-surface hover:bg-surface-container-low"
@@ -472,9 +553,33 @@ export function AuthPage({ initialView = 'auth', defaultMode = 'signin' }) {
           <div
             role="alert"
             data-auth-server-error
-            className="rounded-xl border border-error/40 bg-secondary-container px-4 py-3 text-sm text-error"
+            className="rounded-xl border border-error/40 bg-secondary-container px-4 py-3 text-sm text-error space-y-2"
           >
-            {t(serverErrorKey)}
+            <p>{t(serverErrorKey)}</p>
+            {serverErrorKey === 'auth_err_email_unconfirmed' && values.email.trim() ? (
+              <div className="flex flex-wrap items-center gap-2 pt-0.5">
+                <button
+                  type="button"
+                  disabled={resendingEmail}
+                  data-auth-resend-inline
+                  onClick={() => handleResendVerification(values.email.trim().toLowerCase(), accountType)}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-error/40 bg-surface text-xs font-semibold text-on-surface hover:bg-surface-container-low disabled:opacity-60 cursor-pointer"
+                >
+                  {resendingEmail ? (
+                    <Loader2 className="w-3.5 h-3.5 animate-spin" aria-hidden="true" />
+                  ) : (
+                    <RefreshCw className="w-3.5 h-3.5" aria-hidden="true" />
+                  )}
+                  <span>{resendingEmail ? t('auth_resending') : t('auth_resend_btn')}</span>
+                </button>
+                {resendState.status === 'sent' ? (
+                  <span className="text-xs font-semibold text-primary">{t('auth_resend_success')}</span>
+                ) : null}
+                {resendState.status === 'error' && resendState.errorKey ? (
+                  <span className="text-xs font-semibold text-error">{t(resendState.errorKey)}</span>
+                ) : null}
+              </div>
+            ) : null}
           </div>
         ) : null}
 
