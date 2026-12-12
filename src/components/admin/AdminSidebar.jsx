@@ -68,10 +68,12 @@ const ICON_MAP = {
   Wallet,
 }
 
+const PUBLIC_MARKETPLACE_URL = import.meta.env.VITE_PUBLIC_SITE_URL || 'https://udyamini.in'
+
 /**
  * Navigation list rendered inside both the collapsible desktop Admin sidebar and mobile drawer.
  */
-export function AdminSidebarContent({ collapsed = false, onNavigate }) {
+export function AdminSidebarContent({ collapsed = false, standaloneAdmin = false, onNavigate }) {
   const { t } = useLanguage()
 
   return (
@@ -119,17 +121,33 @@ export function AdminSidebarContent({ collapsed = false, onNavigate }) {
       </nav>
 
       <div className="pt-3 border-t border-outline-variant">
-        <Link
-          to="/"
-          onClick={onNavigate}
-          title={collapsed ? t('adm_back_marketplace') : undefined}
-          className={`flex items-center gap-2 px-3 py-2 rounded-lg font-label text-xs text-secondary hover:bg-secondary-container/40 transition-colors ${
-            collapsed ? 'justify-center px-2' : ''
-          }`}
-        >
-          <ArrowLeft className="w-4 h-4 shrink-0" aria-hidden="true" />
-          {!collapsed ? <span className="truncate">{t('adm_back_marketplace')}</span> : null}
-        </Link>
+        {standaloneAdmin ? (
+          <a
+            href={PUBLIC_MARKETPLACE_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            onClick={onNavigate}
+            title={collapsed ? t('adm_back_marketplace') : undefined}
+            className={`flex items-center gap-2 px-3 py-2 rounded-lg font-label text-xs text-secondary hover:bg-secondary-container/40 transition-colors ${
+              collapsed ? 'justify-center px-2' : ''
+            }`}
+          >
+            <ArrowLeft className="w-4 h-4 shrink-0" aria-hidden="true" />
+            {!collapsed ? <span className="truncate">{t('adm_back_marketplace')}</span> : null}
+          </a>
+        ) : (
+          <Link
+            to="/"
+            onClick={onNavigate}
+            title={collapsed ? t('adm_back_marketplace') : undefined}
+            className={`flex items-center gap-2 px-3 py-2 rounded-lg font-label text-xs text-secondary hover:bg-secondary-container/40 transition-colors ${
+              collapsed ? 'justify-center px-2' : ''
+            }`}
+          >
+            <ArrowLeft className="w-4 h-4 shrink-0" aria-hidden="true" />
+            {!collapsed ? <span className="truncate">{t('adm_back_marketplace')}</span> : null}
+          </Link>
+        )}
       </div>
     </div>
   )
@@ -138,7 +156,7 @@ export function AdminSidebarContent({ collapsed = false, onNavigate }) {
 /**
  * Collapsible sticky left sidebar for the UDYAMINI Super Admin desktop portal.
  */
-export function AdminSidebar({ collapsed }) {
+export function AdminSidebar({ collapsed, standaloneAdmin = false }) {
   return (
     <aside
       data-admin-sidebar
@@ -148,7 +166,7 @@ export function AdminSidebar({ collapsed }) {
       }`}
     >
       <div className="sticky top-[65px] max-h-[calc(100vh-65px)] overflow-y-auto p-3">
-        <AdminSidebarContent collapsed={collapsed} />
+        <AdminSidebarContent collapsed={collapsed} standaloneAdmin={standaloneAdmin} />
       </div>
     </aside>
   )

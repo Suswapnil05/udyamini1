@@ -21,7 +21,14 @@ import { LanguageSwitcher } from '../navigation/LanguageSwitcher'
  * Sticky top header for the Super Admin Workspace with collapsible sidebar control,
  * global module search jumpbox, notifications link, bilingual toggle, and profile menu.
  */
-export function AdminHeader({ collapsed, onToggleCollapse, onOpenMobileMenu }) {
+const PUBLIC_MARKETPLACE_URL = import.meta.env.VITE_PUBLIC_SITE_URL || 'https://udyamini.in'
+
+export function AdminHeader({
+  collapsed,
+  standaloneAdmin = false,
+  onToggleCollapse,
+  onOpenMobileMenu,
+}) {
   const { t } = useLanguage()
   const { user, role } = useAuth()
   const navigate = useNavigate()
@@ -60,7 +67,7 @@ export function AdminHeader({ collapsed, onToggleCollapse, onOpenMobileMenu }) {
     if (supabase) {
       await supabase.auth.signOut()
     }
-    navigate('/')
+    navigate(standaloneAdmin ? '/login' : '/')
   }
 
   return (
@@ -200,14 +207,27 @@ export function AdminHeader({ collapsed, onToggleCollapse, onOpenMobileMenu }) {
                   </span>
                 </div>
 
-                <Link
-                  to="/"
-                  onClick={() => setProfileOpen(false)}
-                  className="flex items-center gap-2 px-3.5 py-2 hover:bg-surface-container-low text-on-surface"
-                >
-                  <Store className="w-3.5 h-3.5 text-primary" aria-hidden="true" />
-                  <span>{t('adm_back_marketplace')}</span>
-                </Link>
+                {standaloneAdmin ? (
+                  <a
+                    href={PUBLIC_MARKETPLACE_URL}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    onClick={() => setProfileOpen(false)}
+                    className="flex items-center gap-2 px-3.5 py-2 hover:bg-surface-container-low text-on-surface"
+                  >
+                    <Store className="w-3.5 h-3.5 text-primary" aria-hidden="true" />
+                    <span>{t('adm_back_marketplace')}</span>
+                  </a>
+                ) : (
+                  <Link
+                    to="/"
+                    onClick={() => setProfileOpen(false)}
+                    className="flex items-center gap-2 px-3.5 py-2 hover:bg-surface-container-low text-on-surface"
+                  >
+                    <Store className="w-3.5 h-3.5 text-primary" aria-hidden="true" />
+                    <span>{t('adm_back_marketplace')}</span>
+                  </Link>
+                )}
 
                 <button
                   type="button"

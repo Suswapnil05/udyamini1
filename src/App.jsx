@@ -1,7 +1,6 @@
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
 import { ProtectedAdminRoute } from './components/auth/ProtectedAdminRoute'
 import { ProtectedSellerRoute } from './components/auth/ProtectedSellerRoute'
-import { ADMIN_ROUTE_MANIFEST } from './data/adminNavigation'
 import { AuthProvider } from './context/AuthContext'
 import { CartProvider } from './context/CartContext'
 import { CheckoutProvider } from './context/CheckoutContext'
@@ -22,7 +21,7 @@ import { AdminCommissionsPage } from './pages/admin/AdminCommissionsPage'
 import { AdminDashboardPage } from './pages/admin/AdminDashboardPage'
 import { AdminDemandAggregationPage } from './pages/admin/AdminDemandAggregationPage'
 import { AdminFinancialReportsPage } from './pages/admin/AdminFinancialReportsPage'
-import { AdminModulePlaceholderPage } from './pages/admin/AdminModulePlaceholderPage'
+import { AdminOperationsModulesPage } from './pages/admin/AdminOperationsModulesPage'
 import { AdminOrderDetailsPage } from './pages/admin/AdminOrderDetailsPage'
 import { AdminOrdersPage } from './pages/admin/AdminOrdersPage'
 import { AdminPaymentsPage } from './pages/admin/AdminPaymentsPage'
@@ -162,40 +161,24 @@ function App() {
                   <Route path="finance/reports" element={<Navigate to="/admin/financial-reports" replace />} />
                   <Route path="applications" element={<AdminApplicationsPage />} />
                   <Route path="applications/:id" element={<AdminApplicationDetailsPage />} />
-                  {ADMIN_ROUTE_MANIFEST.filter(
-                    (page) =>
-                      page.to !== '/admin' &&
-                      page.to !== '/admin/demand-aggregation' &&
-                      page.to !== '/admin/shgs' &&
-                      page.to !== '/admin/products' &&
-                      page.to !== '/admin/orders' &&
-                      page.to !== '/admin/categories' &&
-                      page.to !== '/admin/storefronts' &&
-                      page.to !== '/admin/revenue' &&
-                      page.to !== '/admin/settlements' &&
-                      page.to !== '/admin/payments' &&
-                      page.to !== '/admin/commissions' &&
-                      page.to !== '/admin/financial-reports' &&
-                      page.to !== '/admin/applications'
-                  ).map((page) => (
-                    <Route
-                      key={page.to}
-                      path={page.relativePath}
-                      element={<AdminModulePlaceholderPage page={page} />}
-                    />
-                  ))}
-                  <Route
-                    path="*"
-                    element={
-                      <AdminModulePlaceholderPage
-                        page={{
-                          to: '/admin',
-                          labelKey: 'adm_nav_dashboard',
-                          groupLabelKey: 'adm_grp_overview',
-                        }}
-                      />
-                    }
-                  />
+                  <Route path="analytics" element={<AdminOperationsModulesPage moduleKey="analytics" />} />
+                  <Route path="verifications" element={<AdminOperationsModulesPage moduleKey="verifications" />} />
+                  <Route path="districts" element={<AdminOperationsModulesPage moduleKey="districts" />} />
+                  <Route path="customers" element={<AdminOperationsModulesPage moduleKey="customers" />} />
+                  <Route path="customers/activity" element={<AdminOperationsModulesPage moduleKey="customers_activity" />} />
+                  <Route path="reviews" element={<AdminOperationsModulesPage moduleKey="reviews" />} />
+                  <Route path="delivery" element={<AdminOperationsModulesPage moduleKey="delivery" />} />
+                  <Route path="notifications" element={<AdminOperationsModulesPage moduleKey="notifications" />} />
+                  <Route path="support" element={<AdminOperationsModulesPage moduleKey="support" />} />
+                  <Route path="announcements" element={<AdminOperationsModulesPage moduleKey="announcements" />} />
+                  <Route path="content/homepage" element={<AdminOperationsModulesPage moduleKey="content_homepage" />} />
+                  <Route path="content/stories" element={<AdminOperationsModulesPage moduleKey="content_stories" />} />
+                  <Route path="content/banners" element={<AdminOperationsModulesPage moduleKey="content_banners" />} />
+                  <Route path="content/languages" element={<AdminOperationsModulesPage moduleKey="content_languages" />} />
+                  <Route path="system/roles" element={<AdminOperationsModulesPage moduleKey="system_roles" />} />
+                  <Route path="system/audit-logs" element={<AdminOperationsModulesPage moduleKey="system_audit" />} />
+                  <Route path="system/settings" element={<AdminOperationsModulesPage moduleKey="system_settings" />} />
+                  <Route path="*" element={<Navigate to="/admin" replace />} />
                 </Route>
 
                 {/* SHG Seller Portal Layout & Routes */}
