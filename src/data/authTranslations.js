@@ -194,6 +194,11 @@ export const AUTH_TRANSLATIONS = {
     auth_err_generic: 'Authentication could not be completed. Please check your details and try again.',
     auth_unconfigured_banner:
       'Supabase environment variables are not configured in this runtime.',
+    theme_light: 'Light',
+    theme_dark: 'Dark',
+    theme_aria_label: 'Color theme switcher',
+    theme_switch_to_dark: 'Switch to dark mode',
+    theme_switch_to_light: 'Switch to light mode',
   },
   or: {
     auth_badge_portal: 'ଉଦ୍ୟମିନୀ ଓଡ଼ିଶା ପୋର୍ଟାଲ୍',
@@ -386,5 +391,10 @@ export const AUTH_TRANSLATIONS = {
     auth_err_generic: 'ପ୍ରମାଣୀକରଣ ସମ୍ପୂର୍ଣ୍ଣ ହୋଇପାରିଲା ନାହିଁ। ଦୟାକରି ତଥ୍ୟ ଯାଞ୍ଚ କରନ୍ତୁ।',
     auth_unconfigured_banner:
       'ଏହି ପରିବେଶରେ Supabase କନଫିଗରେସନ୍ ଉପଲବ୍ଧ ନାହିଁ।',
+    theme_light: 'ଆଲୋକ',
+    theme_dark: 'ଅନ୍ଧାର',
+    theme_aria_label: 'ରଙ୍ଗ ଥିମ୍ ପରିବର୍ତ୍ତନ',
+    theme_switch_to_dark: 'ଡାର୍କ ମୋଡ୍ ଚାଲୁ କରନ୍ତୁ',
+    theme_switch_to_light: 'ଲାଇଟ୍ ମୋଡ୍ ଚାଲୁ କରନ୍ତୁ',
   },
 }

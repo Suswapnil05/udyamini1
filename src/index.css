@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
   /* Brand Colors */
@@ -10,6 +11,7 @@
 
   /* Semantic Surface & Role Colors */
   --color-primary: #234B38;
+  --color-primary-dim: #1A3A2A;
   --color-on-primary: #FFFFFF;
   --color-primary-container: #CEFBE0;
   --color-on-primary-container: #002113;
@@ -152,6 +154,42 @@
 }
 
 @layer base {
+  html.dark {
+    --color-surface: #121714;
+    --color-surface-container-low: #18201B;
+    --color-surface-container: #202B24;
+    --color-surface-container-highest: #2B3931;
+
+    --color-on-surface: #F3EFE4;
+    --color-on-surface-variant: #C2C5BC;
+    --color-outline: #7D8880;
+    --color-outline-variant: #2E3B33;
+
+    --color-primary: #4DA978;
+    --color-primary-dim: #3B8F62;
+    --color-on-primary: #0A1E13;
+    --color-primary-container: #1A3C2B;
+    --color-on-primary-container: #CEFBE0;
+
+    --color-secondary: #D48463;
+    --color-on-secondary: #1F0D06;
+    --color-secondary-container: #452418;
+    --color-on-secondary-container: #FFDBCE;
+
+    --color-tertiary: #E3BD70;
+    --color-on-tertiary: #231802;
+    --color-tertiary-container: #382C13;
+    --color-on-tertiary-container: #FFEFD7;
+
+    --color-error: #F28B82;
+    --color-on-error: #2C0B09;
+    --color-success: #4DA978;
+    --color-on-success: #0A1E13;
+
+    --shadow-tactile: 0 4px 18px rgba(0, 0, 0, 0.38);
+    color-scheme: dark;
+  }
+
   html {
     background-color: var(--color-surface);
     color: var(--color-on-surface);

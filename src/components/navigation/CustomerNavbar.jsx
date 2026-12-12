@@ -10,6 +10,7 @@ import { AUTHORIZED_ADMIN_ROLE } from '../../lib/adminAuth'
 import { SearchBar } from '../ui/FormField'
 import { LanguageSwitcher } from './LanguageSwitcher'
 import { MobileNavDrawer } from './MobileNavDrawer'
+import { ThemeSwitcher } from './ThemeSwitcher'
 
 /**
  * Sticky editorial top navbar for the UDYAMINI Customer Marketplace.
@@ -59,7 +60,7 @@ export function CustomerNavbar() {
             <img
               src="/images/udyamini-logo.png"
               alt={t('brand_name')}
-              className="h-9 sm:h-10 w-auto object-contain shrink-0"
+              className="h-9 sm:h-10 w-auto object-contain shrink-0 dark:bg-[#FAF8F2] dark:px-2 dark:py-0.5 dark:rounded-lg"
             />
             <span className="font-label text-label-sm text-secondary hidden 2xl:inline border-l border-outline-variant pl-2">
               {t('tagline_short')}
@@ -110,14 +111,6 @@ export function CustomerNavbar() {
             <LanguageSwitcher />
 
             <Link
-              to="/seller/dashboard"
-              className="hidden md:inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs min-h-[40px] rounded border border-primary/40 bg-surface-container text-primary hover:bg-primary hover:text-on-primary font-label text-label-sm whitespace-nowrap transition-colors duration-state-change"
-            >
-              <Store className="w-4 h-4 shrink-0" aria-hidden="true" />
-              <span>{t('nav_seller_portal')}</span>
-            </Link>
-
-            <Link
               to={isAuthenticated ? '/account' : '/login'}
               aria-label={isAuthenticated ? t('nav_account') : t('nav_login')}
               data-nav-auth-link
@@ -139,6 +132,8 @@ export function CustomerNavbar() {
                 {isAuthenticated ? profile?.full_name?.split(' ')[0] || t('nav_account') : t('nav_login')}
               </span>
             </Link>
+
+            <ThemeSwitcher />
 
             <Link
               to="/account"
@@ -259,12 +254,16 @@ export function CustomerNavbar() {
             <Link
               to="/register?type=seller"
               onClick={() => setDrawerOpen(false)}
-              className="flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded border border-[#8E4D30]/40 bg-surface font-label text-label-lg text-[#8E4D30]"
+              className="flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded border border-[#8E4D30]/40 bg-surface font-label text-label-lg text-[#8E4D30] dark:text-[#D48463]"
             >
               <Store className="w-4 h-4" aria-hidden="true" />
               <span>{t('auth_signup_title_seller')}</span>
             </Link>
           )}
+          <div className="flex items-center justify-between gap-2 pt-1">
+            <span className="font-label text-label-sm text-on-surface-variant">{t('theme_aria_label')}</span>
+            <ThemeSwitcher showLabels />
+          </div>
           {isAuthenticated && (
             <button
               type="button"
@@ -278,14 +277,6 @@ export function CustomerNavbar() {
               <span>Sign Out</span>
             </button>
           )}
-          <Link
-            to="/seller/dashboard"
-            onClick={() => setDrawerOpen(false)}
-            className="flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded bg-secondary text-on-secondary font-label text-label-lg"
-          >
-            <Store className="w-4 h-4" aria-hidden="true" />
-            <span>{t('nav_seller_portal')}</span>
-          </Link>
         </div>
       </MobileNavDrawer>
     </>

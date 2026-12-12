@@ -10,6 +10,7 @@ import { ForgotPasswordForm } from '../../components/auth/ForgotPasswordForm'
 import { ResetPasswordForm } from '../../components/auth/ResetPasswordForm'
 import { SellerSignUpForm } from '../../components/auth/SellerSignUpForm'
 import { SellerStatusCard } from '../../components/auth/SellerStatusCard'
+import { ThemeSwitcher } from '../../components/navigation/ThemeSwitcher'
 import { useAuth } from '../../hooks/useAuth'
 import { useLanguage } from '../../hooks/useLanguage'
 import { isSupabaseConfigured } from '../../lib/supabase'
@@ -414,46 +415,50 @@ export function AuthPage({ initialView = 'auth', defaultMode = 'signin' }) {
           }}
         />
 
-        {/* Login / Create Account Tabs */}
-        <div
-          role="tablist"
-          aria-label="Authentication mode"
-          className="grid grid-cols-2 gap-2 p-1 rounded-2xl bg-surface-container-low border border-outline-variant"
-        >
-          <button
-            type="button"
-            role="tab"
-            aria-selected={mode === 'signin'}
-            data-auth-tab="signin"
-            onClick={() => {
-              setMode('signin')
-              resetFormAlerts()
-            }}
-            className={`py-2.5 px-3 rounded-xl font-label text-label-md transition-all cursor-pointer ${
-              mode === 'signin'
-                ? 'bg-primary text-on-primary font-semibold shadow-xs'
-                : 'text-on-surface-variant hover:text-on-surface'
-            }`}
+        {/* Login / Create Account Tabs + Dark/Light Mode */}
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div
+            role="tablist"
+            aria-label="Authentication mode"
+            className="flex-1 min-w-[200px] grid grid-cols-2 gap-2 p-1 rounded-2xl bg-surface-container-low border border-outline-variant"
           >
-            {t('auth_tab_login')}
-          </button>
-          <button
-            type="button"
-            role="tab"
-            aria-selected={mode === 'signup'}
-            data-auth-tab="signup"
-            onClick={() => {
-              setMode('signup')
-              resetFormAlerts()
-            }}
-            className={`py-2.5 px-3 rounded-xl font-label text-label-md transition-all cursor-pointer ${
-              mode === 'signup'
-                ? 'bg-primary text-on-primary font-semibold shadow-xs'
-                : 'text-on-surface-variant hover:text-on-surface'
-            }`}
-          >
-            {t('auth_tab_signup')}
-          </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={mode === 'signin'}
+              data-auth-tab="signin"
+              onClick={() => {
+                setMode('signin')
+                resetFormAlerts()
+              }}
+              className={`py-2.5 px-3 rounded-xl font-label text-label-md transition-all cursor-pointer ${
+                mode === 'signin'
+                  ? 'bg-primary text-on-primary font-semibold shadow-xs'
+                  : 'text-on-surface-variant hover:text-on-surface'
+              }`}
+            >
+              {t('auth_tab_login')}
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={mode === 'signup'}
+              data-auth-tab="signup"
+              onClick={() => {
+                setMode('signup')
+                resetFormAlerts()
+              }}
+              className={`py-2.5 px-3 rounded-xl font-label text-label-md transition-all cursor-pointer ${
+                mode === 'signup'
+                  ? 'bg-primary text-on-primary font-semibold shadow-xs'
+                  : 'text-on-surface-variant hover:text-on-surface'
+              }`}
+            >
+              {t('auth_tab_signup')}
+            </button>
+          </div>
+
+          <ThemeSwitcher showLabels />
         </div>
 
         {verifiedNotice && !serverErrorKey ? (

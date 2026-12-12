@@ -1,3 +1,4 @@
+import { Store } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { useLanguage } from '../../hooks/useLanguage'
 
@@ -15,7 +16,7 @@ export function CustomerFooter() {
             <img
               src="/images/udyamini-logo.png"
               alt={t('brand_name')}
-              className="h-10 w-auto object-contain"
+              className="h-10 w-auto object-contain dark:bg-[#FAF8F2] dark:px-2.5 dark:py-1 dark:rounded-lg"
             />
           </Link>
           <p className="font-body text-body-md text-on-surface-variant">{t('footer_tagline')}</p>
@@ -77,8 +78,13 @@ export function CustomerFooter() {
         <div className="flex flex-col gap-gutter-sm">
           <span className="font-title text-title-md text-on-surface">{t('footer_connect')}</span>
           <div className="flex flex-wrap items-center gap-gutter-md">
-            <Link to="/seller/dashboard" className="font-label text-label-lg text-primary hover:underline">
-              {t('nav_seller_portal')}
+            <Link
+              to="/seller/dashboard"
+              data-footer-seller-portal
+              className="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg border border-primary/40 bg-surface-container text-primary hover:bg-primary hover:text-on-primary font-label text-label-md font-semibold transition-colors duration-state-change"
+            >
+              <Store className="w-4 h-4 shrink-0" aria-hidden="true" />
+              <span>{t('nav_seller_portal')}</span>
             </Link>
           </div>
           <div className="flex flex-wrap items-center gap-gutter-md text-xs">

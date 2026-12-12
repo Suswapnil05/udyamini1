@@ -9,6 +9,14 @@
       content="UDYAMINI — Odisha SHG Digital Marketplace empowering women Self-Help Groups across Odisha."
     />
     <title>UDYAMINI — Odisha SHG Digital Marketplace</title>
+    <script>
+      try {
+        if (localStorage.getItem('udyamini_theme') === 'dark') {
+          document.documentElement.classList.add('dark');
+          document.documentElement.setAttribute('data-theme', 'dark');
+        }
+      } catch (e) {}
+    </script>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link

@@ -40,7 +40,7 @@ export function AuthShowcasePanel({ accountType = 'customer' }) {
           <img
             src="/images/udyamini-logo.png"
             alt={t('brand_name')}
-            className="h-11 w-auto object-contain"
+            className="h-11 w-auto object-contain dark:bg-[#FAF8F2] dark:px-2.5 dark:py-1 dark:rounded-xl"
           />
           <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-tertiary-container border border-mustard/60 font-label text-label-sm text-on-tertiary-container">
             <Sparkles className="w-3.5 h-3.5 text-tertiary" aria-hidden="true" />

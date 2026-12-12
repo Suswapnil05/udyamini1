@@ -6,6 +6,7 @@ import { AuthProvider } from './context/AuthContext'
 import { CartProvider } from './context/CartContext'
 import { CheckoutProvider } from './context/CheckoutContext'
 import { LanguageProvider } from './context/LanguageContext'
+import { ThemeProvider } from './context/ThemeContext'
 import { WishlistProvider } from './context/WishlistContext'
 import { CUSTOMER_ROUTE_MANIFEST, SELLER_ROUTE_MANIFEST } from './data/navigation'
 import { AdminLayout } from './layouts/AdminLayout'
@@ -65,8 +66,9 @@ import { SellerSupportTicketsPage } from './pages/seller/SellerSupportTicketsPag
 
 function App() {
   return (
-    <LanguageProvider>
-      <AuthProvider>
+    <ThemeProvider>
+      <LanguageProvider>
+        <AuthProvider>
         <CartProvider>
         <CheckoutProvider>
           <WishlistProvider>
@@ -248,6 +250,7 @@ function App() {
       </CartProvider>
     </AuthProvider>
   </LanguageProvider>
+  </ThemeProvider>
   )
 }
 
