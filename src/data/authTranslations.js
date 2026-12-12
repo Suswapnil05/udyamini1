@@ -186,6 +186,10 @@ export const AUTH_TRANSLATIONS = {
       'An account with this email already exists. Please sign in or reset your password.',
     auth_err_rate_limit:
       'Too many attempts right now. Please wait a minute before trying again.',
+    auth_err_invalid_signup_email:
+      'This email address was rejected by Supabase Auth (dummy/test addresses like 123@gmail.com are blocked). Please enter a valid email address.',
+    auth_err_email_rate_limit:
+      'Supabase built-in email confirmation rate limit (2 emails/hour) was reached. Wait a bit or disable "Confirm email" in Supabase Dashboard → Authentication → Providers → Email.',
     auth_err_network:
       'Unable to reach UDYAMINI authentication servers. Check your internet connection and retry.',
     auth_err_weak_pw:
@@ -383,6 +387,10 @@ export const AUTH_TRANSLATIONS = {
       'ଏହି ଇମେଲ୍‌ରେ ଆଗରୁ ଏକ ଆକାଉଣ୍ଟ ଅଛି। ଦୟାକରି ଲଗଇନ୍ କରନ୍ତୁ କିମ୍ବା ପାସୱାର୍ଡ ରିସେଟ୍ କରନ୍ତୁ।',
     auth_err_rate_limit:
       'ଅତ୍ୟଧିକ ପ୍ରୟାସ ହୋଇଛି। ଦୟାକରି ଏକ ମିନିଟ୍ ଅପେକ୍ଷା କରି ପୁଣି ଚେଷ୍ଟା କରନ୍ତୁ।',
+    auth_err_invalid_signup_email:
+      'ଏହି ଇମେଲ୍ ଠିକଣା Supabase Auth ଦ୍ୱାରା ଅଗ୍ରାହ୍ୟ ହୋଇଛି (123@gmail.com ପରି ଡମି ଇମେଲ୍ ଗ୍ରହଣୀୟ ନୁହେଁ)। ଦୟାକରି ଏକ ସଠିକ୍ ଇମେଲ୍ ଦିଅନ୍ତୁ।',
+    auth_err_email_rate_limit:
+      'Supabase ର ବିଲ୍ଟ-ଇନ୍ ଇମେଲ୍ ଯାଞ୍ଚ ସୀମା (ଘଣ୍ଟାକୁ ୨ଟି ଇମେଲ୍) ପୂର୍ଣ୍ଣ ହୋଇଛି। କିଛି ସମୟ ଅପେକ୍ଷା କରନ୍ତୁ କିମ୍ବା Supabase Dashboard ରେ "Confirm email" ବନ୍ଦ କରନ୍ତୁ।',
     auth_err_network:
       'ଇଣ୍ଟରନେଟ୍ ସଂଯୋଗ କିମ୍ବା ସର୍ଭର ସହ ଯୋଡ଼ି ହେଉନାହିଁ। ଦୟାକରି ପୁଣି ଚେଷ୍ଟା କରନ୍ତୁ।',
     auth_err_weak_pw:

@@ -235,33 +235,37 @@ export function CheckoutProvider({ children }) {
   const updateDraft = useCallback(
     async (patch) => {
       setDraft((prev) => ({ ...prev, ...patch }))
-      if (
-        isSupabaseConfigured &&
-        supabase &&
-        isAuthenticated &&
-        user?.id &&
-        patch &&
-        (patch.addressLine || patch.pinCode)
-      ) {
-        const merged = { ...draft, ...patch }
-        if (merged.addressLine?.trim() && /^[1-9]\d{5}$/.test(String(merged.pinCode || '').trim())) {
-          await supabase
-            .from('customer_addresses')
-            .update({ is_default: false })
-            .eq('user_id', user.id)
-            .eq('is_default', true)
-          await supabase.from('customer_addresses').insert({
-            user_id: user.id,
-            full_name: merged.fullName?.trim() || profile?.full_name || 'UDYAMINI Customer',
-            mobile: normalizeIndianMobile(merged.mobile) || profile?.mobile || '9000000000',
-            address_line: merged.addressLine.trim(),
-            landmark: (merged.landmark || '').trim(),
-            district: merged.district || 'Khordha',
-            state: merged.state?.trim() || 'Odisha',
-            pin_code: merged.pinCode.trim(),
-            is_default: true,
-          })
-          refreshCustomerData()
+      if (isSupabaseConfigured && supabase && isAuthenticated && user?.id && patch) {
+        if (!patch.addressLine && !patch.pinCode && (patch.fullName || patch.mobile)) {
+          const profUpdate = {}
+          if (patch.fullName?.trim()) profUpdate.full_name = patch.fullName.trim()
+          if (patch.mobile !== undefined) profUpdate.mobile = normalizeIndianMobile(patch.mobile)
+          if (Object.keys(profUpdate).length > 0) {
+            await supabase.from('profiles').update(profUpdate).eq('id', user.id)
+          }
+        }
+
+        if (patch.addressLine || patch.pinCode) {
+          const merged = { ...draft, ...patch }
+          if (merged.addressLine?.trim() && /^[1-9]\d{5}$/.test(String(merged.pinCode || '').trim())) {
+            await supabase
+              .from('customer_addresses')
+              .update({ is_default: false })
+              .eq('user_id', user.id)
+              .eq('is_default', true)
+            await supabase.from('customer_addresses').insert({
+              user_id: user.id,
+              full_name: merged.fullName?.trim() || profile?.full_name || 'UDYAMINI Customer',
+              mobile: normalizeIndianMobile(merged.mobile) || profile?.mobile || '9000000000',
+              address_line: merged.addressLine.trim(),
+              landmark: (merged.landmark || '').trim(),
+              district: merged.district || 'Khordha',
+              state: merged.state?.trim() || 'Odisha',
+              pin_code: merged.pinCode.trim(),
+              is_default: true,
+            })
+            refreshCustomerData()
+          }
         }
       }
     },

@@ -178,7 +178,7 @@ export function AuthProvider({ children }) {
         if (error) {
           return {
             ok: false,
-            errorKey: mapSupabaseAuthErrorKey(error.message),
+            errorKey: mapSupabaseAuthErrorKey(error.message, error.code),
             error: error.message,
           }
         }
@@ -231,7 +231,7 @@ export function AuthProvider({ children }) {
         if (error) {
           return {
             ok: false,
-            errorKey: mapSupabaseAuthErrorKey(error.message),
+            errorKey: mapSupabaseAuthErrorKey(error.message, error.code),
             error: error.message,
           }
         }
@@ -315,7 +315,7 @@ export function AuthProvider({ children }) {
         if (error) {
           return {
             ok: false,
-            errorKey: mapSupabaseAuthErrorKey(error.message),
+            errorKey: mapSupabaseAuthErrorKey(error.message, error.code),
             error: error.message,
           }
         }
@@ -411,7 +411,7 @@ export function AuthProvider({ children }) {
         if (error) {
           return {
             ok: false,
-            errorKey: mapSupabaseAuthErrorKey(error.message),
+            errorKey: mapSupabaseAuthErrorKey(error.message, error.code),
             error: error.message,
           }
         }

@@ -28,23 +28,35 @@ export function evaluatePasswordStrength(password) {
  * Maps raw Supabase Auth messages to friendly localized translation keys without exposing
  * internal tokens or technical details.
  */
-export function mapSupabaseAuthErrorKey(rawMessage) {
+export function mapSupabaseAuthErrorKey(rawMessage, rawCode = '') {
   const msg = String(rawMessage || '').toLowerCase()
-  if (!msg) return 'auth_err_generic'
-  if (msg.includes('invalid login') || msg.includes('invalid credentials')) {
+  const code = String(rawCode || '').toLowerCase()
+  if (!msg && !code) return 'auth_err_generic'
+  if (code === 'invalid_credentials' || msg.includes('invalid login') || msg.includes('invalid credentials')) {
     return 'auth_err_invalid_creds'
   }
-  if (msg.includes('email not confirmed') || msg.includes('confirm your email')) {
+  if (code === 'email_not_confirmed' || msg.includes('email not confirmed') || msg.includes('confirm your email')) {
     return 'auth_err_email_unconfirmed'
   }
   if (
+    code === 'email_address_invalid' ||
+    (msg.includes('email') && msg.includes('is invalid')) ||
+    msg.includes('unable to validate email')
+  ) {
+    return 'auth_err_invalid_signup_email'
+  }
+  if (
+    code === 'user_already_exists' ||
     msg.includes('already registered') ||
     msg.includes('user already exists') ||
     msg.includes('already been registered')
   ) {
     return 'auth_err_duplicate_email'
   }
-  if (msg.includes('rate limit') || msg.includes('too many requests')) {
+  if (code === 'over_email_send_rate_limit' || msg.includes('email rate limit')) {
+    return 'auth_err_email_rate_limit'
+  }
+  if (code === 'over_request_rate_limit' || msg.includes('rate limit') || msg.includes('too many requests')) {
     return 'auth_err_rate_limit'
   }
   if (msg.includes('failed to fetch') || msg.includes('network') || msg.includes('timeout')) {
