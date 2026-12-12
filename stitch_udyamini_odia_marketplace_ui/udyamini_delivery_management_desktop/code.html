@@ -1,0 +1,453 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Delivery Management — SHG Seller Portal | UDYAMINI</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'warm-cream': '#FAF8F2',
+        'forest-green': '#234B38',
+        'terracotta': '#B96F50',
+        'mustard': '#D5AD61',
+        'dark-charcoal': '#292B27',
+        'primary': '#234B38',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#CEFBE0',
+        'on-primary-container': '#002113',
+        'secondary': '#8E4D30',
+        'on-secondary': '#FFFFFF',
+        'secondary-container': '#FFDBCE',
+        'on-secondary-container': '#370E00',
+        'tertiary': '#785915',
+        'on-tertiary': '#FFFFFF',
+        'tertiary-container': '#FFEFD7',
+        'on-tertiary-container': '#271900',
+        'surface': '#FAF8F2',
+        'surface-container-low': '#F1F1EB',
+        'surface-container': '#EBF3EB',
+        'surface-container-highest': '#E3E3DD',
+        'on-surface': '#292B27',
+        'on-surface-variant': '#464743',
+        'outline': '#717973',
+        'outline-variant': '#C1C8C2',
+        'error': '#BA1A1A',
+        'on-error': '#FFFFFF',
+        'success': '#264E3B',
+        'on-success': '#FFFFFF',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '48px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Crimson Pro"', 'sans-serif'],
+        'headline': ['"Crimson Pro"', 'sans-serif'],
+        'title': ['"Recursive"', 'sans-serif'],
+        'body': ['"Recursive"', 'sans-serif'],
+        'label': ['"Recursive"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['52px', { lineHeight: '58px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'headline-md': ['26px', { lineHeight: '32px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-lg': ['20px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'body-lg': ['17px', { lineHeight: '27px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['15px', { lineHeight: '23px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.15px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.25px', fontWeight: '500' }],
+        'odia-headline': ['28px', { lineHeight: '38px', letterSpacing: '0px', fontWeight: '600' }],
+        'odia-body': ['15px', { lineHeight: '25px', letterSpacing: '0px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '250ms',
+        'surface-exit': '180ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Crimson+Pro:ital,wght@0,500;0,600;0,700;1,500&amp;family=Noto+Sans+Oriya:wght@400;500;600;700&amp;family=Recursive:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+    [lang="or"] { font-family: 'Noto Sans Oriya', 'Recursive', sans-serif !important; }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased">
+  <div class="min-h-[1024px] flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Top Navigation Bar (UDYAMINI Seller Hub) -->
+    <header class="sticky top-0 z-30 bg-surface border-b border-outline-variant">
+      <div class="max-w-7xl mx-auto px-gutter-lg py-gutter-sm flex items-center justify-between gap-gutter-md">
+        <a href="../marketplace-home-desktop/MarketplaceHomeDesktop.html" class="flex items-center gap-gutter-sm shrink-0">
+          <span class="inline-flex items-center justify-center w-9 h-9 rounded-full bg-primary text-on-primary">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">spa</span>
+          </span>
+          <div class="flex flex-col">
+            <span class="font-headline text-title-lg text-primary tracking-tight leading-none">UDYAMINI</span>
+            <span class="font-label text-label-sm text-secondary">SHG Seller Hub • Odisha</span>
+          </div>
+        </a>
+
+        <div class="flex items-center gap-gutter-sm shrink-0">
+          <div role="group" aria-label="Language switcher" class="inline-flex items-center rounded-full border border-outline-variant bg-surface-container-low p-gutter-xs">
+            <button id="lang-en" type="button" onclick="setLanguage(&#39;en&#39;)" class="px-gutter-sm py-gutter-xs rounded-full bg-primary text-on-primary font-label text-label-sm">EN</button>
+            <button id="lang-or" type="button" onclick="setLanguage(&#39;or&#39;)" lang="or" class="px-gutter-sm py-gutter-xs rounded-full text-on-surface font-label text-label-sm">ଓଡ଼ିଆ</button>
+          </div>
+          <a href="../shg-orders-desktop/ShgOrdersDesktop.html#order-alerts" aria-label="Notifications" class="relative inline-flex items-center justify-center w-10 h-10 rounded-full border border-outline-variant bg-surface text-on-surface hover:bg-surface-container-low">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">notifications</span>
+            <span class="absolute -top-1 -right-1 inline-flex items-center justify-center min-w-5 h-5 px-gutter-xs rounded-full bg-secondary text-on-secondary font-label text-label-sm tabular-nums">5</span>
+          </a>
+          <a href="../explore-marketplace-desktop/ExploreMarketplaceDesktop.html#makers" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs min-h-[40px] rounded border border-primary text-primary hover:bg-surface-container font-label text-label-lg">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">storefront</span>
+            <span>View My Store</span>
+          </a>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Seller Workspace -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-gutter-lg py-section">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-start">
+
+        <!-- LEFT SIDEBAR NAVIGATION (12 items) -->
+        <aside class="lg:col-span-3 bg-surface-container-low border border-outline-variant rounded-xl p-gutter-md flex flex-col gap-gutter-md lg:sticky lg:top-24">
+          <div class="flex items-center gap-gutter-sm pb-gutter-md border-b border-outline-variant">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrCWpfOC-2GS3Zpwtaonn80GTeE5PRflTEU6WwsXPNdmo3sSBgfCVIdj_3JSFXnxUSVkux2bbbXDdk-p7xseV-4nCIGEacTTPGBCBrEJOE3dRyNjisIG50WV2JfT7V00faC3oOdIK05pC6Kplb1fEmcrsVKulYGRnlsqsbvpfGbMf5JmXoTAMz0KtMm-xjBHhZjMqJX9SQy6O15E-WJ6qaahcT_fMg7t_LYsrCvWJ3CQOrfj5_Osw_8Lefl6ijcHIn6Rubk" alt="Maa Tarini SHG" class="w-12 h-12 rounded-full object-cover object-top border border-outline-variant shrink-0">
+            <div class="flex flex-col min-w-0">
+              <span class="font-title text-title-md text-on-surface">Maa Tarini SHG</span>
+              <span class="font-label text-label-sm text-primary">Verified SHG • Puri</span>
+            </div>
+          </div>
+
+          <nav aria-label="Seller navigation" class="flex flex-col gap-gutter-xs">
+            <a href="../shg-seller-dashboard-desktop/ShgSellerDashboardDesktop.html" class="flex items-center gap-gutter-sm px-gutter-md py-gutter-xs min-h-[40px] rounded-lg text-on-surface hover:bg-surface-container font-label text-label-lg">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">dashboard</span>
+              <span>Overview</span>
+            </a>
+            <a href="../explore-marketplace-desktop/ExploreMarketplaceDesktop.html#makers" class="flex items-center gap-gutter-sm px-gutter-md py-gutter-xs min-h-[40px] rounded-lg text-on-surface hover:bg-surface-container font-label text-label-lg">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">storefront</span>
+              <span>My Store</span>
+            </a>
+            <a href="../shg-products-desktop/ShgProductsDesktop.html" class="flex items-center gap-gutter-sm px-gutter-md py-gutter-xs min-h-[40px] rounded-lg text-on-surface hover:bg-surface-container font-label text-label-lg">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">inventory_2</span>
+              <span>Manage Products</span>
+            </a>
+            <a href="../shg-orders-desktop/ShgOrdersDesktop.html" class="flex items-center justify-between gap-gutter-sm px-gutter-md py-gutter-xs min-h-[40px] rounded-lg text-on-surface hover:bg-surface-container font-label text-label-lg">
+              <span class="inline-flex items-center gap-gutter-sm">
+                <span class="material-symbols-outlined text-[20px]" aria-hidden="true">receipt_long</span>
+                <span>Orders</span>
+              </span>
+              <span class="px-gutter-xs rounded-full bg-tertiary-container text-on-tertiary-container font-label text-label-sm tabular-nums">7</span>
+            </a>
+            <a href="ShgDeliveryDesktop.html" class="flex items-center gap-gutter-sm px-gutter-md py-gutter-xs min-h-[40px] rounded-lg bg-primary text-on-primary font-label text-label-lg">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">local_shipping</span>
+              <span>Delivery &amp; Pickup</span>
+            </a>
+            <a href="../shg-seller-dashboard-desktop/ShgSellerDashboardDesktop.html#earnings-panel" class="flex items-center gap-gutter-sm px-gutter-md py-gutter-xs min-h-[40px] rounded-lg text-on-surface hover:bg-surface-container font-label text-label-lg">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">account_balance_wallet</span>
+              <span>Earnings</span>
+            </a>
+            <a href="../shg-seller-dashboard-desktop/ShgSellerDashboardDesktop.html#ai-saathi" class="flex items-center gap-gutter-sm px-gutter-md py-gutter-xs min-h-[40px] rounded-lg text-on-surface hover:bg-surface-container font-label text-label-lg">
+              <span class="material-symbols-outlined text-[20px] text-secondary" aria-hidden="true">auto_awesome</span>
+              <span>AI Business Assistant</span>
+            </a>
+            <a href="../shg-seller-dashboard-desktop/ShgSellerDashboardDesktop.html#sales-analytics" class="flex items-center gap-gutter-sm px-gutter-md py-gutter-xs min-h-[40px] rounded-lg text-on-surface hover:bg-surface-container font-label text-label-lg">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">bar_chart</span>
+              <span>Analytics</span>
+            </a>
+            <a href="../shg-orders-desktop/ShgOrdersDesktop.html#order-alerts" class="flex items-center gap-gutter-sm px-gutter-md py-gutter-xs min-h-[40px] rounded-lg text-on-surface hover:bg-surface-container font-label text-label-lg">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">notifications</span>
+              <span>Notifications</span>
+            </a>
+            <a href="../shg-seller-dashboard-desktop/ShgSellerDashboardDesktop.html#welcome" class="flex items-center gap-gutter-sm px-gutter-md py-gutter-xs min-h-[40px] rounded-lg text-on-surface hover:bg-surface-container font-label text-label-lg">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">settings</span>
+              <span>Store Settings</span>
+            </a>
+            <a href="#footer" class="flex items-center gap-gutter-sm px-gutter-md py-gutter-xs min-h-[40px] rounded-lg text-on-surface hover:bg-surface-container font-label text-label-lg">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">help</span>
+              <span>Help &amp; Support</span>
+            </a>
+            <a href="../marketplace-home-desktop/MarketplaceHomeDesktop.html" class="flex items-center gap-gutter-sm px-gutter-md py-gutter-xs min-h-[40px] rounded-lg text-secondary hover:bg-secondary-container/40 font-label text-label-lg border-t border-outline-variant mt-gutter-xs pt-gutter-sm">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">logout</span>
+              <span>Logout</span>
+            </a>
+          </nav>
+        </aside>
+
+        <!-- MAIN DELIVERY MANAGEMENT CONTENT -->
+        <div class="lg:col-span-9 flex flex-col gap-gutter-lg min-w-0">
+
+          <!-- Header -->
+          <section class="flex flex-col sm:flex-row sm:items-center justify-between gap-gutter-md pb-gutter-md border-b border-outline-variant">
+            <div class="flex flex-col gap-gutter-xs">
+              <a href="../shg-orders-desktop/ShgOrdersDesktop.html" class="inline-flex items-center gap-gutter-xs font-label text-label-lg text-primary hover:underline w-fit">
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_back</span>
+                <span>Back to Manage Your Orders</span>
+              </a>
+              <h1 data-i18n="page_title" data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-surface">Delivery Management</h1>
+              <p class="font-body text-body-md text-on-surface-variant">
+                Request pickups, confirm delivery partner assignments, and track shipments from Pipili across Odisha.
+              </p>
+            </div>
+            <button type="button" onclick="showDeliveryToast(&#39;Pickup request sent for all ready orders.&#39;)" class="min-h-[44px] px-gutter-lg rounded-lg bg-primary text-on-primary hover:opacity-90 font-label text-label-lg shrink-0">Request Pickup</button>
+          </section>
+
+          <!-- Feedback Toast -->
+          <div id="delivery-toast" hidden role="status" class="bg-primary-container border border-primary/30 text-on-primary-container rounded-xl p-gutter-md flex items-center justify-between gap-gutter-sm">
+            <span id="delivery-toast-text" class="font-body text-body-md">Pickup status updated.</span>
+            <button type="button" onclick="document.getElementById(&#39;delivery-toast&#39;).hidden = true" class="font-label text-label-sm text-on-primary-container">Dismiss</button>
+          </div>
+
+          <!-- Pickup & Delivery Route Map Placeholder + 5-Step Delivery Status Timeline -->
+          <section class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg items-stretch">
+            <!-- Map Placeholder -->
+            <div class="lg:col-span-7 bg-surface-container-low border border-outline-variant rounded-xl p-gutter-lg flex flex-col justify-between gap-gutter-md">
+              <div class="flex items-center justify-between">
+                <h2 class="font-title text-title-lg text-on-surface">Pickup &amp; Delivery Route Map</h2>
+                <span class="px-gutter-sm py-gutter-xs rounded-full bg-surface text-on-surface-variant border border-outline-variant font-label text-label-sm">Odisha Route View</span>
+              </div>
+
+              <div class="bg-surface border border-outline-variant rounded-xl p-gutter-md flex flex-col gap-gutter-md">
+                <svg viewBox="0 0 460 120" class="w-full h-28" role="img" aria-label="Illustrative route from Pipili SHG pickup to Bhubaneswar customer delivery">
+                  <path d="M 48 80 Q 230 16 412 44" fill="none" stroke="#234B38" stroke-width="3" stroke-dasharray="6 6"></path>
+                  <circle cx="48" cy="80" r="10" fill="#B96F50"></circle>
+                  <circle cx="412" cy="44" r="10" fill="#234B38"></circle>
+                </svg>
+                <div class="grid grid-cols-2 gap-gutter-md pt-gutter-xs border-t border-outline-variant">
+                  <div class="flex flex-col">
+                    <span class="font-label text-label-sm text-secondary">SHG Pickup Point</span>
+                    <span class="font-title text-title-md text-on-surface">Pipili Block, Puri District</span>
+                  </div>
+                  <div class="flex flex-col text-right">
+                    <span class="font-label text-label-sm text-primary">Customer Destination</span>
+                    <span class="font-title text-title-md text-on-surface">Saheed Nagar, Khordha</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- 5-Step Delivery Status Timeline -->
+            <div class="lg:col-span-5 bg-surface border border-outline-variant rounded-xl p-gutter-lg flex flex-col gap-gutter-md">
+              <h2 class="font-title text-title-lg text-on-surface">Delivery Status Timeline</h2>
+              <ol class="flex flex-col gap-gutter-sm font-body text-body-md">
+                <li class="flex items-center gap-gutter-sm text-primary">
+                  <span class="w-6 h-6 rounded-full bg-primary text-on-primary inline-flex items-center justify-center font-label text-label-sm shrink-0">1</span>
+                  <span class="font-title text-title-md">Pickup Requested</span>
+                </li>
+                <li class="flex items-center gap-gutter-sm text-secondary">
+                  <span class="w-6 h-6 rounded-full bg-tertiary-container text-on-tertiary-container inline-flex items-center justify-center font-label text-label-sm shrink-0">2</span>
+                  <span>Delivery Partner Assigned (Pending Confirmation)</span>
+                </li>
+                <li class="flex items-center gap-gutter-sm text-on-surface-variant">
+                  <span class="w-6 h-6 rounded-full bg-surface-container-highest inline-flex items-center justify-center font-label text-label-sm shrink-0">3</span>
+                  <span>Picked Up</span>
+                </li>
+                <li class="flex items-center gap-gutter-sm text-on-surface-variant">
+                  <span class="w-6 h-6 rounded-full bg-surface-container-highest inline-flex items-center justify-center font-label text-label-sm shrink-0">4</span>
+                  <span>In Transit</span>
+                </li>
+                <li class="flex items-center gap-gutter-sm text-on-surface-variant">
+                  <span class="w-6 h-6 rounded-full bg-surface-container-highest inline-flex items-center justify-center font-label text-label-sm shrink-0">5</span>
+                  <span>Delivered</span>
+                </li>
+              </ol>
+            </div>
+          </section>
+
+          <!-- Ready for Pickup Delivery Cards -->
+          <section class="flex flex-col gap-gutter-md">
+            <h2 class="font-headline text-headline-md text-on-surface">Orders Ready for Pickup</h2>
+
+            <!-- Card 1: Pending Partner Assignment -->
+            <article class="bg-surface border border-outline-variant rounded-xl p-gutter-lg flex flex-col gap-gutter-md">
+              <div class="flex flex-wrap items-center justify-between gap-gutter-sm pb-gutter-sm border-b border-outline-variant">
+                <div class="flex items-center gap-gutter-sm">
+                  <span class="font-title text-title-lg text-primary tabular-nums">#UDY-8485</span>
+                  <span class="px-gutter-sm py-gutter-xs rounded-full bg-tertiary-container text-on-tertiary-container font-label text-label-sm">Ready for Pickup</span>
+                </div>
+                <span id="partner-badge-8485" class="px-gutter-sm py-gutter-xs rounded-full bg-secondary-container text-on-secondary-container font-label text-label-sm">Partner Assignment: Pending</span>
+              </div>
+
+              <div class="grid grid-cols-1 md:grid-cols-4 gap-gutter-md font-body text-body-md">
+                <div class="flex items-center gap-gutter-sm">
+                  <img src="https://lh3.googleusercontent.com/aida/ALJJyrCZ8GcLBTchJfPla6z86m_D9QUKIXJUi8S_edqhzA_3Aa4J56WJyG5XWVyTPCtxW-3_ju6GVIm05_63xZMlYRLgIyWB6H2iCtjAQ-eHAfUeWAzH3Sr0tacdOrK8luUAO1f5HeLzav6DfGkdBoOamUnAf7MEEE2m0KPJg2DpPRMH3xwWYLF8Ob-_xEtjQ-34rVURVErZje-h3I9T1rVynZw9tdhIU1M1SiEPQWDv87_XS2WljySq4nnA-5zFd6qqhkzWKzE" alt="Pattachitra Wall Scroll" class="w-14 h-14 rounded-lg object-cover border border-outline-variant shrink-0">
+                  <div class="flex flex-col">
+                    <span class="font-title text-title-md text-on-surface">Pattachitra Scroll</span>
+                    <span class="font-label text-label-sm text-on-surface-variant">Qty: 1 • ₹1,850</span>
+                  </div>
+                </div>
+                <div class="flex flex-col">
+                  <span class="font-label text-label-sm text-on-surface-variant">SHG Pickup Location</span>
+                  <span class="text-on-surface">Maa Tarini SHG, Pipili, Puri</span>
+                </div>
+                <div class="flex flex-col">
+                  <span class="font-label text-label-sm text-on-surface-variant">Customer Destination</span>
+                  <span class="text-on-surface">Pravat Nayak • Cuttack 753001</span>
+                </div>
+                <div class="flex flex-col">
+                  <span class="font-label text-label-sm text-on-surface-variant">Estimated Delivery</span>
+                  <span class="text-primary font-title text-title-md">14 Dec 2026 (2 days)</span>
+                </div>
+              </div>
+
+              <div class="flex flex-wrap items-center gap-gutter-sm pt-gutter-sm border-t border-outline-variant">
+                <button type="button" onclick="assignPartner(&#39;8485&#39;)" class="min-h-[40px] px-gutter-md rounded-lg bg-primary text-on-primary font-label text-label-sm">Assign Delivery Partner</button>
+                <button type="button" onclick="showDeliveryToast(&#39;Pickup requested for #UDY-8485.&#39;)" class="min-h-[40px] px-gutter-md rounded-lg border border-primary text-primary font-label text-label-sm">Request Pickup</button>
+                <button type="button" onclick="showDeliveryToast(&#39;Pickup status updated for #UDY-8485.&#39;)" class="min-h-[40px] px-gutter-md rounded-lg border border-outline text-on-surface font-label text-label-sm">Update Pickup Status</button>
+                <a href="../shg-order-details-desktop/ShgOrderDetailsDesktop.html" class="min-h-[40px] px-gutter-md inline-flex items-center rounded-lg border border-outline-variant text-on-surface font-label text-label-sm">View Delivery Details</a>
+              </div>
+            </article>
+
+            <!-- Card 2: Confirmed Partner -->
+            <article class="bg-surface border border-outline-variant rounded-xl p-gutter-lg flex flex-col gap-gutter-md">
+              <div class="flex flex-wrap items-center justify-between gap-gutter-sm pb-gutter-sm border-b border-outline-variant">
+                <div class="flex items-center gap-gutter-sm">
+                  <span class="font-title text-title-lg text-primary tabular-nums">#UDY-8470</span>
+                  <span class="px-gutter-sm py-gutter-xs rounded-full bg-primary-container text-on-primary-container font-label text-label-sm">In Transit</span>
+                </div>
+                <span class="px-gutter-sm py-gutter-xs rounded-full bg-primary-container text-on-primary-container font-label text-label-sm">Confirmed: Odisha Gramin Courier</span>
+              </div>
+
+              <div class="grid grid-cols-1 md:grid-cols-4 gap-gutter-md font-body text-body-md">
+                <div class="flex items-center gap-gutter-sm">
+                  <img src="https://lh3.googleusercontent.com/aida/ALJJyrBM9vBoGJxs-yF7FitPwFOXiDThPdk1ypF5sg-ubve-Die7nwb-3tQu31RLxHADrZHARW_qVaVgruN1Sj6za0GuKk3xRAQQLMphoNoXREnnn43q7rR_-_mt-i_AeldXVST4zwLo3Dp3KUe7nZkcIlffbM-YiOzeV0zaSTxc4wXt6bucGyVrWLgdQIr4FiAnwCxQvD9O6n3lEHgJy26fh7Ff_IYfLtw3wFz5ASNJYp_QktgXNw" alt="Steamed Manda Pitha" class="w-14 h-14 rounded-lg object-cover border border-outline-variant shrink-0">
+                  <div class="flex flex-col">
+                    <span class="font-title text-title-md text-on-surface">Steamed Manda Pitha</span>
+                    <span class="font-label text-label-sm text-on-surface-variant">Qty: 3 • ₹720</span>
+                  </div>
+                </div>
+                <div class="flex flex-col">
+                  <span class="font-label text-label-sm text-on-surface-variant">SHG Pickup Location</span>
+                  <span class="text-on-surface">Maa Tarini SHG, Pipili, Puri</span>
+                </div>
+                <div class="flex flex-col">
+                  <span class="font-label text-label-sm text-on-surface-variant">Customer Destination</span>
+                  <span class="text-on-surface">Ipsita Behera • Bhubaneswar 751007</span>
+                </div>
+                <div class="flex flex-col">
+                  <span class="font-label text-label-sm text-on-surface-variant">Estimated Delivery</span>
+                  <span class="text-primary font-title text-title-md">Today, 5:30 PM</span>
+                </div>
+              </div>
+
+              <div class="flex flex-wrap items-center gap-gutter-sm pt-gutter-sm border-t border-outline-variant">
+                <button type="button" onclick="showDeliveryToast(&#39;Pickup status updated for #UDY-8470.&#39;)" class="min-h-[40px] px-gutter-md rounded-lg border border-primary text-primary font-label text-label-sm">Update Pickup Status</button>
+                <a href="../shg-order-details-desktop/ShgOrderDetailsDesktop.html" class="min-h-[40px] px-gutter-md inline-flex items-center rounded-lg border border-outline-variant text-on-surface font-label text-label-sm">View Delivery Details</a>
+              </div>
+            </article>
+          </section>
+
+        </div>
+      </div>
+    </main>
+
+    <!-- Footer -->
+    <footer id="footer" class="bg-surface-container-low border-t border-outline-variant mt-section">
+      <div class="max-w-7xl mx-auto px-gutter-lg py-gutter-xl grid grid-cols-1 md:grid-cols-4 gap-gutter-xl">
+        <div class="flex flex-col gap-gutter-sm">
+          <span class="font-headline text-title-lg text-primary">UDYAMINI</span>
+          <p class="font-body text-body-md text-on-surface-variant">Empowering Women, Celebrating Odisha.</p>
+          <p lang="or" class="text-odia-body text-primary">ମହିଳା ସଶକ୍ତିକରଣ, ଓଡ଼ିଶାର ଗୌରବ।</p>
+        </div>
+        <div class="flex flex-col gap-gutter-sm">
+          <span class="font-title text-title-md text-on-surface">Seller Hub</span>
+          <a href="../shg-products-desktop/ShgProductsDesktop.html" class="font-body text-body-md text-on-surface-variant">Manage Products</a>
+          <a href="../shg-orders-desktop/ShgOrdersDesktop.html" class="font-body text-body-md text-on-surface-variant">Order Queue</a>
+          <a href="ShgDeliveryDesktop.html" class="font-body text-body-md text-on-surface-variant">Delivery &amp; Pickup</a>
+        </div>
+        <div class="flex flex-col gap-gutter-sm">
+          <span class="font-title text-title-md text-on-surface">Support</span>
+          <a href="../shg-seller-dashboard-desktop/ShgSellerDashboardDesktop.html#ai-saathi" class="font-body text-body-md text-on-surface-variant">Business Saathi AI</a>
+          <a href="#footer" class="font-body text-body-md text-on-surface-variant">Seller Helpdesk</a>
+          <a href="#footer" class="font-body text-body-md text-on-surface-variant">Privacy policy</a>
+        </div>
+        <div class="flex flex-col gap-gutter-sm">
+          <span class="font-title text-title-md text-on-surface">Connect</span>
+          <div class="flex items-center gap-gutter-md">
+            <a href="#footer" class="font-label text-label-lg text-primary">Instagram</a>
+            <a href="#footer" class="font-label text-label-lg text-primary">Facebook</a>
+            <a href="#footer" class="font-label text-label-lg text-primary">YouTube</a>
+          </div>
+          <span class="font-label text-label-sm text-on-surface-variant">Bhubaneswar, Odisha • India</span>
+        </div>
+      </div>
+    </footer>
+
+  </div>
+
+  <script>
+    function setLanguage(lang) {
+      document.documentElement.lang = lang;
+      const title = document.querySelector('[data-i18n="page_title"]');
+      if (lang === 'or') {
+        title.textContent = 'ଡେଲିଭରି ଏବଂ ପିକଅପ୍ ପରିଚାଳନା';
+        title.setAttribute('lang', 'or');
+      } else {
+        title.textContent = 'Delivery Management';
+        title.removeAttribute('lang');
+      }
+      const btnEn = document.getElementById('lang-en');
+      const btnOr = document.getElementById('lang-or');
+      if (lang === 'or') {
+        btnOr.classList.add('bg-primary', 'text-on-primary');
+        btnOr.classList.remove('text-on-surface');
+        btnEn.classList.remove('bg-primary', 'text-on-primary');
+        btnEn.classList.add('text-on-surface');
+      } else {
+        btnEn.classList.add('bg-primary', 'text-on-primary');
+        btnEn.classList.remove('text-on-surface');
+        btnOr.classList.remove('bg-primary', 'text-on-primary');
+        btnOr.classList.add('text-on-surface');
+      }
+    }
+
+    function showDeliveryToast(msg) {
+      document.getElementById('delivery-toast-text').textContent = msg;
+      document.getElementById('delivery-toast').hidden = false;
+    }
+
+    function assignPartner(id) {
+      const badge = document.getElementById('partner-badge-' + id);
+      badge.textContent = 'Confirmed: Odisha Gramin Courier';
+      badge.className = 'px-gutter-sm py-gutter-xs rounded-full bg-primary-container text-on-primary-container font-label text-label-sm';
+      showDeliveryToast(`Delivery partner confirmed for #UDY-${id}.`);
+    }
+  </script>
+
+
+</body></html>

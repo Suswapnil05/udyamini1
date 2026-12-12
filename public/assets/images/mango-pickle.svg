@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" fill="none">
+  <rect width="800" height="600" fill="#FFEFD7"/>
+  <rect x="24" y="24" width="752" height="552" rx="20" fill="#FAF8F2" stroke="#C1C8C2" stroke-width="2"/>
+  <!-- Ceramic Pickle Jar -->
+  <path d="M290 190C290 165 320 148 400 148C480 148 510 165 510 190L532 415C532 456 475 484 400 484C325 484 268 456 268 415L290 190Z" fill="#B96F50"/>
+  <path d="M275 305H525V395H275V305Z" fill="#234B38"/>
+  <rect x="304" y="114" width="192" height="40" rx="10" fill="#8E4D30"/>
+  <circle cx="400" cy="350" r="28" fill="#D5AD61"/>
+  <path d="M390 352C390 340 400 330 412 332C418 345 408 362 394 362Z" fill="#234B38"/>
+  <text x="400" y="535" text-anchor="middle" fill="#234B38" font-family="Georgia, serif" font-size="28" font-weight="600">Sun-Dried Mango Kasundi</text>
+</svg>

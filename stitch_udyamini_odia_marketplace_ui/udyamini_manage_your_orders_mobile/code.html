@@ -1,0 +1,289 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Manage Your Orders — SHG Seller Portal | UDYAMINI</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'warm-cream': '#FAF8F2',
+        'forest-green': '#234B38',
+        'terracotta': '#B96F50',
+        'mustard': '#D5AD61',
+        'dark-charcoal': '#292B27',
+        'primary': '#234B38',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#CEFBE0',
+        'on-primary-container': '#002113',
+        'secondary': '#8E4D30',
+        'on-secondary': '#FFFFFF',
+        'secondary-container': '#FFDBCE',
+        'on-secondary-container': '#370E00',
+        'tertiary': '#785915',
+        'on-tertiary': '#FFFFFF',
+        'tertiary-container': '#FFEFD7',
+        'on-tertiary-container': '#271900',
+        'surface': '#FAF8F2',
+        'surface-container-low': '#F1F1EB',
+        'surface-container': '#EBF3EB',
+        'surface-container-highest': '#E3E3DD',
+        'on-surface': '#292B27',
+        'on-surface-variant': '#464743',
+        'outline': '#717973',
+        'outline-variant': '#C1C8C2',
+        'error': '#BA1A1A',
+        'on-error': '#FFFFFF',
+        'success': '#264E3B',
+        'on-success': '#FFFFFF',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '48px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Crimson Pro"', 'sans-serif'],
+        'headline': ['"Crimson Pro"', 'sans-serif'],
+        'title': ['"Recursive"', 'sans-serif'],
+        'body': ['"Recursive"', 'sans-serif'],
+        'label': ['"Recursive"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['52px', { lineHeight: '58px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'headline-md': ['26px', { lineHeight: '32px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-lg': ['20px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'body-lg': ['17px', { lineHeight: '27px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['15px', { lineHeight: '23px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.15px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.25px', fontWeight: '500' }],
+        'odia-headline': ['28px', { lineHeight: '38px', letterSpacing: '0px', fontWeight: '600' }],
+        'odia-body': ['15px', { lineHeight: '25px', letterSpacing: '0px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '250ms',
+        'surface-exit': '180ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Crimson+Pro:ital,wght@0,500;0,600;0,700;1,500&amp;family=Noto+Sans+Oriya:wght@400;500;600;700&amp;family=Recursive:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+    [lang="or"] { font-family: 'Noto Sans Oriya', 'Recursive', sans-serif !important; }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased">
+  <div class="min-h-[884px] flex flex-col" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Mobile Compact Seller Header -->
+    <header class="sticky top-0 z-30 bg-surface border-b border-outline-variant">
+      <div class="px-gutter-md py-gutter-sm flex items-center justify-between gap-gutter-sm">
+        <a href="../marketplace-home-mobile/MarketplaceHomeMobile.html" class="flex items-center gap-gutter-xs shrink-0">
+          <span class="inline-flex items-center justify-center w-8 h-8 rounded-full bg-primary text-on-primary">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">spa</span>
+          </span>
+          <span class="font-headline text-title-lg text-primary tracking-tight">UDYAMINI</span>
+        </a>
+
+        <div class="flex items-center gap-gutter-xs shrink-0">
+          <div role="group" aria-label="Language switcher" class="inline-flex items-center rounded-full border border-outline-variant bg-surface-container-low p-gutter-xs">
+            <button id="lang-en" type="button" onclick="setLanguage(&#39;en&#39;)" class="px-gutter-sm py-gutter-xs rounded-full bg-primary text-on-primary font-label text-label-sm">EN</button>
+            <button id="lang-or" type="button" onclick="setLanguage(&#39;or&#39;)" lang="or" class="px-gutter-sm py-gutter-xs rounded-full text-on-surface font-label text-label-sm">ଓଡ଼ିଆ</button>
+          </div>
+          <button type="button" onclick="document.getElementById(&#39;mobile-sidebar&#39;).hidden = !document.getElementById(&#39;mobile-sidebar&#39;).hidden" aria-label="Toggle seller menu" class="inline-flex items-center justify-center w-9 h-9 rounded-full border border-outline-variant bg-surface-container-low text-on-surface">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">menu</span>
+          </button>
+        </div>
+      </div>
+
+      <nav id="mobile-sidebar" hidden aria-label="Seller mobile menu" class="border-t border-outline-variant bg-surface-container-low px-gutter-md py-gutter-sm grid grid-cols-2 gap-gutter-xs">
+        <a href="../shg-seller-dashboard-mobile/ShgSellerDashboardMobile.html" class="font-label text-label-sm text-on-surface py-gutter-xs">Overview</a>
+        <a href="../shg-products-mobile/ShgProductsMobile.html" class="font-label text-label-sm text-on-surface py-gutter-xs">Manage Products</a>
+        <a href="ShgOrdersMobile.html" class="font-label text-label-sm text-primary py-gutter-xs">Orders (7)</a>
+        <a href="../shg-delivery-mobile/ShgDeliveryMobile.html" class="font-label text-label-sm text-on-surface py-gutter-xs">Delivery &amp; Pickup</a>
+      </nav>
+    </header>
+
+    <main class="flex-1 px-gutter-md py-gutter-lg flex flex-col gap-gutter-lg">
+      <section class="flex flex-col gap-gutter-sm">
+        <span class="font-label text-label-sm text-secondary">Maa Tarini SHG • Illustrative Orders</span>
+        <h1 data-i18n="page_title" class="font-headline text-headline-lg-mobile text-on-surface">Manage Your Orders</h1>
+        <a href="../shg-delivery-mobile/ShgDeliveryMobile.html" class="w-full min-h-[44px] inline-flex items-center justify-center gap-gutter-xs rounded-lg bg-primary text-on-primary font-label text-label-lg">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">local_shipping</span>
+          <span>Delivery &amp; Pickup</span>
+        </a>
+      </section>
+
+      <!-- 6 Summary Cards -->
+      <section class="grid grid-cols-3 gap-gutter-xs">
+        <div class="bg-surface border border-outline-variant rounded-xl p-gutter-sm flex flex-col gap-gutter-xs">
+          <span class="font-label text-label-sm text-on-surface-variant">Total</span>
+          <span class="font-headline text-title-lg text-on-surface tabular-nums">312</span>
+        </div>
+        <div class="bg-secondary-container/40 border border-secondary/30 rounded-xl p-gutter-sm flex flex-col gap-gutter-xs">
+          <span class="font-label text-label-sm text-secondary">New</span>
+          <span class="font-headline text-title-lg text-secondary tabular-nums">2</span>
+        </div>
+        <div class="bg-surface border border-outline-variant rounded-xl p-gutter-sm flex flex-col gap-gutter-xs">
+          <span class="font-label text-label-sm text-on-surface-variant">Accepted</span>
+          <span class="font-headline text-title-lg text-primary tabular-nums">3</span>
+        </div>
+        <div class="bg-tertiary-container/40 border border-mustard/60 rounded-xl p-gutter-sm flex flex-col gap-gutter-xs">
+          <span class="font-label text-label-sm text-tertiary">Preparing</span>
+          <span class="font-headline text-title-lg text-tertiary tabular-nums">5</span>
+        </div>
+        <div class="bg-surface-container border border-primary/20 rounded-xl p-gutter-sm flex flex-col gap-gutter-xs">
+          <span class="font-label text-label-sm text-primary">Pickup</span>
+          <span class="font-headline text-title-lg text-primary tabular-nums">4</span>
+        </div>
+        <div class="bg-surface border border-outline-variant rounded-xl p-gutter-sm flex flex-col gap-gutter-xs">
+          <span class="font-label text-label-sm text-on-surface-variant">Done</span>
+          <span class="font-headline text-title-lg text-primary tabular-nums">298</span>
+        </div>
+      </section>
+
+      <!-- Search & Filter -->
+      <section class="flex flex-col gap-gutter-sm">
+        <input id="order-search" type="search" oninput="filterOrders()" placeholder="Search Order ID or customer..." class="w-full min-h-[44px] px-gutter-md rounded-lg border border-outline bg-surface font-body text-body-md">
+        <select id="status-filter" onchange="filterOrders()" aria-label="Filter orders by status" class="w-full min-h-[44px] rounded-lg border border-outline bg-surface font-body text-body-md">
+          <option value="all">All Orders</option>
+          <option value="New">New</option>
+          <option value="Accepted">Accepted</option>
+          <option value="Preparing">Preparing</option>
+          <option value="Ready for Pickup">Ready for Pickup</option>
+          <option value="Dispatched">Dispatched</option>
+          <option value="Delivered">Delivered</option>
+          <option value="Cancelled">Cancelled</option>
+        </select>
+      </section>
+
+      <!-- Order Cards -->
+      <section class="flex flex-col gap-gutter-md">
+        <article class="order-card bg-surface border border-outline-variant rounded-xl p-gutter-md flex flex-col gap-gutter-sm" data-status="New" data-search="#udy-8504 arisa pitha ananya das">
+          <div class="flex items-center justify-between">
+            <span class="font-label text-label-sm text-primary tabular-nums">#UDY-8504 • 12 Dec</span>
+            <span class="px-gutter-sm py-gutter-xs rounded-full bg-secondary-container text-on-secondary-container font-label text-label-sm">New</span>
+          </div>
+          <div class="flex items-center gap-gutter-sm">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrDXtRnOsE_Oc5PQUXpviUhyNmlbJbg119LOwq8fCP4kFOypvTm6DOsBWXq83xqdz6mNH1jfVlO5kUxmtDZSfK4pcaRTspEPTl9aJ3lfWpvWjzXMHPbIu6Vjj6t2DIKi0W7YeZobeq0vzuOfIVbqUHrs_mAOBMEOg4QFBJg5an_366LcAumOLoPHVVWZczC63a-5u-dK271E4934_ZL2OQRLtDbQTchfWXJ2bVQUqDNzFejfmQ" alt="Traditional Arisa Pitha" class="w-14 h-14 rounded-lg object-cover border border-outline-variant shrink-0">
+            <div class="flex flex-col">
+              <h2 class="font-title text-title-md text-on-surface">Traditional Arisa Pitha (×2)</h2>
+              <span class="font-body text-body-md text-on-surface-variant">Ananya Das • ₹560 • Made-to-Order</span>
+            </div>
+          </div>
+          <a href="../shg-order-details-mobile/ShgOrderDetailsMobile.html" class="w-full min-h-[40px] inline-flex items-center justify-center rounded-lg border border-primary text-primary font-label text-label-sm">View Details</a>
+        </article>
+
+        <article class="order-card bg-surface border border-outline-variant rounded-xl p-gutter-md flex flex-col gap-gutter-sm" data-status="Preparing" data-search="#udy-8492 sambalpuri saree subhashree">
+          <div class="flex items-center justify-between">
+            <span class="font-label text-label-sm text-primary tabular-nums">#UDY-8492 • 11 Dec</span>
+            <span class="px-gutter-sm py-gutter-xs rounded-full bg-tertiary-container text-on-tertiary-container font-label text-label-sm">Preparing</span>
+          </div>
+          <div class="flex items-center gap-gutter-sm">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrC-rlqmv-ww0MBUhwqBzFeVYrvFYoJ-EM_9VCzk5Nj2odLXnYKPYhvn5YNBblNKg9BN1geCuDjhNSS8BTkiZJiIgeIaMZztizK_7C62OWCPp88Jqm_G6nNGiNeGV1g2lzCEbMx6Fo2lKXMvmpz6vHeV0hEtAZR_hHblUDv5AxL5cEVsbnNgT7mMzvlQrzBhISx6-nTjEJxhZLQPRnipY6sTKZUi-KkBnDhlPFdCmQ4Q8WNkJ0mkV1y-ilOaAi4A3Fd23KM" alt="Sambalpuri Saree" class="w-14 h-14 rounded-lg object-cover border border-outline-variant shrink-0">
+            <div class="flex flex-col">
+              <h2 class="font-title text-title-md text-on-surface">Sambalpuri Saree (×1)</h2>
+              <span class="font-body text-body-md text-on-surface-variant">Subhashree M. • ₹3,450 • In-Stock</span>
+            </div>
+          </div>
+          <a href="../shg-order-details-mobile/ShgOrderDetailsMobile.html" class="w-full min-h-[40px] inline-flex items-center justify-center rounded-lg border border-primary text-primary font-label text-label-sm">View Details</a>
+        </article>
+
+        <article class="order-card bg-surface border border-outline-variant rounded-xl p-gutter-md flex flex-col gap-gutter-sm" data-status="Ready for Pickup" data-search="#udy-8485 pattachitra pravat nayak">
+          <div class="flex items-center justify-between">
+            <span class="font-label text-label-sm text-primary tabular-nums">#UDY-8485 • 11 Dec</span>
+            <span class="px-gutter-sm py-gutter-xs rounded-full bg-primary-container text-on-primary-container font-label text-label-sm">Ready for Pickup</span>
+          </div>
+          <div class="flex items-center gap-gutter-sm">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrCZ8GcLBTchJfPla6z86m_D9QUKIXJUi8S_edqhzA_3Aa4J56WJyG5XWVyTPCtxW-3_ju6GVIm05_63xZMlYRLgIyWB6H2iCtjAQ-eHAfUeWAzH3Sr0tacdOrK8luUAO1f5HeLzav6DfGkdBoOamUnAf7MEEE2m0KPJg2DpPRMH3xwWYLF8Ob-_xEtjQ-34rVURVErZje-h3I9T1rVynZw9tdhIU1M1SiEPQWDv87_XS2WljySq4nnA-5zFd6qqhkzWKzE" alt="Pattachitra Scroll" class="w-14 h-14 rounded-lg object-cover border border-outline-variant shrink-0">
+            <div class="flex flex-col">
+              <h2 class="font-title text-title-md text-on-surface">Pattachitra Scroll (×1)</h2>
+              <span class="font-body text-body-md text-on-surface-variant">Pravat Nayak • ₹1,850 • MTO</span>
+            </div>
+          </div>
+          <a href="../shg-order-details-mobile/ShgOrderDetailsMobile.html" class="w-full min-h-[40px] inline-flex items-center justify-center rounded-lg border border-primary text-primary font-label text-label-sm">View Details</a>
+        </article>
+      </section>
+    </main>
+
+    <footer class="bg-surface-container-low border-t border-outline-variant px-gutter-md py-gutter-lg flex flex-col gap-gutter-sm">
+      <span class="font-headline text-title-lg text-primary">UDYAMINI</span>
+      <p class="font-body text-body-md text-on-surface-variant">Empowering Women, Celebrating Odisha.</p>
+      <p lang="or" class="text-odia-body text-primary">ମହିଳା ସଶକ୍ତିକରଣ, ଓଡ଼ିଶାର ଗୌରବ।</p>
+    </footer>
+
+  </div>
+
+  <script>
+    function setLanguage(lang) {
+      document.documentElement.lang = lang;
+      const title = document.querySelector('[data-i18n="page_title"]');
+      if (lang === 'or') {
+        title.textContent = 'ଆପଣଙ୍କ ଅର୍ଡର ପରିଚାଳନା କରନ୍ତୁ';
+        title.setAttribute('lang', 'or');
+      } else {
+        title.textContent = 'Manage Your Orders';
+        title.removeAttribute('lang');
+      }
+      const btnEn = document.getElementById('lang-en');
+      const btnOr = document.getElementById('lang-or');
+      if (lang === 'or') {
+        btnOr.classList.add('bg-primary', 'text-on-primary');
+        btnOr.classList.remove('text-on-surface');
+        btnEn.classList.remove('bg-primary', 'text-on-primary');
+        btnEn.classList.add('text-on-surface');
+      } else {
+        btnEn.classList.add('bg-primary', 'text-on-primary');
+        btnEn.classList.remove('text-on-surface');
+        btnOr.classList.remove('bg-primary', 'text-on-primary');
+        btnOr.classList.add('text-on-surface');
+      }
+    }
+
+    function filterOrders() {
+      const q = document.getElementById('order-search').value.trim().toLowerCase();
+      const s = document.getElementById('status-filter').value;
+      document.querySelectorAll('.order-card').forEach((c) => {
+        const ok = (s === 'all' || c.dataset.status === s) && (!q || c.dataset.search.includes(q));
+        c.hidden = !ok;
+      });
+    }
+  </script>
+
+
+</body></html>

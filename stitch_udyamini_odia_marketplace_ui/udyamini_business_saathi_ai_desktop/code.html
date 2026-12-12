@@ -1,0 +1,658 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Business Saathi — AI Business Assistant | UDYAMINI</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'warm-cream': '#FAF8F2',
+        'forest-green': '#234B38',
+        'terracotta': '#B96F50',
+        'mustard': '#D5AD61',
+        'dark-charcoal': '#292B27',
+        'primary': '#234B38',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#CEFBE0',
+        'on-primary-container': '#002113',
+        'secondary': '#8E4D30',
+        'on-secondary': '#FFFFFF',
+        'secondary-container': '#FFDBCE',
+        'on-secondary-container': '#370E00',
+        'tertiary': '#785915',
+        'on-tertiary': '#FFFFFF',
+        'tertiary-container': '#FFEFD7',
+        'on-tertiary-container': '#271900',
+        'surface': '#FAF8F2',
+        'surface-container-low': '#F1F1EB',
+        'surface-container': '#EBF3EB',
+        'surface-container-highest': '#E3E3DD',
+        'on-surface': '#292B27',
+        'on-surface-variant': '#464743',
+        'outline': '#717973',
+        'outline-variant': '#C1C8C2',
+        'error': '#BA1A1A',
+        'on-error': '#FFFFFF',
+        'success': '#264E3B',
+        'on-success': '#FFFFFF',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '48px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Crimson Pro"', 'sans-serif'],
+        'headline': ['"Crimson Pro"', 'sans-serif'],
+        'title': ['"Recursive"', 'sans-serif'],
+        'body': ['"Recursive"', 'sans-serif'],
+        'label': ['"Recursive"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['52px', { lineHeight: '58px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'headline-md': ['26px', { lineHeight: '32px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-lg': ['20px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'body-lg': ['17px', { lineHeight: '27px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['15px', { lineHeight: '23px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.15px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.25px', fontWeight: '500' }],
+        'odia-headline': ['28px', { lineHeight: '38px', letterSpacing: '0px', fontWeight: '600' }],
+        'odia-body': ['15px', { lineHeight: '25px', letterSpacing: '0px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '250ms',
+        'surface-exit': '180ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Crimson+Pro:ital,wght@0,500;0,600;0,700;1,500&amp;family=Noto+Sans+Oriya:wght@400;500;600;700&amp;family=Recursive:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+    [lang="or"] { font-family: 'Noto Sans Oriya', 'Recursive', sans-serif !important; }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased">
+  <div class="min-h-[1024px] flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Top Navigation Bar (UDYAMINI Seller Hub) -->
+    <header class="sticky top-0 z-30 bg-surface border-b border-outline-variant">
+      <div class="max-w-7xl mx-auto px-gutter-lg py-gutter-sm flex items-center justify-between gap-gutter-md">
+        <a href="../marketplace-home-desktop/MarketplaceHomeDesktop.html" class="flex items-center gap-gutter-sm shrink-0">
+          <span class="inline-flex items-center justify-center w-9 h-9 rounded-full bg-primary text-on-primary">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">spa</span>
+          </span>
+          <div class="flex flex-col">
+            <span class="font-headline text-title-lg text-primary tracking-tight leading-none">UDYAMINI</span>
+            <span class="font-label text-label-sm text-secondary">SHG Seller Hub • Odisha</span>
+          </div>
+        </a>
+
+        <div class="flex items-center gap-gutter-sm shrink-0">
+          <div role="group" aria-label="Language switcher" class="inline-flex items-center rounded-full border border-outline-variant bg-surface-container-low p-gutter-xs">
+            <button id="lang-en" type="button" onclick="setLanguage(&#39;en&#39;)" class="px-gutter-sm py-gutter-xs rounded-full bg-primary text-on-primary font-label text-label-sm">EN</button>
+            <button id="lang-or" type="button" onclick="setLanguage(&#39;or&#39;)" lang="or" class="px-gutter-sm py-gutter-xs rounded-full text-on-surface font-label text-label-sm">ଓଡ଼ିଆ</button>
+          </div>
+          <a href="../shg-orders-desktop/ShgOrdersDesktop.html#order-alerts" aria-label="Notifications" class="relative inline-flex items-center justify-center w-10 h-10 rounded-full border border-outline-variant bg-surface text-on-surface hover:bg-surface-container-low">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">notifications</span>
+            <span class="absolute -top-1 -right-1 inline-flex items-center justify-center min-w-5 h-5 px-gutter-xs rounded-full bg-secondary text-on-secondary font-label text-label-sm tabular-nums">5</span>
+          </a>
+          <a href="../explore-marketplace-desktop/ExploreMarketplaceDesktop.html#makers" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs min-h-[40px] rounded border border-primary text-primary hover:bg-surface-container font-label text-label-lg">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">storefront</span>
+            <span>View My Store</span>
+          </a>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Seller Workspace -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-gutter-lg py-section">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-start">
+
+        <!-- LEFT SIDEBAR NAVIGATION (12 items) -->
+        <aside class="lg:col-span-3 bg-surface-container-low border border-outline-variant rounded-xl p-gutter-md flex flex-col gap-gutter-md lg:sticky lg:top-24">
+          <div class="flex items-center gap-gutter-sm pb-gutter-md border-b border-outline-variant">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrCWpfOC-2GS3Zpwtaonn80GTeE5PRflTEU6WwsXPNdmo3sSBgfCVIdj_3JSFXnxUSVkux2bbbXDdk-p7xseV-4nCIGEacTTPGBCBrEJOE3dRyNjisIG50WV2JfT7V00faC3oOdIK05pC6Kplb1fEmcrsVKulYGRnlsqsbvpfGbMf5JmXoTAMz0KtMm-xjBHhZjMqJX9SQy6O15E-WJ6qaahcT_fMg7t_LYsrCvWJ3CQOrfj5_Osw_8Lefl6ijcHIn6Rubk" alt="Maa Tarini SHG" class="w-12 h-12 rounded-full object-cover object-top border border-outline-variant shrink-0">
+            <div class="flex flex-col min-w-0">
+              <span class="font-title text-title-md text-on-surface">Maa Tarini SHG</span>
+              <span class="font-label text-label-sm text-primary">Verified SHG • Puri</span>
+            </div>
+          </div>
+
+          <nav aria-label="Seller navigation" class="flex flex-col gap-gutter-xs">
+            <a href="../shg-seller-dashboard-desktop/ShgSellerDashboardDesktop.html" class="flex items-center gap-gutter-sm px-gutter-md py-gutter-xs min-h-[40px] rounded-lg text-on-surface hover:bg-surface-container font-label text-label-lg">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">dashboard</span>
+              <span>Overview</span>
+            </a>
+            <a href="../explore-marketplace-desktop/ExploreMarketplaceDesktop.html#makers" class="flex items-center gap-gutter-sm px-gutter-md py-gutter-xs min-h-[40px] rounded-lg text-on-surface hover:bg-surface-container font-label text-label-lg">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">storefront</span>
+              <span>My Store</span>
+            </a>
+            <a href="../shg-products-desktop/ShgProductsDesktop.html" class="flex items-center gap-gutter-sm px-gutter-md py-gutter-xs min-h-[40px] rounded-lg text-on-surface hover:bg-surface-container font-label text-label-lg">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">inventory_2</span>
+              <span>Manage Products</span>
+            </a>
+            <a href="../shg-orders-desktop/ShgOrdersDesktop.html" class="flex items-center justify-between gap-gutter-sm px-gutter-md py-gutter-xs min-h-[40px] rounded-lg text-on-surface hover:bg-surface-container font-label text-label-lg">
+              <span class="inline-flex items-center gap-gutter-sm">
+                <span class="material-symbols-outlined text-[20px]" aria-hidden="true">receipt_long</span>
+                <span>Orders</span>
+              </span>
+              <span class="px-gutter-xs rounded-full bg-tertiary-container text-on-tertiary-container font-label text-label-sm tabular-nums">7</span>
+            </a>
+            <a href="../shg-delivery-desktop/ShgDeliveryDesktop.html" class="flex items-center gap-gutter-sm px-gutter-md py-gutter-xs min-h-[40px] rounded-lg text-on-surface hover:bg-surface-container font-label text-label-lg">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">local_shipping</span>
+              <span>Delivery &amp; Pickup</span>
+            </a>
+            <a href="../shg-seller-dashboard-desktop/ShgSellerDashboardDesktop.html#earnings-panel" class="flex items-center gap-gutter-sm px-gutter-md py-gutter-xs min-h-[40px] rounded-lg text-on-surface hover:bg-surface-container font-label text-label-lg">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">account_balance_wallet</span>
+              <span>Earnings</span>
+            </a>
+            <a href="ShgAiSaathiDesktop.html" class="flex items-center gap-gutter-sm px-gutter-md py-gutter-xs min-h-[40px] rounded-lg bg-primary text-on-primary font-label text-label-lg">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">auto_awesome</span>
+              <span>AI Business Assistant</span>
+            </a>
+            <a href="../shg-seller-dashboard-desktop/ShgSellerDashboardDesktop.html#sales-analytics" class="flex items-center gap-gutter-sm px-gutter-md py-gutter-xs min-h-[40px] rounded-lg text-on-surface hover:bg-surface-container font-label text-label-lg">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">bar_chart</span>
+              <span>Analytics</span>
+            </a>
+            <a href="../shg-orders-desktop/ShgOrdersDesktop.html#order-alerts" class="flex items-center gap-gutter-sm px-gutter-md py-gutter-xs min-h-[40px] rounded-lg text-on-surface hover:bg-surface-container font-label text-label-lg">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">notifications</span>
+              <span>Notifications</span>
+            </a>
+            <a href="../shg-seller-dashboard-desktop/ShgSellerDashboardDesktop.html#welcome" class="flex items-center gap-gutter-sm px-gutter-md py-gutter-xs min-h-[40px] rounded-lg text-on-surface hover:bg-surface-container font-label text-label-lg">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">settings</span>
+              <span>Store Settings</span>
+            </a>
+            <a href="#help-questions" class="flex items-center gap-gutter-sm px-gutter-md py-gutter-xs min-h-[40px] rounded-lg text-on-surface hover:bg-surface-container font-label text-label-lg">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">help</span>
+              <span>Help &amp; Support</span>
+            </a>
+            <a href="../marketplace-home-desktop/MarketplaceHomeDesktop.html" class="flex items-center gap-gutter-sm px-gutter-md py-gutter-xs min-h-[40px] rounded-lg text-secondary hover:bg-secondary-container/40 font-label text-label-lg border-t border-outline-variant mt-gutter-xs pt-gutter-sm">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">logout</span>
+              <span>Logout</span>
+            </a>
+          </nav>
+        </aside>
+
+        <!-- MAIN BUSINESS SAATHI CONTENT -->
+        <div class="lg:col-span-9 flex flex-col gap-gutter-xl min-w-0">
+
+          <!-- 1. CORE IDENTITY & WELCOME BANNER -->
+          <section class="bg-surface-container border border-primary/20 rounded-xl p-gutter-lg flex flex-col md:flex-row items-center gap-gutter-lg">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrB_9pqLU_j_pek4-Co0vSpFlLggVnEvHWWn8cd4vvpsBYc6kV44v42GvYvsb2hrmRzkAz3OByMoCE2aZROJ1l3VRC4CwU6PLkijOFb2hKzbuw0JuBAMH6PdDqVUbovq4GmalbRx09_XBp--YZW1qMAeI2tFGsNSOCDvHjMJ22u7DAB46v0NBKo3fjIS9binMFn1P6VUeeVvca67vZ-VfBCYcfE5hUgATzIkVo3kulTBs_qrzZTM7n6XrY_QP0PSAEY" alt="Business Saathi AI Companion" class="w-28 h-28 rounded-2xl object-cover border-2 border-mustard shrink-0">
+            <div class="flex-1 flex flex-col gap-gutter-xs">
+              <div class="flex flex-wrap items-center gap-gutter-sm">
+                <span class="px-gutter-sm py-gutter-xs rounded-full bg-tertiary-container text-on-tertiary-container font-label text-label-sm">Your Smart Business Partner</span>
+                <span lang="or" class="font-label text-label-sm text-secondary">ଆପଣଙ୍କ ସ୍ମାର୍ଟ ବ୍ୟବସାୟ ସାଥୀ</span>
+              </div>
+              <h1 class="font-headline text-headline-lg text-on-surface">Business Saathi</h1>
+              <p id="welcome-msg" class="font-body text-body-md text-on-surface">
+                Namaskar! I am your Business Saathi. I am here to help you grow your business. You can ask me anything in Odia or English.
+              </p>
+              <p lang="or" class="text-odia-body text-primary">
+                ନମସ୍କାର! ମୁଁ ଆପଣଙ୍କ ବ୍ୟବସାୟ ସାଥୀ। ଆପଣଙ୍କ ବ୍ୟବସାୟ ବଢ଼ାଇବାରେ ମୁଁ ସାହାଯ୍ୟ କରିବି।
+              </p>
+            </div>
+          </section>
+
+          <!-- 2. MAIN CHATBOT INTERFACE + VOICE SHORTCUT -->
+          <section class="bg-surface border border-outline-variant rounded-xl overflow-hidden flex flex-col">
+            <div class="px-gutter-lg py-gutter-md bg-surface-container-low border-b border-outline-variant flex items-center justify-between gap-gutter-md">
+              <div class="flex items-center gap-gutter-sm">
+                <span class="material-symbols-outlined text-[22px] text-primary" aria-hidden="true">forum</span>
+                <h2 class="font-title text-title-lg text-on-surface">Ask Business Saathi</h2>
+              </div>
+              <span class="font-label text-label-sm text-on-surface-variant">Illustrative AI Conversation</span>
+            </div>
+
+            <!-- Chat Bubbles -->
+            <div id="chat-feed" class="p-gutter-lg flex flex-col gap-gutter-md bg-surface">
+              <div class="flex items-start gap-gutter-sm max-w-2xl">
+                <img src="https://lh3.googleusercontent.com/aida/ALJJyrB_9pqLU_j_pek4-Co0vSpFlLggVnEvHWWn8cd4vvpsBYc6kV44v42GvYvsb2hrmRzkAz3OByMoCE2aZROJ1l3VRC4CwU6PLkijOFb2hKzbuw0JuBAMH6PdDqVUbovq4GmalbRx09_XBp--YZW1qMAeI2tFGsNSOCDvHjMJ22u7DAB46v0NBKo3fjIS9binMFn1P6VUeeVvca67vZ-VfBCYcfE5hUgATzIkVo3kulTBs_qrzZTM7n6XrY_QP0PSAEY" alt="Saathi" class="w-9 h-9 rounded-full object-cover border border-outline-variant shrink-0">
+                <div class="bg-surface-container-low border border-outline-variant rounded-2xl rounded-tl-none p-gutter-md flex flex-col gap-gutter-xs">
+                  <span class="font-label text-label-sm text-primary">Business Saathi</span>
+                  <p class="font-body text-body-md text-on-surface">
+                    Namaskar Maa Tarini SHG! Makar Sankranti is coming up soon. Would you like me to write a festival WhatsApp message for your Arisa Pitha or check your pricing?
+                  </p>
+                </div>
+              </div>
+
+              <div class="flex items-start justify-end gap-gutter-sm">
+                <div class="bg-primary text-on-primary rounded-2xl rounded-tr-none p-gutter-md max-w-xl">
+                  <p class="font-body text-body-md">How can I sell more Arisa Pitha this festival season?</p>
+                </div>
+              </div>
+
+              <div class="flex items-start gap-gutter-sm max-w-2xl">
+                <img src="https://lh3.googleusercontent.com/aida/ALJJyrB_9pqLU_j_pek4-Co0vSpFlLggVnEvHWWn8cd4vvpsBYc6kV44v42GvYvsb2hrmRzkAz3OByMoCE2aZROJ1l3VRC4CwU6PLkijOFb2hKzbuw0JuBAMH6PdDqVUbovq4GmalbRx09_XBp--YZW1qMAeI2tFGsNSOCDvHjMJ22u7DAB46v0NBKo3fjIS9binMFn1P6VUeeVvca67vZ-VfBCYcfE5hUgATzIkVo3kulTBs_qrzZTM7n6XrY_QP0PSAEY" alt="Saathi" class="w-9 h-9 rounded-full object-cover border border-outline-variant shrink-0">
+                <div class="bg-surface-container-low border border-outline-variant rounded-2xl rounded-tl-none p-gutter-md flex flex-col gap-gutter-xs">
+                  <span class="font-label text-label-sm text-primary">Business Saathi</span>
+                  <p class="font-body text-body-md text-on-surface">
+                    Illustrative tip: Offer a 1 kg Festival Family Pack (20 pieces) at ₹520, add clear photos of freshly fried golden Arisa Pitha, and share your Odia WhatsApp message 5 days before Makar Sankranti.
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            <!-- Message Input + Mic + Send -->
+            <div class="p-gutter-md bg-surface-container-low border-t border-outline-variant flex items-center gap-gutter-sm">
+              <button type="button" onclick="document.getElementById(&#39;voice-section&#39;).scrollIntoView({behavior:&#39;smooth&#39;})" aria-label="Voice input" class="inline-flex items-center justify-center w-12 h-12 rounded-full bg-secondary text-on-secondary hover:opacity-90 shrink-0">
+                <span class="material-symbols-outlined text-[22px]" aria-hidden="true">mic</span>
+              </button>
+              <input id="chat-input" type="text" placeholder="Type your question in English or Odia (ଓଡ଼ିଆ)..." class="flex-1 min-h-[48px] rounded-xl border border-outline bg-surface px-gutter-md font-body text-body-md focus:border-primary focus:ring-primary">
+              <button type="button" onclick="sendChat()" class="min-h-[48px] px-gutter-lg rounded-xl bg-primary text-on-primary hover:opacity-90 font-label text-label-lg inline-flex items-center gap-gutter-xs shrink-0">
+                <span>Send</span>
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">send</span>
+              </button>
+            </div>
+          </section>
+
+          <!-- 3. SIX QUICK ACTION CARDS -->
+          <section class="flex flex-col gap-gutter-md">
+            <h2 class="font-headline text-headline-md text-on-surface">Quick Business Tools</h2>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-gutter-md items-stretch">
+              <a href="#desc-tool" class="bg-surface border border-outline-variant hover:border-primary rounded-xl p-gutter-md flex flex-col gap-gutter-xs">
+                <span class="inline-flex items-center justify-center w-10 h-10 rounded-lg bg-primary-container text-on-primary-container">
+                  <span class="material-symbols-outlined text-[20px]" aria-hidden="true">edit_note</span>
+                </span>
+                <span class="font-title text-title-md text-on-surface">A. Product Description Generator</span>
+                <p class="font-body text-body-md text-on-surface-variant">Generate attractive descriptions for your products in Odia and English.</p>
+              </a>
+
+              <a href="#pricing-tool" class="bg-surface border border-outline-variant hover:border-primary rounded-xl p-gutter-md flex flex-col gap-gutter-xs">
+                <span class="inline-flex items-center justify-center w-10 h-10 rounded-lg bg-tertiary-container text-on-tertiary-container">
+                  <span class="material-symbols-outlined text-[20px]" aria-hidden="true">calculate</span>
+                </span>
+                <span class="font-title text-title-md text-on-surface">B. Smart Pricing Assistant</span>
+                <p class="font-body text-body-md text-on-surface-variant">Understand product costs and get selling price guidance.</p>
+              </a>
+
+              <a href="#marketing-tool" class="bg-surface border border-outline-variant hover:border-primary rounded-xl p-gutter-md flex flex-col gap-gutter-xs">
+                <span class="inline-flex items-center justify-center w-10 h-10 rounded-lg bg-secondary-container text-on-secondary-container">
+                  <span class="material-symbols-outlined text-[20px]" aria-hidden="true">campaign</span>
+                </span>
+                <span class="font-title text-title-md text-on-surface">C. Marketing Message Generator</span>
+                <p class="font-body text-body-md text-on-surface-variant">Create promotional messages for WhatsApp and social media.</p>
+              </a>
+
+              <a href="#insights-tool" class="bg-surface border border-outline-variant hover:border-primary rounded-xl p-gutter-md flex flex-col gap-gutter-xs">
+                <span class="inline-flex items-center justify-center w-10 h-10 rounded-lg bg-primary-container text-on-primary-container">
+                  <span class="material-symbols-outlined text-[20px]" aria-hidden="true">insights</span>
+                </span>
+                <span class="font-title text-title-md text-on-surface">D. Sales Performance Insights</span>
+                <p class="font-body text-body-md text-on-surface-variant">Understand your sales and identify popular products.</p>
+              </a>
+
+              <a href="#help-questions" class="bg-surface border border-outline-variant hover:border-primary rounded-xl p-gutter-md flex flex-col gap-gutter-xs">
+                <span class="inline-flex items-center justify-center w-10 h-10 rounded-lg bg-tertiary-container text-on-tertiary-container">
+                  <span class="material-symbols-outlined text-[20px]" aria-hidden="true">lightbulb</span>
+                </span>
+                <span class="font-title text-title-md text-on-surface">E. Business Guidance</span>
+                <p class="font-body text-body-md text-on-surface-variant">Get simple suggestions to improve your business.</p>
+              </a>
+
+              <a href="#voice-section" class="bg-surface border border-outline-variant hover:border-primary rounded-xl p-gutter-md flex flex-col gap-gutter-xs">
+                <span class="inline-flex items-center justify-center w-10 h-10 rounded-lg bg-secondary-container text-on-secondary-container">
+                  <span class="material-symbols-outlined text-[20px]" aria-hidden="true">record_voice_over</span>
+                </span>
+                <span class="font-title text-title-md text-on-surface">F. Odia Voice Assistant</span>
+                <p class="font-body text-body-md text-on-surface-variant">Speak naturally in Odia and get business assistance.</p>
+              </a>
+            </div>
+          </section>
+
+          <!-- 4. PRODUCT DESCRIPTION GENERATOR -->
+          <section id="desc-tool" class="bg-surface border border-outline-variant rounded-xl p-gutter-lg flex flex-col gap-gutter-md">
+            <div class="flex items-center justify-between gap-gutter-sm pb-gutter-sm border-b border-outline-variant">
+              <h2 class="font-headline text-headline-md text-on-surface">Product Description Generator</h2>
+              <span class="px-gutter-sm py-gutter-xs rounded-full bg-surface-container-low text-on-surface-variant font-label text-label-sm">Illustrative Generator</span>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-gutter-md">
+              <div class="flex flex-col gap-gutter-xs">
+                <label for="desc-name" class="font-label text-label-lg text-on-surface">Product Name</label>
+                <input id="desc-name" type="text" value="Traditional Arisa Pitha" class="w-full min-h-[44px] rounded-lg border border-outline bg-surface px-gutter-md font-body text-body-md">
+              </div>
+              <div class="flex flex-col gap-gutter-xs">
+                <label for="desc-cat" class="font-label text-label-lg text-on-surface">Product Category</label>
+                <select id="desc-cat" class="w-full min-h-[44px] rounded-lg border border-outline bg-surface px-gutter-md font-body text-body-md">
+                  <option selected>Traditional Food</option>
+                  <option>Handloom</option>
+                  <option>Handicrafts</option>
+                  <option>Organic Products</option>
+                </select>
+              </div>
+              <div class="flex flex-col gap-gutter-xs">
+                <label for="desc-ing" class="font-label text-label-lg text-on-surface">Ingredients or Materials</label>
+                <input id="desc-ing" type="text" value="Raw rice flour, palm jaggery, sesame seeds" class="w-full min-h-[44px] rounded-lg border border-outline bg-surface px-gutter-md font-body text-body-md">
+              </div>
+              <div class="flex flex-col gap-gutter-xs">
+                <label for="desc-feat" class="font-label text-label-lg text-on-surface">Special Features</label>
+                <input id="desc-feat" type="text" value="Prepared fresh to order by Pipili SHG" class="w-full min-h-[44px] rounded-lg border border-outline bg-surface px-gutter-md font-body text-body-md">
+              </div>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-between gap-gutter-md">
+              <select id="desc-lang" aria-label="Description output language" class="min-h-[44px] rounded-lg border border-outline bg-surface px-gutter-md font-body text-body-md">
+                <option value="en">English</option>
+                <option value="or">ଓଡ଼ିଆ (Odia)</option>
+              </select>
+              <button type="button" onclick="generateDesc()" class="min-h-[44px] px-gutter-lg rounded-lg bg-primary text-on-primary font-label text-label-lg">Generate Description</button>
+            </div>
+
+            <div class="bg-surface-container-low border border-outline-variant rounded-xl p-gutter-md flex flex-col gap-gutter-sm">
+              <span class="font-label text-label-sm text-primary">Illustrative Generated Description</span>
+              <p id="desc-output" class="font-body text-body-md text-on-surface">
+                Crisp on the edges and soft inside, our Traditional Arisa Pitha is handcrafted in small batches by Maa Tarini SHG in Pipili using stone-ground rice flour, pure palm jaggery, and toasted sesame seeds.
+              </p>
+              <div class="flex items-center gap-gutter-sm">
+                <button type="button" onclick="copyText(&#39;desc-output&#39;)" class="min-h-[36px] px-gutter-md rounded border border-primary text-primary font-label text-label-sm">Copy</button>
+                <button type="button" onclick="generateDesc()" class="min-h-[36px] px-gutter-md rounded border border-outline-variant text-on-surface font-label text-label-sm">Regenerate</button>
+              </div>
+            </div>
+          </section>
+
+          <!-- 5. SMART PRICING ASSISTANT -->
+          <section id="pricing-tool" class="bg-surface border border-outline-variant rounded-xl p-gutter-lg flex flex-col gap-gutter-md">
+            <div class="flex flex-wrap items-center justify-between gap-gutter-sm pb-gutter-sm border-b border-outline-variant">
+              <h2 class="font-headline text-headline-md text-on-surface">Smart Pricing Assistant</h2>
+              <span class="px-gutter-sm py-gutter-xs rounded-full bg-tertiary-container text-on-tertiary-container font-label text-label-sm">Cost &amp; Profit Estimator</span>
+            </div>
+
+            <div class="grid grid-cols-2 md:grid-cols-3 gap-gutter-md">
+              <div class="flex flex-col gap-gutter-xs">
+                <label for="p-raw" class="font-label text-label-sm text-on-surface">Raw Material Cost (₹)</label>
+                <input id="p-raw" type="number" value="900" oninput="calcPricing()" class="w-full min-h-[44px] rounded-lg border border-outline bg-surface px-gutter-sm font-body text-body-md tabular-nums">
+              </div>
+              <div class="flex flex-col gap-gutter-xs">
+                <label for="p-labour" class="font-label text-label-sm text-on-surface">Labour Cost (₹)</label>
+                <input id="p-labour" type="number" value="450" oninput="calcPricing()" class="w-full min-h-[44px] rounded-lg border border-outline bg-surface px-gutter-sm font-body text-body-md tabular-nums">
+              </div>
+              <div class="flex flex-col gap-gutter-xs">
+                <label for="p-pack" class="font-label text-label-sm text-on-surface">Packaging Cost (₹)</label>
+                <input id="p-pack" type="number" value="150" oninput="calcPricing()" class="w-full min-h-[44px] rounded-lg border border-outline bg-surface px-gutter-sm font-body text-body-md tabular-nums">
+              </div>
+              <div class="flex flex-col gap-gutter-xs">
+                <label for="p-other" class="font-label text-label-sm text-on-surface">Other Expenses (₹)</label>
+                <input id="p-other" type="number" value="100" oninput="calcPricing()" class="w-full min-h-[44px] rounded-lg border border-outline bg-surface px-gutter-sm font-body text-body-md tabular-nums">
+              </div>
+              <div class="flex flex-col gap-gutter-xs">
+                <label for="p-margin" class="font-label text-label-sm text-on-surface">Desired Profit Margin (%)</label>
+                <input id="p-margin" type="number" value="30" oninput="calcPricing()" class="w-full min-h-[44px] rounded-lg border border-outline bg-surface px-gutter-sm font-body text-body-md tabular-nums">
+              </div>
+              <div class="flex flex-col gap-gutter-xs">
+                <label for="p-qty" class="font-label text-label-sm text-on-surface">Product Quantity (Packs)</label>
+                <input id="p-qty" type="number" value="10" min="1" oninput="calcPricing()" class="w-full min-h-[44px] rounded-lg border border-outline bg-surface px-gutter-sm font-body text-body-md tabular-nums">
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-gutter-sm bg-surface-container rounded-xl p-gutter-md">
+              <div class="flex flex-col">
+                <span class="font-label text-label-sm text-on-surface-variant">Total Cost</span>
+                <span id="out-total" class="font-headline text-title-lg text-on-surface tabular-nums">₹1,600</span>
+              </div>
+              <div class="flex flex-col">
+                <span class="font-label text-label-sm text-on-surface-variant">Cost / Unit</span>
+                <span id="out-unit" class="font-headline text-title-lg text-on-surface tabular-nums">₹160</span>
+              </div>
+              <div class="flex flex-col">
+                <span class="font-label text-label-sm text-primary">Suggested Price</span>
+                <span id="out-price" class="font-headline text-title-lg text-primary tabular-nums">₹208</span>
+              </div>
+              <div class="flex flex-col">
+                <span class="font-label text-label-sm text-secondary">Est. Total Profit</span>
+                <span id="out-profit" class="font-headline text-title-lg text-secondary tabular-nums">₹480</span>
+              </div>
+            </div>
+
+            <p class="font-label text-label-sm text-on-surface-variant">
+              Note: These recommendations are illustrative estimates for guidance only and are not guaranteed market prices.
+            </p>
+          </section>
+
+          <!-- 6. MARKETING ASSISTANT & VOICE ASSISTANT -->
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg items-stretch">
+            <!-- Marketing Assistant -->
+            <section id="marketing-tool" class="lg:col-span-6 bg-surface border border-outline-variant rounded-xl p-gutter-lg flex flex-col justify-between gap-gutter-md">
+              <div class="flex flex-col gap-gutter-sm">
+                <h2 class="font-headline text-headline-md text-on-surface">Marketing Assistant</h2>
+                <div class="flex flex-wrap gap-gutter-xs">
+                  <button type="button" onclick="setMarketing(&#39;whatsapp&#39;)" class="px-gutter-sm py-gutter-xs rounded-full bg-primary text-on-primary font-label text-label-sm">WhatsApp</button>
+                  <button type="button" onclick="setMarketing(&#39;festival&#39;)" class="px-gutter-sm py-gutter-xs rounded-full bg-surface-container-low text-on-surface border border-outline-variant font-label text-label-sm">Festival</button>
+                  <button type="button" onclick="setMarketing(&#39;launch&#39;)" class="px-gutter-sm py-gutter-xs rounded-full bg-surface-container-low text-on-surface border border-outline-variant font-label text-label-sm">New Launch</button>
+                  <button type="button" onclick="setMarketing(&#39;odia&#39;)" lang="or" class="px-gutter-sm py-gutter-xs rounded-full bg-tertiary-container text-on-tertiary-container font-label text-label-sm">ଓଡ଼ିଆ</button>
+                </div>
+                <div class="bg-surface-container-low border border-outline-variant rounded-xl p-gutter-md">
+                  <p id="marketing-output" class="font-body text-body-md text-on-surface">
+                    Fresh from Pipili! Order homemade Arisa Pitha &amp; Sun-Cured Mango Pickle prepared by Maa Tarini SHG. Limited festival batches — order today on UDYAMINI!
+                  </p>
+                </div>
+              </div>
+              <button type="button" onclick="copyText(&#39;marketing-output&#39;)" class="min-h-[44px] px-gutter-md rounded-lg border border-primary text-primary font-label text-label-lg w-fit">Copy Marketing Message</button>
+            </section>
+
+            <!-- Voice Assistant -->
+            <section id="voice-section" class="lg:col-span-6 bg-surface-container border border-primary/20 rounded-xl p-gutter-lg flex flex-col justify-between gap-gutter-md">
+              <div class="flex items-center justify-between gap-gutter-sm">
+                <h2 class="font-headline text-headline-md text-on-surface">Odia Voice Assistant</h2>
+                <span class="px-gutter-sm py-gutter-xs rounded-full bg-surface text-secondary border border-outline-variant font-label text-label-sm">Illustrative Preview</span>
+              </div>
+
+              <div class="flex items-center gap-gutter-md">
+                <button type="button" onclick="toggleVoicePreview()" aria-label="Voice assistant preview" class="w-16 h-16 rounded-full bg-primary text-on-primary inline-flex items-center justify-center shrink-0">
+                  <span class="material-symbols-outlined text-[28px]" aria-hidden="true">mic</span>
+                </button>
+                <div class="flex flex-col gap-gutter-xs">
+                  <span id="voice-state" class="font-title text-title-md text-on-surface">Tap to preview Odia or English voice</span>
+                  <span class="font-label text-label-sm text-on-surface-variant">Voice input &amp; speech playback shown for preview</span>
+                </div>
+              </div>
+
+              <div class="bg-surface border border-outline-variant rounded-xl p-gutter-md flex flex-col gap-gutter-xs">
+                <span lang="or" class="text-odia-body text-primary">“ଆମ୍ବ ଆଚାରର ଦାମ୍ କେତେ ରଖିବି?”</span>
+                <span class="font-body text-body-md text-on-surface-variant">Saathi: “For a 300 g jar, an illustrative price is ₹220–₹240.”</span>
+              </div>
+
+              <button type="button" onclick="document.getElementById(&#39;voice-state&#39;).textContent = &#39;Reading aloud illustrative Odia response...&#39;" class="min-h-[44px] px-gutter-md rounded-lg bg-mustard text-dark-charcoal font-label text-label-lg inline-flex items-center justify-center gap-gutter-xs w-fit">
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">volume_up</span>
+                <span>Read Aloud</span>
+              </button>
+            </section>
+          </div>
+
+          <!-- 7. BUSINESS INSIGHTS, CHAT HISTORY & HELP SECTION -->
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg items-stretch">
+            <!-- Business Insights -->
+            <section id="insights-tool" class="lg:col-span-4 bg-surface border border-outline-variant rounded-xl p-gutter-md flex flex-col gap-gutter-sm">
+              <h2 class="font-title text-title-lg text-on-surface">Business Insights</h2>
+              <p class="font-body text-body-md text-on-surface-variant">• Best Seller: Arisa Pitha (142 packs)</p>
+              <p class="font-body text-body-md text-primary">• Monthly Trend: +14.2% vs Nov</p>
+              <p class="font-body text-body-md text-secondary">• Low Stock: Mango Pickle (4 jars)</p>
+              <p class="font-body text-body-md text-on-surface-variant">• Pending Orders: 2 New awaiting</p>
+            </section>
+
+            <!-- Recent Conversations -->
+            <section class="lg:col-span-4 bg-surface border border-outline-variant rounded-xl p-gutter-md flex flex-col gap-gutter-sm">
+              <h2 class="font-title text-title-lg text-on-surface">Recent Conversations</h2>
+              <span class="font-body text-body-md text-on-surface">• Arisa Pitha Festival Pack Copy</span>
+              <span class="font-body text-body-md text-on-surface-variant">• Mango Pickle Cost &amp; Margin</span>
+              <span class="font-body text-body-md text-on-surface-variant">• Makar Sankranti WhatsApp Offer</span>
+              <span class="font-body text-body-md text-on-surface-variant">• Delivery Pickup Guidance</span>
+            </section>
+
+            <!-- Help Section: Example Questions -->
+            <section id="help-questions" class="lg:col-span-4 bg-surface-container-low border border-outline-variant rounded-xl p-gutter-md flex flex-col gap-gutter-xs">
+              <h2 class="font-title text-title-lg text-on-surface">Try Asking Saathi</h2>
+              <button type="button" onclick="askSample(this.textContent)" class="text-left font-label text-label-sm text-primary hover:underline py-gutter-xs">How can I sell more Arisa Pitha?</button>
+              <button type="button" onclick="askSample(this.textContent)" class="text-left font-label text-label-sm text-primary hover:underline py-gutter-xs">How should I price my homemade pickle?</button>
+              <button type="button" onclick="askSample(this.textContent)" class="text-left font-label text-label-sm text-primary hover:underline py-gutter-xs">How can I promote my Sambalpuri sarees?</button>
+              <button type="button" onclick="askSample(this.textContent)" class="text-left font-label text-label-sm text-primary hover:underline py-gutter-xs">How do I manage customer orders?</button>
+              <button type="button" onclick="askSample(this.textContent)" class="text-left font-label text-label-sm text-primary hover:underline py-gutter-xs">How can I improve my monthly earnings?</button>
+            </section>
+          </div>
+
+        </div>
+      </div>
+    </main>
+
+    <!-- Footer -->
+    <footer id="footer" class="bg-surface-container-low border-t border-outline-variant mt-section">
+      <div class="max-w-7xl mx-auto px-gutter-lg py-gutter-xl grid grid-cols-1 md:grid-cols-4 gap-gutter-xl">
+        <div class="flex flex-col gap-gutter-sm">
+          <span class="font-headline text-title-lg text-primary">UDYAMINI</span>
+          <p class="font-body text-body-md text-on-surface-variant">Empowering Women, Celebrating Odisha.</p>
+          <p lang="or" class="text-odia-body text-primary">ମହିଳା ସଶକ୍ତିକରଣ, ଓଡ଼ିଶାର ଗୌରବ।</p>
+        </div>
+        <div class="flex flex-col gap-gutter-sm">
+          <span class="font-title text-title-md text-on-surface">Seller Hub</span>
+          <a href="../shg-products-desktop/ShgProductsDesktop.html" class="font-body text-body-md text-on-surface-variant">Manage Products</a>
+          <a href="../shg-orders-desktop/ShgOrdersDesktop.html" class="font-body text-body-md text-on-surface-variant">Order Queue</a>
+          <a href="../shg-delivery-desktop/ShgDeliveryDesktop.html" class="font-body text-body-md text-on-surface-variant">Delivery &amp; Pickup</a>
+        </div>
+        <div class="flex flex-col gap-gutter-sm">
+          <span class="font-title text-title-md text-on-surface">Support</span>
+          <a href="ShgAiSaathiDesktop.html" class="font-body text-body-md text-on-surface-variant">Business Saathi AI</a>
+          <a href="#footer" class="font-body text-body-md text-on-surface-variant">Seller Helpdesk</a>
+          <a href="#footer" class="font-body text-body-md text-on-surface-variant">Privacy policy</a>
+        </div>
+        <div class="flex flex-col gap-gutter-sm">
+          <span class="font-title text-title-md text-on-surface">Connect</span>
+          <div class="flex items-center gap-gutter-md">
+            <a href="#footer" class="font-label text-label-lg text-primary">Instagram</a>
+            <a href="#footer" class="font-label text-label-lg text-primary">Facebook</a>
+            <a href="#footer" class="font-label text-label-lg text-primary">YouTube</a>
+          </div>
+          <span class="font-label text-label-sm text-on-surface-variant">Bhubaneswar, Odisha • India</span>
+        </div>
+      </div>
+    </footer>
+
+  </div>
+
+  <script>
+    function setLanguage(lang) {
+      document.documentElement.lang = lang;
+      const btnEn = document.getElementById('lang-en');
+      const btnOr = document.getElementById('lang-or');
+      if (lang === 'or') {
+        btnOr.classList.add('bg-primary', 'text-on-primary');
+        btnOr.classList.remove('text-on-surface');
+        btnEn.classList.remove('bg-primary', 'text-on-primary');
+        btnEn.classList.add('text-on-surface');
+      } else {
+        btnEn.classList.add('bg-primary', 'text-on-primary');
+        btnEn.classList.remove('text-on-surface');
+        btnOr.classList.remove('bg-primary', 'text-on-primary');
+        btnOr.classList.add('text-on-surface');
+      }
+    }
+
+    function sendChat() {
+      const input = document.getElementById('chat-input');
+      const text = input.value.trim();
+      if (!text) return;
+      const feed = document.getElementById('chat-feed');
+      const userDiv = document.createElement('div');
+      userDiv.className = 'flex items-start justify-end gap-gutter-sm';
+      userDiv.innerHTML = `<div class="bg-primary text-on-primary rounded-2xl rounded-tr-none p-gutter-md max-w-xl"><p class="font-body text-body-md"></p></div>`;
+      userDiv.querySelector('p').textContent = text;
+      feed.appendChild(userDiv);
+      input.value = '';
+    }
+
+    function askSample(q) {
+      document.getElementById('chat-input').value = q;
+      sendChat();
+      document.getElementById('chat-feed').scrollIntoView({ behavior: 'smooth' });
+    }
+
+    function generateDesc() {
+      const lang = document.getElementById('desc-lang').value;
+      const name = document.getElementById('desc-name').value || 'Traditional Arisa Pitha';
+      const out = document.getElementById('desc-output');
+      if (lang === 'or') {
+        out.setAttribute('lang', 'or');
+        out.textContent = `ପିପିଲିର ମା ତାରିଣୀ SHG ଦ୍ୱାରା ପାରମ୍ପରିକ ପ୍ରଣାଳୀରେ ପ୍ରସ୍ତୁତ ତାଜା ${name}। ଖାଣ୍ଟି ଗୁଡ଼, ଅରୁଆ ଚାଉଳ ଚୂନା ଏବଂ ରାଶିରେ ତିଆରି।`;
+      } else {
+        out.removeAttribute('lang');
+        out.textContent = `Authentic ${name}, handcrafted in small batches by Maa Tarini SHG in Pipili using traditional recipes and pure local ingredients.`;
+      }
+    }
+
+    function calcPricing() {
+      const raw = Number(document.getElementById('p-raw').value) || 0;
+      const lab = Number(document.getElementById('p-labour').value) || 0;
+      const pack = Number(document.getElementById('p-pack').value) || 0;
+      const other = Number(document.getElementById('p-other').value) || 0;
+      const margin = Number(document.getElementById('p-margin').value) || 0;
+      const qty = Math.max(1, Number(document.getElementById('p-qty').value) || 1);
+      const total = raw + lab + pack + other;
+      const unit = Math.round(total / qty);
+      const suggested = Math.round(unit * (1 + margin / 100));
+      const profit = (suggested - unit) * qty;
+      document.getElementById('out-total').textContent = `₹${total.toLocaleString('en-IN')}`;
+      document.getElementById('out-unit').textContent = `₹${unit.toLocaleString('en-IN')}`;
+      document.getElementById('out-price').textContent = `₹${suggested.toLocaleString('en-IN')}`;
+      document.getElementById('out-profit').textContent = `₹${profit.toLocaleString('en-IN')}`;
+    }
+
+    function setMarketing(mode) {
+      const out = document.getElementById('marketing-output');
+      const msgs = {
+        whatsapp: 'Fresh from Pipili! Order homemade Arisa Pitha & Sun-Cured Mango Pickle prepared by Maa Tarini SHG. Limited festival batches — order today on UDYAMINI!',
+        festival: 'Celebrate Makar Sankranti with authentic Odia Pitha hampers from Maa Tarini SHG. Pre-book your 1 kg family box today!',
+        launch: 'New on UDYAMINI! Handwoven Sambalpuri Ikat Sarees & Pattachitra Scrolls crafted by Odisha women artisans.',
+        odia: 'ମକର ସଂକ୍ରାନ୍ତି ପାଇଁ ପିପିଲିର ମା ତାରିଣୀ SHG ର ତାଜା ଆରିସା ପିଠା ଆଜି ହିଁ UDYAMINI ରେ ଅର୍ଡର କରନ୍ତୁ!'
+      };
+      if (mode === 'odia') out.setAttribute('lang', 'or');
+      else out.removeAttribute('lang');
+      out.textContent = msgs[mode] || msgs.whatsapp;
+    }
+
+    function copyText(id) {
+      const txt = document.getElementById(id).textContent;
+      if (navigator.clipboard) navigator.clipboard.writeText(txt).catch(() => {});
+    }
+
+    function toggleVoicePreview() {
+      document.getElementById('voice-state').textContent = 'Listening preview (illustrative)...';
+    }
+  </script>
+
+
+</body></html>

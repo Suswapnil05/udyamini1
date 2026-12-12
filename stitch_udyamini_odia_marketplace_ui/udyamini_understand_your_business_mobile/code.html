@@ -1,0 +1,210 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Understand Your Business — SHG Seller Portal | UDYAMINI</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'warm-cream': '#FAF8F2',
+        'forest-green': '#234B38',
+        'terracotta': '#B96F50',
+        'mustard': '#D5AD61',
+        'dark-charcoal': '#292B27',
+        'primary': '#234B38',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#CEFBE0',
+        'on-primary-container': '#002113',
+        'secondary': '#8E4D30',
+        'on-secondary': '#FFFFFF',
+        'secondary-container': '#FFDBCE',
+        'on-secondary-container': '#370E00',
+        'tertiary': '#785915',
+        'on-tertiary': '#FFFFFF',
+        'tertiary-container': '#FFEFD7',
+        'on-tertiary-container': '#271900',
+        'surface': '#FAF8F2',
+        'surface-container-low': '#F1F1EB',
+        'surface-container': '#EBF3EB',
+        'surface-container-highest': '#E3E3DD',
+        'on-surface': '#292B27',
+        'on-surface-variant': '#464743',
+        'outline': '#717973',
+        'outline-variant': '#C1C8C2',
+        'error': '#BA1A1A',
+        'on-error': '#FFFFFF',
+        'success': '#264E3B',
+        'on-success': '#FFFFFF',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '48px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Crimson Pro"', 'sans-serif'],
+        'headline': ['"Crimson Pro"', 'sans-serif'],
+        'title': ['"Recursive"', 'sans-serif'],
+        'body': ['"Recursive"', 'sans-serif'],
+        'label': ['"Recursive"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['52px', { lineHeight: '58px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'headline-md': ['26px', { lineHeight: '32px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-lg': ['20px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'body-lg': ['17px', { lineHeight: '27px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['15px', { lineHeight: '23px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.15px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.25px', fontWeight: '500' }],
+        'odia-headline': ['28px', { lineHeight: '38px', letterSpacing: '0px', fontWeight: '600' }],
+        'odia-body': ['15px', { lineHeight: '25px', letterSpacing: '0px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '250ms',
+        'surface-exit': '180ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Crimson+Pro:ital,wght@0,500;0,600;0,700;1,500&amp;family=Noto+Sans+Oriya:wght@400;500;600;700&amp;family=Recursive:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+    [lang="or"] { font-family: 'Noto Sans Oriya', 'Recursive', sans-serif !important; }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased">
+  <div class="min-h-[884px] flex flex-col" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <header class="sticky top-0 z-30 bg-surface border-b border-outline-variant">
+      <div class="px-gutter-md py-gutter-sm flex items-center justify-between gap-gutter-sm">
+        <a href="../shg-earnings-mobile/ShgEarningsMobile.html" class="flex items-center gap-gutter-xs text-primary font-label text-label-lg">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">arrow_back</span>
+          <span>My Earnings</span>
+        </a>
+        <div role="group" aria-label="Language switcher" class="inline-flex items-center rounded-full border border-outline-variant bg-surface-container-low p-gutter-xs">
+          <button id="lang-en" type="button" onclick="setLanguage(&#39;en&#39;)" class="px-gutter-sm py-gutter-xs rounded-full bg-primary text-on-primary font-label text-label-sm">EN</button>
+          <button id="lang-or" type="button" onclick="setLanguage(&#39;or&#39;)" lang="or" class="px-gutter-sm py-gutter-xs rounded-full text-on-surface font-label text-label-sm">ଓଡ଼ିଆ</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="flex-1 px-gutter-md py-gutter-lg flex flex-col gap-gutter-lg">
+      <h1 data-i18n="page_title" class="font-headline text-headline-lg-mobile text-on-surface">Understand Your Business</h1>
+
+      <!-- Sales Performance -->
+      <section class="grid grid-cols-2 gap-gutter-sm">
+        <div class="bg-surface border border-outline-variant rounded-xl p-gutter-md">
+          <span class="font-label text-label-sm text-on-surface-variant">Monthly Revenue</span>
+          <p class="font-headline text-title-lg text-primary tabular-nums">₹28,420</p>
+        </div>
+        <div class="bg-surface border border-outline-variant rounded-xl p-gutter-md">
+          <span class="font-label text-label-sm text-on-surface-variant">Avg Order Value</span>
+          <p class="font-headline text-title-lg text-on-surface tabular-nums">₹476</p>
+        </div>
+        <div class="bg-surface border border-outline-variant rounded-xl p-gutter-md">
+          <span class="font-label text-label-sm text-on-surface-variant">Repeat Customers</span>
+          <p class="font-headline text-title-lg text-primary tabular-nums">42%</p>
+        </div>
+        <div class="bg-surface border border-outline-variant rounded-xl p-gutter-md">
+          <span class="font-label text-label-sm text-on-surface-variant">Customer Rating</span>
+          <p class="font-headline text-title-lg text-secondary tabular-nums">4.9 ★</p>
+        </div>
+      </section>
+
+      <!-- Best-Selling Products -->
+      <section class="bg-surface border border-outline-variant rounded-xl p-gutter-md flex flex-col gap-gutter-sm">
+        <h2 class="font-title text-title-lg text-on-surface">Best-Selling Products</h2>
+        <div class="flex items-center justify-between text-body-md">
+          <span>1. Arisa Pitha (142)</span>
+          <span class="font-title text-primary tabular-nums">₹39,760</span>
+        </div>
+        <div class="flex items-center justify-between text-body-md">
+          <span>2. Sambalpuri Saree (12)</span>
+          <span class="font-title text-primary tabular-nums">₹41,400</span>
+        </div>
+        <div class="flex items-center justify-between text-body-md">
+          <span>3. Mango Pickle (96)</span>
+          <span class="font-title text-primary tabular-nums">₹23,040</span>
+        </div>
+      </section>
+
+      <!-- AI Suggestions -->
+      <section class="bg-primary text-on-primary rounded-xl p-gutter-md flex flex-col gap-gutter-xs">
+        <span class="font-label text-label-sm text-mustard">Growth Suggestions (Illustrative)</span>
+        <p class="font-body text-body-md">• Your Arisa Pitha is among your best-selling products.</p>
+        <p class="font-body text-body-md">• Promote festival packs before Makar Sankranti.</p>
+      </section>
+
+      <!-- Reports -->
+      <section class="grid grid-cols-2 gap-gutter-sm">
+        <button type="button" class="min-h-[44px] rounded-lg border border-primary text-primary font-label text-label-sm">Download PDF</button>
+        <button type="button" class="min-h-[44px] rounded-lg bg-primary text-on-primary font-label text-label-sm">Export CSV</button>
+      </section>
+    </main>
+
+  </div>
+
+  <script>
+    function setLanguage(lang) {
+      document.documentElement.lang = lang;
+      const title = document.querySelector('[data-i18n="page_title"]');
+      if (lang === 'or') {
+        title.textContent = 'ଆପଣଙ୍କ ବ୍ୟବସାୟକୁ ବୁଝନ୍ତୁ';
+        title.setAttribute('lang', 'or');
+      } else {
+        title.textContent = 'Understand Your Business';
+        title.removeAttribute('lang');
+      }
+      const btnEn = document.getElementById('lang-en');
+      const btnOr = document.getElementById('lang-or');
+      if (lang === 'or') {
+        btnOr.classList.add('bg-primary', 'text-on-primary');
+        btnOr.classList.remove('text-on-surface');
+        btnEn.classList.remove('bg-primary', 'text-on-primary');
+        btnEn.classList.add('text-on-surface');
+      } else {
+        btnEn.classList.add('bg-primary', 'text-on-primary');
+        btnEn.classList.remove('text-on-surface');
+        btnOr.classList.remove('bg-primary', 'text-on-primary');
+        btnOr.classList.add('text-on-surface');
+      }
+    }
+  </script>
+
+
+</body></html>

@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" fill="none">
+  <rect width="800" height="600" fill="#F1F1EB"/>
+  <rect x="24" y="24" width="752" height="552" rx="20" fill="#FAF8F2" stroke="#C1C8C2" stroke-width="2"/>
+  <!-- Terracotta Vase with Pattachitra lotus motif -->
+  <path d="M345 140H455L440 195C495 235 515 315 485 405C468 450 438 475 400 475C362 475 332 450 315 405C285 315 305 235 360 195L345 140Z" fill="#B96F50"/>
+  <rect x="335" y="128" width="130" height="22" rx="8" fill="#8E4D30"/>
+  <path d="M312 315H488" stroke="#FAF8F2" stroke-width="5"/>
+  <path d="M318 395H482" stroke="#D5AD61" stroke-width="5"/>
+  <circle cx="400" cy="355" r="24" fill="#234B38" stroke="#FAF8F2" stroke-width="3"/>
+  <circle cx="400" cy="355" r="9" fill="#D5AD61"/>
+  <text x="400" y="96" text-anchor="middle" fill="#234B38" font-family="Georgia, serif" font-size="32" font-weight="600">Pattachitra Terracotta Vase</text>
+  <text x="400" y="530" text-anchor="middle" fill="#8E4D30" font-family="sans-serif" font-size="18" font-weight="600">Raghurajpur Shilpi Collective • Puri</text>
+</svg>

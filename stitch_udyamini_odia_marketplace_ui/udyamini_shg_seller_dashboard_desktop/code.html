@@ -1,0 +1,644 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Business — SHG Seller Dashboard | UDYAMINI</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'warm-cream': '#FAF8F2',
+        'forest-green': '#234B38',
+        'terracotta': '#B96F50',
+        'mustard': '#D5AD61',
+        'dark-charcoal': '#292B27',
+        'primary': '#234B38',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#CEFBE0',
+        'on-primary-container': '#002113',
+        'secondary': '#8E4D30',
+        'on-secondary': '#FFFFFF',
+        'secondary-container': '#FFDBCE',
+        'on-secondary-container': '#370E00',
+        'tertiary': '#785915',
+        'on-tertiary': '#FFFFFF',
+        'tertiary-container': '#FFEFD7',
+        'on-tertiary-container': '#271900',
+        'surface': '#FAF8F2',
+        'surface-container-low': '#F1F1EB',
+        'surface-container': '#EBF3EB',
+        'surface-container-highest': '#E3E3DD',
+        'on-surface': '#292B27',
+        'on-surface-variant': '#464743',
+        'outline': '#717973',
+        'outline-variant': '#C1C8C2',
+        'error': '#BA1A1A',
+        'on-error': '#FFFFFF',
+        'success': '#264E3B',
+        'on-success': '#FFFFFF',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '48px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Crimson Pro"', 'sans-serif'],
+        'headline': ['"Crimson Pro"', 'sans-serif'],
+        'title': ['"Recursive"', 'sans-serif'],
+        'body': ['"Recursive"', 'sans-serif'],
+        'label': ['"Recursive"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['52px', { lineHeight: '58px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'headline-md': ['26px', { lineHeight: '32px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-lg': ['20px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'body-lg': ['17px', { lineHeight: '27px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['15px', { lineHeight: '23px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.15px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.25px', fontWeight: '500' }],
+        'odia-headline': ['28px', { lineHeight: '38px', letterSpacing: '0px', fontWeight: '600' }],
+        'odia-body': ['15px', { lineHeight: '25px', letterSpacing: '0px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '250ms',
+        'surface-exit': '180ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Crimson+Pro:ital,wght@0,500;0,600;0,700;1,500&amp;family=Noto+Sans+Oriya:wght@400;500;600;700&amp;family=Recursive:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+    [lang="or"] { font-family: 'Noto Sans Oriya', 'Recursive', sans-serif !important; }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased">
+  <div class="min-h-[1024px] flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Top Navigation Bar (UDYAMINI Seller Hub) -->
+    <header class="sticky top-0 z-30 bg-surface border-b border-outline-variant">
+      <div class="max-w-7xl mx-auto px-gutter-lg py-gutter-sm flex items-center justify-between gap-gutter-md">
+        <a href="../marketplace-home-desktop/MarketplaceHomeDesktop.html" class="flex items-center gap-gutter-sm shrink-0">
+          <span class="inline-flex items-center justify-center w-9 h-9 rounded-full bg-primary text-on-primary">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">spa</span>
+          </span>
+          <div class="flex flex-col">
+            <span data-design-text-token="title-lg" class="font-headline text-title-lg text-primary tracking-tight leading-none">UDYAMINI</span>
+            <span data-i18n="seller_hub_label" data-design-text-token="label-sm" class="font-label text-label-sm text-secondary">SHG Seller Hub • Odisha</span>
+          </div>
+        </a>
+
+        <div class="flex items-center gap-gutter-sm shrink-0">
+          <div role="group" aria-label="Language switcher" class="inline-flex items-center rounded-full border border-outline-variant bg-surface-container-low p-gutter-xs">
+            <button id="lang-en" type="button" onclick="setLanguage(&#39;en&#39;)" class="px-gutter-sm py-gutter-xs rounded-full bg-primary text-on-primary font-label text-label-sm">
+              <span data-design-text-token="label-sm">EN</span>
+            </button>
+            <button id="lang-or" type="button" onclick="setLanguage(&#39;or&#39;)" lang="or" class="px-gutter-sm py-gutter-xs rounded-full text-on-surface font-label text-label-sm">
+              <span data-design-text-token="label-sm">ଓଡ଼ିଆ</span>
+            </button>
+          </div>
+
+          <a href="#notifications-panel" aria-label="Notifications" class="relative inline-flex items-center justify-center w-10 h-10 rounded-full border border-outline-variant bg-surface text-on-surface hover:bg-surface-container-low">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">notifications</span>
+            <span data-design-text-token="label-sm" class="absolute -top-1 -right-1 inline-flex items-center justify-center min-w-5 h-5 px-gutter-xs rounded-full bg-secondary text-on-secondary font-label text-label-sm tabular-nums">5</span>
+          </a>
+
+          <a href="../explore-marketplace-desktop/ExploreMarketplaceDesktop.html#makers" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs min-h-[40px] rounded border border-primary text-primary hover:bg-surface-container font-label text-label-lg">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">storefront</span>
+            <span data-i18n="view_store" data-design-text-token="label-lg">View My Store</span>
+          </a>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Seller Dashboard Workspace -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-gutter-lg py-section">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-start">
+
+        <!-- LEFT SIDEBAR NAVIGATION (12 items) -->
+        <aside class="lg:col-span-3 bg-surface-container-low border border-outline-variant rounded-xl p-gutter-md flex flex-col gap-gutter-md lg:sticky lg:top-24">
+          <!-- Illustrative SHG Profile Mini Card -->
+          <div class="flex items-center gap-gutter-sm pb-gutter-md border-b border-outline-variant">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrCWpfOC-2GS3Zpwtaonn80GTeE5PRflTEU6WwsXPNdmo3sSBgfCVIdj_3JSFXnxUSVkux2bbbXDdk-p7xseV-4nCIGEacTTPGBCBrEJOE3dRyNjisIG50WV2JfT7V00faC3oOdIK05pC6Kplb1fEmcrsVKulYGRnlsqsbvpfGbMf5JmXoTAMz0KtMm-xjBHhZjMqJX9SQy6O15E-WJ6qaahcT_fMg7t_LYsrCvWJ3CQOrfj5_Osw_8Lefl6ijcHIn6Rubk" alt="Maa Tarini SHG" class="w-12 h-12 rounded-full object-cover object-top border border-outline-variant shrink-0">
+            <div class="flex flex-col">
+              <span data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Maa Tarini SHG</span>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-primary">Verified SHG • Puri</span>
+            </div>
+          </div>
+
+          <nav aria-label="Seller navigation" class="flex flex-col gap-gutter-xs">
+            <a href="#welcome" class="flex items-center gap-gutter-sm px-gutter-md py-gutter-xs min-h-[40px] rounded-lg bg-primary text-on-primary font-label text-label-lg">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">dashboard</span>
+              <span data-i18n="sb_overview" data-design-text-token="label-lg">Overview</span>
+            </a>
+            <a href="../explore-marketplace-desktop/ExploreMarketplaceDesktop.html#makers" class="flex items-center gap-gutter-sm px-gutter-md py-gutter-xs min-h-[40px] rounded-lg text-on-surface hover:bg-surface-container font-label text-label-lg">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">storefront</span>
+              <span data-i18n="sb_store" data-design-text-token="label-lg">My Store</span>
+            </a>
+            <a href="#best-selling" class="flex items-center gap-gutter-sm px-gutter-md py-gutter-xs min-h-[40px] rounded-lg text-on-surface hover:bg-surface-container font-label text-label-lg">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">inventory_2</span>
+              <span data-i18n="sb_products" data-design-text-token="label-lg">Manage Products</span>
+            </a>
+            <a href="#recent-orders" class="flex items-center justify-between gap-gutter-sm px-gutter-md py-gutter-xs min-h-[40px] rounded-lg text-on-surface hover:bg-surface-container font-label text-label-lg">
+              <span class="inline-flex items-center gap-gutter-sm">
+                <span class="material-symbols-outlined text-[20px]" aria-hidden="true">receipt_long</span>
+                <span data-i18n="sb_orders" data-design-text-token="label-lg">Orders</span>
+              </span>
+              <span data-design-text-token="label-sm" class="px-gutter-xs rounded-full bg-tertiary-container text-on-tertiary-container font-label text-label-sm tabular-nums">7</span>
+            </a>
+            <a href="#insights-panel" class="flex items-center gap-gutter-sm px-gutter-md py-gutter-xs min-h-[40px] rounded-lg text-on-surface hover:bg-surface-container font-label text-label-lg">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">shelves</span>
+              <span data-i18n="sb_inventory" data-design-text-token="label-lg">Inventory</span>
+            </a>
+            <a href="#earnings-panel" class="flex items-center gap-gutter-sm px-gutter-md py-gutter-xs min-h-[40px] rounded-lg text-on-surface hover:bg-surface-container font-label text-label-lg">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">account_balance_wallet</span>
+              <span data-i18n="sb_earnings" data-design-text-token="label-lg">Earnings</span>
+            </a>
+            <a href="#ai-saathi" class="flex items-center gap-gutter-sm px-gutter-md py-gutter-xs min-h-[40px] rounded-lg text-on-surface hover:bg-surface-container font-label text-label-lg">
+              <span class="material-symbols-outlined text-[20px] text-secondary" aria-hidden="true">auto_awesome</span>
+              <span data-i18n="sb_ai" data-design-text-token="label-lg">AI Business Assistant</span>
+            </a>
+            <a href="#sales-analytics" class="flex items-center gap-gutter-sm px-gutter-md py-gutter-xs min-h-[40px] rounded-lg text-on-surface hover:bg-surface-container font-label text-label-lg">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">bar_chart</span>
+              <span data-i18n="sb_analytics" data-design-text-token="label-lg">Analytics</span>
+            </a>
+            <a href="#notifications-panel" class="flex items-center gap-gutter-sm px-gutter-md py-gutter-xs min-h-[40px] rounded-lg text-on-surface hover:bg-surface-container font-label text-label-lg">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">notifications</span>
+              <span data-i18n="sb_notifications" data-design-text-token="label-lg">Notifications</span>
+            </a>
+            <a href="#welcome" class="flex items-center gap-gutter-sm px-gutter-md py-gutter-xs min-h-[40px] rounded-lg text-on-surface hover:bg-surface-container font-label text-label-lg">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">settings</span>
+              <span data-i18n="sb_settings" data-design-text-token="label-lg">Store Settings</span>
+            </a>
+            <a href="#footer" class="flex items-center gap-gutter-sm px-gutter-md py-gutter-xs min-h-[40px] rounded-lg text-on-surface hover:bg-surface-container font-label text-label-lg">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">help</span>
+              <span data-i18n="sb_support" data-design-text-token="label-lg">Help &amp; Support</span>
+            </a>
+            <a href="../marketplace-home-desktop/MarketplaceHomeDesktop.html" class="flex items-center gap-gutter-sm px-gutter-md py-gutter-xs min-h-[40px] rounded-lg text-secondary hover:bg-secondary-container/40 font-label text-label-lg border-t border-outline-variant mt-gutter-xs pt-gutter-sm">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">logout</span>
+              <span data-i18n="sb_logout" data-design-text-token="label-lg">Logout</span>
+            </a>
+          </nav>
+        </aside>
+
+        <!-- MAIN DASHBOARD CONTENT -->
+        <div class="lg:col-span-9 flex flex-col gap-gutter-xl">
+
+          <!-- 1. WELCOME SECTION -->
+          <section id="welcome" class="bg-surface-container border border-outline-variant rounded-xl p-gutter-lg flex flex-col md:flex-row md:items-center justify-between gap-gutter-lg">
+            <div class="flex items-start gap-gutter-md">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrCWpfOC-2GS3Zpwtaonn80GTeE5PRflTEU6WwsXPNdmo3sSBgfCVIdj_3JSFXnxUSVkux2bbbXDdk-p7xseV-4nCIGEacTTPGBCBrEJOE3dRyNjisIG50WV2JfT7V00faC3oOdIK05pC6Kplb1fEmcrsVKulYGRnlsqsbvpfGbMf5JmXoTAMz0KtMm-xjBHhZjMqJX9SQy6O15E-WJ6qaahcT_fMg7t_LYsrCvWJ3CQOrfj5_Osw_8Lefl6ijcHIn6Rubk" alt="Maa Tarini SHG Logo and Leader" class="w-20 h-20 rounded-xl object-cover object-top border border-outline-variant shrink-0">
+              <div class="flex flex-col gap-gutter-xs">
+                <div class="flex flex-wrap items-center gap-gutter-xs">
+                  <span data-design-text-token="label-sm" class="px-gutter-sm py-gutter-xs rounded-full bg-primary-container text-on-primary-container font-label text-label-sm">Verified SHG</span>
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm text-secondary">Illustrative Sample Seller • Pipili Block, Puri District</span>
+                </div>
+                <h1 data-i18n="welcome_heading" data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-surface text-balance">
+                  Namaskar! Welcome to Your Business Dashboard.
+                </h1>
+                <span data-design-text-token="title-md" class="font-title text-title-md text-primary">Maa Tarini Self-Help Group • 12 Women Makers</span>
+              </div>
+            </div>
+            <a href="../explore-marketplace-desktop/ExploreMarketplaceDesktop.html#makers" class="inline-flex items-center justify-center gap-gutter-xs px-gutter-lg py-gutter-sm min-h-[44px] rounded bg-primary text-on-primary hover:opacity-90 font-label text-label-lg shrink-0">
+              <span data-i18n="view_store" data-design-text-token="label-lg">View My Store</span>
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">open_in_new</span>
+            </a>
+          </section>
+
+          <!-- 2. BUSINESS STATISTICS (6 Summary Cards) -->
+          <section aria-label="Business statistics" class="grid grid-cols-2 sm:grid-cols-3 gap-gutter-md items-stretch">
+            <div class="bg-surface border border-outline-variant rounded-xl p-gutter-md flex flex-col justify-between gap-gutter-xs">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Total Sales (Illustrative)</span>
+              <span data-design-text-token="headline-md" class="font-headline text-headline-md text-primary tabular-nums">₹1,48,650</span>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-primary">+14.2% vs previous period</span>
+            </div>
+            <div class="bg-surface border border-outline-variant rounded-xl p-gutter-md flex flex-col justify-between gap-gutter-xs">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Total Orders</span>
+              <span data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface tabular-nums">312</span>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Across 18 districts</span>
+            </div>
+            <div class="bg-tertiary-container/40 border border-mustard/60 rounded-xl p-gutter-md flex flex-col justify-between gap-gutter-xs">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Pending Orders</span>
+              <span data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface tabular-nums">7</span>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-secondary">2 New • 5 Preparing</span>
+            </div>
+            <div class="bg-surface-container border border-primary/20 rounded-xl p-gutter-md flex flex-col justify-between gap-gutter-xs">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Completed Orders</span>
+              <span data-design-text-token="headline-md" class="font-headline text-headline-md text-primary tabular-nums">298</span>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-primary">4.9 ★ avg rating</span>
+            </div>
+            <div class="bg-surface border border-outline-variant rounded-xl p-gutter-md flex flex-col justify-between gap-gutter-xs">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Active Products</span>
+              <span data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface tabular-nums">14</span>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">8 In-Stock • 6 MTO</span>
+            </div>
+            <div class="bg-surface border border-outline-variant rounded-xl p-gutter-md flex flex-col justify-between gap-gutter-xs">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Monthly Earnings</span>
+              <span data-design-text-token="headline-md" class="font-headline text-headline-md text-secondary tabular-nums">₹28,420</span>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">December (To date)</span>
+            </div>
+          </section>
+
+          <!-- 3. QUICK ACTIONS + AI ASSISTANT SHORTCUT ("Your Business Saathi") -->
+          <section class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-md items-stretch">
+            <div class="lg:col-span-7 grid grid-cols-2 gap-gutter-sm items-stretch">
+              <button type="button" onclick="showQuickToast(&#39;Add New Product form opened&#39;)" class="bg-surface border border-outline-variant hover:border-primary rounded-xl p-gutter-md flex flex-col justify-between gap-gutter-sm text-left">
+                <span class="inline-flex items-center justify-center w-10 h-10 rounded-lg bg-primary text-on-primary">
+                  <span class="material-symbols-outlined text-[20px]" aria-hidden="true">add_box</span>
+                </span>
+                <span data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Add New Product</span>
+              </button>
+
+              <a href="#recent-orders" class="bg-surface border border-outline-variant hover:border-primary rounded-xl p-gutter-md flex flex-col justify-between gap-gutter-sm text-left">
+                <span class="inline-flex items-center justify-center w-10 h-10 rounded-lg bg-secondary text-on-secondary">
+                  <span class="material-symbols-outlined text-[20px]" aria-hidden="true">receipt_long</span>
+                </span>
+                <span data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Manage Orders</span>
+              </a>
+
+              <a href="#insights-panel" class="bg-surface border border-outline-variant hover:border-primary rounded-xl p-gutter-md flex flex-col justify-between gap-gutter-sm text-left">
+                <span class="inline-flex items-center justify-center w-10 h-10 rounded-lg bg-tertiary text-on-tertiary">
+                  <span class="material-symbols-outlined text-[20px]" aria-hidden="true">inventory</span>
+                </span>
+                <span data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Update Inventory</span>
+              </a>
+
+              <button type="button" onclick="openAiAssistant()" class="bg-surface border border-outline-variant hover:border-primary rounded-xl p-gutter-md flex flex-col justify-between gap-gutter-sm text-left">
+                <span class="inline-flex items-center justify-center w-10 h-10 rounded-lg bg-primary-container text-on-primary-container">
+                  <span class="material-symbols-outlined text-[20px]" aria-hidden="true">auto_awesome</span>
+                </span>
+                <span data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Open AI Assistant</span>
+              </button>
+            </div>
+
+            <!-- Highlighted AI Assistant Shortcut -->
+            <div id="ai-saathi" class="lg:col-span-5 bg-primary text-on-primary rounded-xl p-gutter-lg flex flex-col justify-between gap-gutter-md">
+              <div class="flex flex-col gap-gutter-xs">
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-mustard uppercase tracking-wider">AI Business Assistant</span>
+                <h2 data-i18n="saathi_title" data-design-text-token="headline-md" class="font-headline text-headline-md text-on-primary">Your Business Saathi</h2>
+                <p data-i18n="saathi_desc" data-design-text-token="body-md" class="font-body text-body-md text-on-primary/90">
+                  Get help with product descriptions, pricing guidance, sales insights and business management in Odia or English.
+                </p>
+              </div>
+              <button type="button" onclick="openAiAssistant()" class="self-start inline-flex items-center gap-gutter-xs px-gutter-lg py-gutter-xs min-h-[44px] rounded bg-mustard text-dark-charcoal hover:opacity-90 font-label text-label-lg">
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">auto_awesome</span>
+                <span data-i18n="open_ai" data-design-text-token="label-lg">Open AI Assistant</span>
+              </button>
+            </div>
+          </section>
+
+          <p id="quick-toast" hidden data-design-text-token="label-sm" class="px-gutter-md py-gutter-xs rounded-lg bg-surface-container border border-primary/20 font-label text-label-sm text-primary"></p>
+
+          <!-- 4. SALES ANALYTICS -->
+          <section id="sales-analytics" class="bg-surface border border-outline-variant rounded-xl p-gutter-lg flex flex-col gap-gutter-lg">
+            <div class="flex flex-wrap items-center justify-between gap-gutter-md border-b border-outline-variant pb-gutter-sm">
+              <div class="flex flex-col gap-gutter-xs">
+                <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface">Sales Analytics</h2>
+                <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant tabular-nums">Total Revenue: ₹28,420 • +14.2% compared to previous period</span>
+              </div>
+              <div class="flex items-center gap-gutter-xs">
+                <button type="button" onclick="switchChart(&#39;daily&#39;, this)" class="chart-tab px-gutter-sm py-gutter-xs rounded-full bg-surface-container-low text-on-surface font-label text-label-sm">Daily</button>
+                <button type="button" onclick="switchChart(&#39;weekly&#39;, this)" class="chart-tab px-gutter-sm py-gutter-xs rounded-full bg-surface-container-low text-on-surface font-label text-label-sm">Weekly</button>
+                <button type="button" onclick="switchChart(&#39;monthly&#39;, this)" class="chart-tab px-gutter-sm py-gutter-xs rounded-full bg-primary text-on-primary font-label text-label-sm">Monthly</button>
+              </div>
+            </div>
+
+            <!-- Clean CSS Bar Chart -->
+            <div id="chart-bars" class="grid grid-cols-6 gap-gutter-md items-end h-48 pt-gutter-md">
+              <div class="flex flex-col items-center gap-gutter-xs h-full justify-end">
+                <span class="font-label text-label-sm text-on-surface-variant tabular-nums">₹18k</span>
+                <div class="w-full max-w-12 h-24 rounded-t-lg bg-surface-container border border-primary/30"></div>
+                <span class="font-label text-label-sm text-on-surface">Jul</span>
+              </div>
+              <div class="flex flex-col items-center gap-gutter-xs h-full justify-end">
+                <span class="font-label text-label-sm text-on-surface-variant tabular-nums">₹21k</span>
+                <div class="w-full max-w-12 h-28 rounded-t-lg bg-surface-container border border-primary/30"></div>
+                <span class="font-label text-label-sm text-on-surface">Aug</span>
+              </div>
+              <div class="flex flex-col items-center gap-gutter-xs h-full justify-end">
+                <span class="font-label text-label-sm text-on-surface-variant tabular-nums">₹19k</span>
+                <div class="w-full max-w-12 h-24 rounded-t-lg bg-surface-container border border-primary/30"></div>
+                <span class="font-label text-label-sm text-on-surface">Sep</span>
+              </div>
+              <div class="flex flex-col items-center gap-gutter-xs h-full justify-end">
+                <span class="font-label text-label-sm text-on-surface-variant tabular-nums">₹24k</span>
+                <div class="w-full max-w-12 h-32 rounded-t-lg bg-tertiary-container border border-mustard"></div>
+                <span class="font-label text-label-sm text-on-surface">Oct</span>
+              </div>
+              <div class="flex flex-col items-center gap-gutter-xs h-full justify-end">
+                <span class="font-label text-label-sm text-on-surface-variant tabular-nums">₹25k</span>
+                <div class="w-full max-w-12 h-32 rounded-t-lg bg-tertiary-container border border-mustard"></div>
+                <span class="font-label text-label-sm text-on-surface">Nov</span>
+              </div>
+              <div class="flex flex-col items-center gap-gutter-xs h-full justify-end">
+                <span class="font-label text-label-sm text-primary tabular-nums">₹28.4k</span>
+                <div class="w-full max-w-12 h-36 rounded-t-lg bg-primary"></div>
+                <span class="font-label text-label-sm text-primary">Dec</span>
+              </div>
+            </div>
+          </section>
+
+          <!-- 5. RECENT ORDERS (All 6 Order Statuses) -->
+          <section id="recent-orders" class="bg-surface border border-outline-variant rounded-xl p-gutter-lg flex flex-col gap-gutter-md">
+            <div class="flex flex-wrap items-center justify-between gap-gutter-sm border-b border-outline-variant pb-gutter-sm">
+              <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface">Recent Orders</h2>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Illustrative Order Queue</span>
+            </div>
+
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse">
+                <thead>
+                  <tr class="border-b border-outline-variant font-label text-label-sm text-on-surface-variant">
+                    <th class="py-gutter-sm pr-gutter-md">Order ID</th>
+                    <th class="py-gutter-sm pr-gutter-md">Product</th>
+                    <th class="py-gutter-sm pr-gutter-md">Customer</th>
+                    <th class="py-gutter-sm pr-gutter-md">Date</th>
+                    <th class="py-gutter-sm pr-gutter-md">Qty</th>
+                    <th class="py-gutter-sm pr-gutter-md">Amount</th>
+                    <th class="py-gutter-sm pr-gutter-md">Status</th>
+                    <th class="py-gutter-sm">Action</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-outline-variant/60 font-body text-body-md">
+                  <tr>
+                    <td class="py-gutter-sm pr-gutter-md font-label text-label-sm text-primary tabular-nums">#UDY-8504</td>
+                    <td class="py-gutter-sm pr-gutter-md">Traditional Arisa Pitha</td>
+                    <td class="py-gutter-sm pr-gutter-md">Ananya Das</td>
+                    <td class="py-gutter-sm pr-gutter-md tabular-nums">12 Dec</td>
+                    <td class="py-gutter-sm pr-gutter-md tabular-nums">2</td>
+                    <td class="py-gutter-sm pr-gutter-md tabular-nums">₹560</td>
+                    <td class="py-gutter-sm pr-gutter-md"><span class="px-gutter-sm py-gutter-xs rounded-full bg-secondary-container text-on-secondary-container font-label text-label-sm">New</span></td>
+                    <td class="py-gutter-sm"><button type="button" class="px-gutter-sm py-gutter-xs rounded border border-primary text-primary font-label text-label-sm">View Order</button></td>
+                  </tr>
+                  <tr>
+                    <td class="py-gutter-sm pr-gutter-md font-label text-label-sm text-primary tabular-nums">#UDY-8501</td>
+                    <td class="py-gutter-sm pr-gutter-md">Mango Pickle</td>
+                    <td class="py-gutter-sm pr-gutter-md">Bikram Jena</td>
+                    <td class="py-gutter-sm pr-gutter-md tabular-nums">12 Dec</td>
+                    <td class="py-gutter-sm pr-gutter-md tabular-nums">1</td>
+                    <td class="py-gutter-sm pr-gutter-md tabular-nums">₹240</td>
+                    <td class="py-gutter-sm pr-gutter-md"><span class="px-gutter-sm py-gutter-xs rounded-full bg-surface-container text-primary font-label text-label-sm">Accepted</span></td>
+                    <td class="py-gutter-sm"><button type="button" class="px-gutter-sm py-gutter-xs rounded border border-primary text-primary font-label text-label-sm">View Order</button></td>
+                  </tr>
+                  <tr>
+                    <td class="py-gutter-sm pr-gutter-md font-label text-label-sm text-primary tabular-nums">#UDY-8492</td>
+                    <td class="py-gutter-sm pr-gutter-md">Traditional Arisa Pitha</td>
+                    <td class="py-gutter-sm pr-gutter-md">Subhashree Mohanty</td>
+                    <td class="py-gutter-sm pr-gutter-md tabular-nums">11 Dec</td>
+                    <td class="py-gutter-sm pr-gutter-md tabular-nums">2</td>
+                    <td class="py-gutter-sm pr-gutter-md tabular-nums">₹560</td>
+                    <td class="py-gutter-sm pr-gutter-md"><span class="px-gutter-sm py-gutter-xs rounded-full bg-tertiary-container text-on-tertiary-container font-label text-label-sm">Preparing</span></td>
+                    <td class="py-gutter-sm"><button type="button" class="px-gutter-sm py-gutter-xs rounded border border-primary text-primary font-label text-label-sm">View Order</button></td>
+                  </tr>
+                  <tr>
+                    <td class="py-gutter-sm pr-gutter-md font-label text-label-sm text-primary tabular-nums">#UDY-8485</td>
+                    <td class="py-gutter-sm pr-gutter-md">Steamed Manda Pitha</td>
+                    <td class="py-gutter-sm pr-gutter-md">Pravat Nayak</td>
+                    <td class="py-gutter-sm pr-gutter-md tabular-nums">11 Dec</td>
+                    <td class="py-gutter-sm pr-gutter-md tabular-nums">3</td>
+                    <td class="py-gutter-sm pr-gutter-md tabular-nums">₹720</td>
+                    <td class="py-gutter-sm pr-gutter-md"><span class="px-gutter-sm py-gutter-xs rounded-full bg-tertiary-container text-on-tertiary-container font-label text-label-sm">Ready for Pickup</span></td>
+                    <td class="py-gutter-sm"><button type="button" class="px-gutter-sm py-gutter-xs rounded border border-primary text-primary font-label text-label-sm">View Order</button></td>
+                  </tr>
+                  <tr>
+                    <td class="py-gutter-sm pr-gutter-md font-label text-label-sm text-primary tabular-nums">#UDY-8470</td>
+                    <td class="py-gutter-sm pr-gutter-md">Chhena Poda</td>
+                    <td class="py-gutter-sm pr-gutter-md">Ipsita Behera</td>
+                    <td class="py-gutter-sm pr-gutter-md tabular-nums">10 Dec</td>
+                    <td class="py-gutter-sm pr-gutter-md tabular-nums">1</td>
+                    <td class="py-gutter-sm pr-gutter-md tabular-nums">₹340</td>
+                    <td class="py-gutter-sm pr-gutter-md"><span class="px-gutter-sm py-gutter-xs rounded-full bg-primary-container text-on-primary-container font-label text-label-sm">Dispatched</span></td>
+                    <td class="py-gutter-sm"><button type="button" class="px-gutter-sm py-gutter-xs rounded border border-primary text-primary font-label text-label-sm">View Order</button></td>
+                  </tr>
+                  <tr>
+                    <td class="py-gutter-sm pr-gutter-md font-label text-label-sm text-primary tabular-nums">#UDY-8458</td>
+                    <td class="py-gutter-sm pr-gutter-md">Mango Pickle</td>
+                    <td class="py-gutter-sm pr-gutter-md">Debasish Pattnaik</td>
+                    <td class="py-gutter-sm pr-gutter-md tabular-nums">08 Dec</td>
+                    <td class="py-gutter-sm pr-gutter-md tabular-nums">2</td>
+                    <td class="py-gutter-sm pr-gutter-md tabular-nums">₹480</td>
+                    <td class="py-gutter-sm pr-gutter-md"><span class="px-gutter-sm py-gutter-xs rounded-full bg-primary-container text-on-primary-container font-label text-label-sm">Delivered</span></td>
+                    <td class="py-gutter-sm"><button type="button" class="px-gutter-sm py-gutter-xs rounded border border-primary text-primary font-label text-label-sm">View Order</button></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          <!-- 6. BEST-SELLING PRODUCTS -->
+          <section id="best-selling" class="flex flex-col gap-gutter-md">
+            <div class="flex items-center justify-between">
+              <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface">Best-Selling Products</h2>
+              <a href="../explore-marketplace-desktop/ExploreMarketplaceDesktop.html" class="px-gutter-md py-gutter-xs min-h-[40px] inline-flex items-center rounded border border-primary text-primary hover:bg-surface-container font-label text-label-lg">View All Products</a>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-gutter-md items-stretch">
+              <article class="bg-surface border border-outline-variant rounded-xl overflow-hidden flex flex-col justify-between">
+                <img src="https://lh3.googleusercontent.com/aida/ALJJyrCbuBXy9PmMHPGU_ugJU1sS7lUGQ_IyA4JBhdRW86okYyvCzRFd3rT0wPfB7wNc8bdO7ErVoa-MPXp7wodVkPc3pwuoOjWvXZlVKlR9DdgbXLDaLsMhDif5elBZESRTg_0f8bW3SskMO-YobC2tY1oz-G_e8P5lmrALA5IOTqk4gsThcjQsYD38bAlOUE02nYjxg8CBa1IHQLPy6UuKgIy_dUoFEVXDvwY1tzCiKpw5uw9BGQ" alt="Traditional Arisa Pitha" class="w-full h-40 object-cover">
+                <div class="p-gutter-md flex flex-col gap-gutter-xs">
+                  <div class="flex items-center justify-between gap-gutter-sm">
+                    <h3 class="font-title text-title-md text-on-surface">Traditional Arisa Pitha</h3>
+                    <span class="px-gutter-sm py-gutter-xs rounded-full bg-tertiary-container text-on-tertiary-container font-label text-label-sm whitespace-nowrap shrink-0">MTO</span>
+                  </div>
+                  <span class="font-label text-label-sm text-on-surface-variant tabular-nums">142 units sold • ₹39,760 revenue</span>
+                </div>
+              </article>
+
+              <article class="bg-surface border border-outline-variant rounded-xl overflow-hidden flex flex-col justify-between">
+                <img src="https://lh3.googleusercontent.com/aida/ALJJyrDgYGhzpP4mKzgpKSfBGIsghEsenbtA-cQlZR8ghxXQYYwAovjrmVohI6gPSnW4HlmwJP2uloSeAmMahj-uiFgoBoJwF-7K36eWbGtlEEQB9j9cLNYTVGNhgVVVV2Wfnog2Y73O9w8VEXouClPRiHV-Rv_tOQeDQ3ihOnefIhDnWiBvSfb-7IF7HiWFiloN2Q4xHUEmU_TZ5NWr30t2denOzLDula4NdLzW2itvSgJgvpu_NiKYl4w0a67x" alt="Sun-Cured Mango Pickle" class="w-full h-40 object-cover">
+                <div class="p-gutter-md flex flex-col gap-gutter-xs">
+                  <div class="flex items-center justify-between gap-gutter-sm">
+                    <h3 class="font-title text-title-md text-on-surface">Sun-Cured Mango Pickle</h3>
+                    <span class="px-gutter-sm py-gutter-xs rounded-full bg-primary-container text-on-primary-container font-label text-label-sm whitespace-nowrap shrink-0">In-Stock</span>
+                  </div>
+                  <span class="font-label text-label-sm text-on-surface-variant tabular-nums">96 jars sold • ₹23,040 revenue</span>
+                </div>
+              </article>
+
+              <article class="bg-surface border border-outline-variant rounded-xl overflow-hidden flex flex-col justify-between">
+                <img src="https://lh3.googleusercontent.com/aida/ALJJyrCdaMn0fwf_O8KDhIw5UJMXhZR2ew2fqwtYxEOFzYJMzt0_6qxVbjgHAdakhLU5TNC_LUYp0HDooGWaig6FytY13xRuixVqEMwJamziuo1ZLmP4CvozmlsWldkYG_4h3eVQ-Ab99WPGNxV7uk05LgbE7CJQPrz_2AE5XZrhYrrI7MgDVphD0gmrljpNUnhnKgHzSB7rNG2OXK5MPrCeBu9yY2M7F8pLEAEPGsFig8TydSI8iA" alt="Steamed Manda Pitha" class="w-full h-40 object-cover">
+                <div class="p-gutter-md flex flex-col gap-gutter-xs">
+                  <div class="flex items-center justify-between gap-gutter-sm">
+                    <h3 class="font-title text-title-md text-on-surface">Steamed Manda Pitha</h3>
+                    <span class="px-gutter-sm py-gutter-xs rounded-full bg-tertiary-container text-on-tertiary-container font-label text-label-sm whitespace-nowrap shrink-0">MTO</span>
+                  </div>
+                  <span class="font-label text-label-sm text-on-surface-variant tabular-nums">74 packs sold • ₹17,760 revenue</span>
+                </div>
+              </article>
+            </div>
+          </section>
+
+          <!-- 7. BUSINESS INSIGHTS, EARNINGS OVERVIEW & NOTIFICATIONS -->
+          <section class="grid grid-cols-1 lg:grid-cols-3 gap-gutter-md items-stretch">
+            <!-- Business Insights -->
+            <div id="insights-panel" class="bg-surface border border-outline-variant rounded-xl p-gutter-lg flex flex-col gap-gutter-sm">
+              <h2 data-design-text-token="title-lg" class="font-headline text-title-lg text-on-surface border-b border-outline-variant pb-gutter-xs">Business Insights</h2>
+              <p class="font-body text-body-md text-secondary">• Low-stock alert: Mango Pickle (4 jars left)</p>
+              <p class="font-body text-body-md text-on-surface">• Pending reminder: 2 Arisa Pitha batches due today</p>
+              <p class="font-body text-body-md text-primary">• Top product: Arisa Pitha (4.9 ★ feedback)</p>
+              <p class="font-body text-body-md text-on-surface-variant">• Suggestion: Add 1 kg festival gift box for Makar Sankranti</p>
+            </div>
+
+            <!-- Earnings Overview -->
+            <div id="earnings-panel" class="bg-surface-container-low border border-outline-variant rounded-xl p-gutter-lg flex flex-col justify-between gap-gutter-sm">
+              <div class="flex flex-col gap-gutter-xs">
+                <h2 data-design-text-token="title-lg" class="font-headline text-title-lg text-on-surface border-b border-outline-variant pb-gutter-xs">Earnings Overview</h2>
+                <div class="flex justify-between"><span class="font-body text-body-md text-on-surface-variant">Total Earnings</span><span class="font-title text-title-md text-primary tabular-nums">₹1,48,650</span></div>
+                <div class="flex justify-between"><span class="font-body text-body-md text-on-surface-variant">Pending Payments</span><span class="font-title text-title-md text-secondary tabular-nums">₹4,280</span></div>
+                <div class="flex justify-between"><span class="font-body text-body-md text-on-surface-variant">Completed Payouts</span><span class="font-title text-title-md text-on-surface tabular-nums">₹1,44,370</span></div>
+              </div>
+              <div class="pt-gutter-xs border-t border-outline-variant text-label-sm font-label text-on-surface-variant">
+                Recent: ₹6,450 settled on 09 Dec (Illustrative)
+              </div>
+            </div>
+
+            <!-- Notifications -->
+            <div id="notifications-panel" class="bg-surface border border-outline-variant rounded-xl p-gutter-lg flex flex-col gap-gutter-xs">
+              <h2 data-design-text-token="title-lg" class="font-headline text-title-lg text-on-surface border-b border-outline-variant pb-gutter-xs">Notifications</h2>
+              <p class="font-body text-body-md text-on-surface">• New order #UDY-8504 from Ananya Das</p>
+              <p class="font-body text-body-md text-on-surface-variant">• Order #UDY-8501 accepted by kitchen</p>
+              <p class="font-body text-body-md text-on-surface-variant">• Stock alert: 4 Mango Pickle jars left</p>
+              <p class="font-body text-body-md text-primary">• Payout ₹6,450 settled (Illustrative)</p>
+              <p class="font-body text-body-md text-on-surface-variant">• New 5★ review on Arisa Pitha</p>
+            </div>
+          </section>
+
+        </div>
+      </div>
+    </main>
+
+    <!-- Seller Dashboard Footer -->
+    <footer id="footer" class="bg-surface-container-low border-t border-outline-variant py-section">
+      <div class="max-w-7xl mx-auto px-gutter-lg grid grid-cols-1 md:grid-cols-4 gap-gutter-xl">
+        <div class="flex flex-col gap-gutter-sm">
+          <span data-design-text-token="title-lg" class="font-headline text-title-lg text-primary">UDYAMINI</span>
+          <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">Empowering Women, Celebrating Odisha.</p>
+          <p lang="or" data-design-text-token="odia-body" class="text-odia-body text-primary">ମହିଳା ସଶକ୍ତିକରଣ, ଓଡ଼ିଶାର ଗୌରବ।</p>
+        </div>
+        <div class="flex flex-col gap-gutter-sm">
+          <span data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Seller Hub</span>
+          <a href="#best-selling" data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">Manage Products</a>
+          <a href="#recent-orders" data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">Order Queue</a>
+          <a href="#earnings-panel" data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">Payouts &amp; Earnings</a>
+        </div>
+        <div class="flex flex-col gap-gutter-sm">
+          <span data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Support</span>
+          <a href="#ai-saathi" data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">Business Saathi AI</a>
+          <a href="#footer" data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">Seller Helpdesk</a>
+          <a href="#footer" data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">Privacy policy</a>
+        </div>
+        <div class="flex flex-col gap-gutter-sm">
+          <span data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Connect</span>
+          <div class="flex items-center gap-gutter-md">
+            <a href="#footer" data-design-text-token="label-lg" class="font-label text-label-lg text-primary">Instagram</a>
+            <a href="#footer" data-design-text-token="label-lg" class="font-label text-label-lg text-primary">Facebook</a>
+            <a href="#footer" data-design-text-token="label-lg" class="font-label text-label-lg text-primary">YouTube</a>
+          </div>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Bhubaneswar, Odisha • India</span>
+        </div>
+      </div>
+    </footer>
+
+  </div>
+
+  <script>
+    const translations = {
+      en: {
+        seller_hub_label: "SHG Seller Hub • Odisha",
+        view_store: "View My Store",
+        welcome_heading: "Namaskar! Welcome to Your Business Dashboard.",
+        saathi_title: "Your Business Saathi",
+        saathi_desc: "Get help with product descriptions, pricing guidance, sales insights and business management in Odia or English.",
+        open_ai: "Open AI Assistant"
+      },
+      or: {
+        seller_hub_label: "SHG ବିକ୍ରେତା କେନ୍ଦ୍ର • ଓଡ଼ିଶା",
+        view_store: "ମୋ ଦୋକାନ ଦେଖନ୍ତୁ",
+        welcome_heading: "ନମସ୍କାର! ଆପଣଙ୍କ ବ୍ୟବସାୟ ଡ୍ୟାଶବୋର୍ଡକୁ ସ୍ୱାଗତ।",
+        saathi_title: "ଆପଣଙ୍କ ବିଜନେସ୍ ସାଥୀ",
+        saathi_desc: "ଓଡ଼ିଆ କିମ୍ବା ଇଂରାଜୀରେ ଉତ୍ପାଦ ବିବରଣୀ, ମୂଲ୍ୟ ନିର୍ଦ୍ଧାରଣ ଏବଂ ବିକ୍ରୟ ସହାୟତା ପାଆନ୍ତୁ।",
+        open_ai: "AI ସହାୟକ ଖୋଲନ୍ତୁ"
+      }
+    };
+
+    function setLanguage(lang) {
+      const dict = translations[lang] || translations.en;
+      document.documentElement.lang = lang;
+      document.querySelectorAll('[data-i18n]').forEach((el) => {
+        const key = el.getAttribute('data-i18n');
+        if (dict[key]) {
+          el.textContent = dict[key];
+          if (lang === 'or') el.setAttribute('lang', 'or');
+          else el.removeAttribute('lang');
+        }
+      });
+      const btnEn = document.getElementById('lang-en');
+      const btnOr = document.getElementById('lang-or');
+      if (lang === 'or') {
+        btnOr.classList.add('bg-primary', 'text-on-primary');
+        btnOr.classList.remove('text-on-surface');
+        btnEn.classList.remove('bg-primary', 'text-on-primary');
+        btnEn.classList.add('text-on-surface');
+      } else {
+        btnEn.classList.add('bg-primary', 'text-on-primary');
+        btnEn.classList.remove('text-on-surface');
+        btnOr.classList.remove('bg-primary', 'text-on-primary');
+        btnOr.classList.add('text-on-surface');
+      }
+    }
+
+    function showQuickToast(msg) {
+      const el = document.getElementById('quick-toast');
+      el.textContent = msg;
+      el.hidden = false;
+    }
+
+    function openAiAssistant() {
+      showQuickToast('Your Business Saathi is ready in Odia or English — ask about pricing, festival packs, or product descriptions.');
+    }
+
+    function switchChart(mode, btn) {
+      document.querySelectorAll('.chart-tab').forEach((b) => {
+        b.className = 'chart-tab px-gutter-sm py-gutter-xs rounded-full bg-surface-container-low text-on-surface font-label text-label-sm';
+      });
+      btn.className = 'chart-tab px-gutter-sm py-gutter-xs rounded-full bg-primary text-on-primary font-label text-label-sm';
+    }
+  </script>
+
+
+</body></html>
