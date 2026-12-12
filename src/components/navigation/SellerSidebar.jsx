@@ -11,10 +11,13 @@ import {
   ReceiptText,
   Settings,
   Sparkles,
+  Tag,
+  TrendingUp,
   Truck,
   UserPlus,
   Users,
   Wallet,
+  Wand2,
 } from 'lucide-react'
 import { SELLER_SIDEBAR_LINKS } from '../../data/navigation'
 import { readSavedShgApplications, readSellerOrders } from '../../data/sellerDashboardData'
@@ -39,6 +42,9 @@ const ICON_MAP = {
   Settings,
   Bell,
   HelpCircle,
+  TrendingUp,
+  Wand2,
+  Tag,
 }
 
 /**
@@ -142,7 +148,7 @@ export function SellerSidebarContent({ onNavigate }) {
             <NavLink
               key={item.to}
               to={item.to}
-              end={item.to === '/seller/products'}
+              end={item.to === '/seller/products' || item.to === '/seller/instant-studio'}
               onClick={onNavigate}
               className={({ isActive }) =>
                 `flex items-center justify-between gap-gutter-sm px-gutter-md py-gutter-xs min-h-[40px] rounded font-label text-label-lg transition-colors duration-state-change ${

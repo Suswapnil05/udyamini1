@@ -32,10 +32,32 @@ export const SUGGESTED_SAATHI_QUESTIONS = [
     categoryKey: 'bs_cat_odisha',
     questionKey: 'bs_sq_odisha',
   },
+  {
+    id: 'raja_prep',
+    categoryKey: 'bs_cat_demand',
+    questionKey: 'bs_sq_raja_prep',
+  },
+  {
+    id: 'rice_flour',
+    categoryKey: 'bs_cat_demand',
+    questionKey: 'bs_sq_rice_flour',
+  },
+  {
+    id: 'price_risk',
+    categoryKey: 'bs_cat_demand',
+    questionKey: 'bs_sq_price_risk',
+  },
 ]
 
 function detectIntent(prompt) {
   const q = String(prompt || '').toLowerCase()
+  if (
+    /raja|rath|nuakhai|what should i prepare|how much.*purchase|rice flour|higher demand|maintain|ingredient.*price|procure|ରଜ|ରଥଯାତ୍ରା|ନୂଆଖାଇ|ଚାଉଳ ଚୂନା|କଞ୍ଚାମାଲ/.test(
+      q
+    )
+  ) {
+    return 'demand'
+  }
   if (/pric|cost|margin|sell.*price|ଦାମ୍|ମୂଲ୍ୟ|ଲାଭ/.test(q)) return 'pricing'
   if (/whatsapp|instagram|facebook|caption|promot|market|ଆକର୍ଷଣୀୟ ପୋଷ୍ଟ|ପ୍ରଚାର|ହ୍ୱାଟ୍ସଆପ୍/.test(q)) return 'marketing'
   if (/descript|arisa|pitha.*write|title|ବିବରଣୀ|ଆରିସା/.test(q)) return 'description'
@@ -133,6 +155,91 @@ export async function deleteSaathiThreadInSupabase(threadId) {
   await supabase.from('business_saathi_threads').delete().eq('id', threadId)
 }
 
+function buildDemandAdvisoryReply({ prompt, language, sellerContext, headerPrefix }) {
+  const ds = sellerContext?.demandSummary
+  if (!ds || !ds.festival) {
+    return {
+      ok: true,
+      isDemoResponse: true,
+      liveAiConnected: false,
+      intent: 'demand',
+      text:
+        language === 'or'
+          ? `${headerPrefix}\n\n[ଗଣନା ତଥ୍ୟ]: ବର୍ତ୍ତମାନ କୌଣସି ପର୍ବ ପୂର୍ବାନୁମାନ ରେକର୍ଡ ମିଳିନାହିଁ। ଦୟାକରି ପ୍ରଥମେ "Predictive Demand Engine" ପୃଷ୍ଠାରେ ଆପଣଙ୍କ ଉତ୍ପାଦ ଓ ରେସିପି BOM ସେଟ୍ କରନ୍ତୁ।`
+          : `${headerPrefix}\n\n[Calculated Records]: No festival forecast or BOM records are loaded yet for this SHG. Open the Predictive Demand Engine page to configure your product recipes and recalculate the festival forecast.`,
+    }
+  }
+
+  const festName = language === 'or' ? ds.festival.nameOr || ds.festival.nameEn : ds.festival.nameEn
+  const topProducts = (ds.topForecasts || [])
+    .slice(0, 4)
+    .map(
+      (f) =>
+        `• ${language === 'or' && f.productNameOr ? f.productNameOr : f.productName}: ${f.expectedDemandUnits} units demand, produce ${f.expectedUnitsToProduce} units (${f.confidenceLevel})`
+    )
+    .join('\n')
+
+  const materialsList = (ds.materialRequirements || [])
+    .slice(0, 5)
+    .map(
+      (m) =>
+        `• ${m.ingredientName}: Req ${m.totalRequired} ${m.unit} | Stock ${m.availableStock} ${m.unit} | To procure ${m.toProcure} ${m.unit}`
+    )
+    .join('\n')
+
+  const alertsList = (ds.alerts || [])
+    .slice(0, 3)
+    .map((a) => `• ${language === 'or' ? a.titleOr : a.titleEn}`)
+    .join('\n')
+
+  const qLower = String(prompt || '').toLowerCase()
+  const mentionsPriceIncrease = /price.*increase|inflation|cost|ଦର/.test(qLower)
+
+  if (language === 'or') {
+    return {
+      ok: true,
+      isDemoResponse: true,
+      liveAiConnected: false,
+      intent: 'demand',
+      text:
+        `${headerPrefix}\n\n` +
+        `[ଗଣନା ହୋଇଥିବା ପୂର୍ବାନୁମାନ ଓ ଷ୍ଟକ୍ ତଥ୍ୟ — ${festName} (${ds.festival.festivalDate})]\n` +
+        `${topProducts || '• କୌଣସି ଉତ୍ପାଦ ପୂର୍ବାନୁମାନ ନାହିଁ'}\n\n` +
+        `[କଞ୍ଚାମାଲ BOM ଓ କ୍ରୟ ଆବଶ୍ୟକତା]\n` +
+        `${materialsList || '• କୌଣସି ରେସିପି BOM ଯୋଡ଼ାଯାଇନାହିଁ'}\n\n` +
+        `[ସତର୍କ ସୂଚନା]\n${alertsList || '• କୌଣସି ଜରୁରୀ ସତର୍କତା ନାହିଁ'}\n\n` +
+        `[AI ପରାମର୍ଶ (ଅନୁମାନିକ)]\n` +
+        `• ପର୍ବର ୧୪ ଦିନ ପୂର୍ବରୁ ଆବଶ୍ୟକ କଞ୍ଚାମାଲ କିଣିଲେ ଶେଷ ମୁହୂର୍ତ୍ତର ଦର ବୃଦ୍ଧି ବିପଦ କମିବ।` +
+        (mentionsPriceIncrease
+          ? `\n• ଯଦି କଞ୍ଚାମାଲ ଦର ୧୦–୧୫% ବଢ଼େ, Smart Pricing Calculator ରେ ନୂଆ ବିକ୍ରୟ ମାର୍ଜିନ୍ ଯାଞ୍ଚ କରନ୍ତୁ।`
+          : ''),
+    }
+  }
+
+  return {
+    ok: true,
+    isDemoResponse: true,
+    liveAiConnected: false,
+    intent: 'demand',
+    text:
+      `${headerPrefix}\n\n` +
+      `[Calculated Forecast & Inventory Records — ${festName} (${ds.festival.festivalDate})]\n` +
+      `${topProducts || '• No product forecasts generated yet.'}\n\n` +
+      `[Calculated Raw Material BOM & Procurement]\n` +
+      `${materialsList || '• No recipe BOM ingredients configured yet.'}\n\n` +
+      `[Recorded Price & Stock Alerts]\n${alertsList || '• No urgent alerts recorded.'}\n\n` +
+      `[AI Advisory Suggestions — Planning Guidance Only]\n` +
+      `• Prioritize festival-matched Made-to-Order items (${(ds.topForecasts || [])
+        .filter((f) => f.isFestivalPriority)
+        .map((f) => f.productName)
+        .slice(0, 3)
+        .join(', ') || 'priority foods'}) during peak window ${ds.peakWindow || ''}.\n` +
+      (mentionsPriceIncrease
+        ? `• If supplier quotes rise 10–15%, verify your per-unit cost and suggested margin in the Smart Pricing Calculator before bulk purchasing.`
+        : `• Lock supplier quotations early for shortage items above so seasonal demand spikes do not delay dispatch.`),
+  }
+}
+
 function buildPrototypeFallbackReply({ prompt, language, sellerContext, pricingEstimate, fallbackReason = '' }) {
   const intent = detectIntent(prompt)
   const ctx = sellerContext || {}
@@ -143,6 +250,10 @@ function buildPrototypeFallbackReply({ prompt, language, sellerContext, pricingE
     language === 'or'
       ? `[ପ୍ରୋଟୋଟାଇପ୍ ଡେମୋ ଉତ୍ତର — ଲାଇଭ୍ AI (${fallbackReason || 'GEMINI_API_KEY ସଂଯୁକ୍ତ ନାହିଁ'})]`
       : `[Prototype Fallback — Live AI (${fallbackReason || 'GEMINI_API_KEY not configured in Edge Function secrets'})]`
+
+  if (intent === 'demand') {
+    return buildDemandAdvisoryReply({ prompt, language, sellerContext, headerPrefix })
+  }
 
   if (intent === 'pricing' && pricingEstimate) {
     if (language === 'or') {
@@ -239,7 +350,13 @@ export async function askBusinessSaathi({
   if (isSupabaseConfigured && supabase && shgId) {
     try {
       const { data, error } = await supabase.functions.invoke('business-saathi-chat', {
-        body: { prompt, language, mode, shgId },
+        body: {
+          prompt,
+          language,
+          mode,
+          shgId,
+          demandSummary: sellerContext?.demandSummary || null,
+        },
       })
 
       if (!error && data?.ok && data?.replyText) {
