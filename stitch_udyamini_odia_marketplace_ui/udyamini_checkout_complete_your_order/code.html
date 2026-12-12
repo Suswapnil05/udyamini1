@@ -1,0 +1,507 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Complete Your Order — Checkout | UDYAMINI</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'warm-cream': '#FAF8F2',
+        'forest-green': '#234B38',
+        'terracotta': '#B96F50',
+        'mustard': '#D5AD61',
+        'dark-charcoal': '#292B27',
+        'primary': '#234B38',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#CEFBE0',
+        'on-primary-container': '#002113',
+        'secondary': '#8E4D30',
+        'on-secondary': '#FFFFFF',
+        'secondary-container': '#FFDBCE',
+        'on-secondary-container': '#370E00',
+        'tertiary': '#785915',
+        'on-tertiary': '#FFFFFF',
+        'tertiary-container': '#FFEFD7',
+        'on-tertiary-container': '#271900',
+        'surface': '#FAF8F2',
+        'surface-container-low': '#F1F1EB',
+        'surface-container': '#EBF3EB',
+        'surface-container-highest': '#E3E3DD',
+        'on-surface': '#292B27',
+        'on-surface-variant': '#464743',
+        'outline': '#717973',
+        'outline-variant': '#C1C8C2',
+        'error': '#BA1A1A',
+        'on-error': '#FFFFFF',
+        'success': '#264E3B',
+        'on-success': '#FFFFFF',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '48px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Crimson Pro"', 'sans-serif'],
+        'headline': ['"Crimson Pro"', 'sans-serif'],
+        'title': ['"Recursive"', 'sans-serif'],
+        'body': ['"Recursive"', 'sans-serif'],
+        'label': ['"Recursive"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['52px', { lineHeight: '58px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'headline-md': ['26px', { lineHeight: '32px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-lg': ['20px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'body-lg': ['17px', { lineHeight: '27px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['15px', { lineHeight: '23px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.15px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.25px', fontWeight: '500' }],
+        'odia-headline': ['28px', { lineHeight: '38px', letterSpacing: '0px', fontWeight: '600' }],
+        'odia-body': ['15px', { lineHeight: '25px', letterSpacing: '0px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '250ms',
+        'surface-exit': '180ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Crimson+Pro:ital,wght@0,500;0,600;0,700;1,500&amp;family=Noto+Sans+Oriya:wght@400;500;600;700&amp;family=Recursive:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+    [lang="or"] { font-family: 'Noto Sans Oriya', 'Recursive', sans-serif !important; }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased">
+  <div class="min-h-[1024px] flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Top Navigation Bar (Exact Shell Parity) -->
+    <header class="sticky top-0 z-30 bg-surface border-b border-outline-variant">
+      <div class="max-w-7xl mx-auto px-gutter-lg py-gutter-sm flex items-center justify-between gap-gutter-md">
+        <a href="../marketplace-home-desktop/MarketplaceHomeDesktop.html" class="flex items-center gap-gutter-sm shrink-0">
+          <span class="inline-flex items-center justify-center w-9 h-9 rounded-full bg-primary text-on-primary">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">spa</span>
+          </span>
+          <div class="flex flex-col">
+            <span data-design-text-token="title-lg" class="font-headline text-title-lg text-primary tracking-tight leading-none">UDYAMINI</span>
+            <span data-i18n="tagline_short" data-design-text-token="label-sm" class="font-label text-label-sm text-secondary">Odisha SHG Marketplace</span>
+          </div>
+        </a>
+
+        <nav aria-label="Primary navigation" class="hidden xl:flex items-center gap-gutter-md shrink-0">
+          <a href="../marketplace-home-desktop/MarketplaceHomeDesktop.html" data-i18n="nav_home" data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface hover:text-primary transition-colors duration-state-change">Home</a>
+          <a href="../odia-kitchen-desktop/OurOdiaKitchenDesktop.html" data-i18n="nav_kitchen" data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface hover:text-primary transition-colors duration-state-change">Our Odia Kitchen</a>
+          <a href="../explore-marketplace-desktop/ExploreMarketplaceDesktop.html" data-i18n="nav_shop" data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface hover:text-primary transition-colors duration-state-change">Shop</a>
+          <a href="#footer" data-i18n="nav_about" data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface hover:text-primary transition-colors duration-state-change">About Us</a>
+          <a href="../explore-marketplace-desktop/ExploreMarketplaceDesktop.html#makers" data-i18n="nav_shgs" data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface hover:text-primary transition-colors duration-state-change">Our SHGs</a>
+        </nav>
+
+        <div class="flex items-center gap-gutter-sm shrink-0">
+          <div role="group" aria-label="Language switcher" class="inline-flex items-center rounded-full border border-outline-variant bg-surface-container-low p-gutter-xs">
+            <button id="lang-en" type="button" onclick="setLanguage(&#39;en&#39;)" class="px-gutter-sm py-gutter-xs rounded-full bg-primary text-on-primary font-label text-label-sm">
+              <span data-design-text-token="label-sm">EN</span>
+            </button>
+            <button id="lang-or" type="button" onclick="setLanguage(&#39;or&#39;)" lang="or" class="px-gutter-sm py-gutter-xs rounded-full text-on-surface font-label text-label-sm">
+              <span data-design-text-token="label-sm">ଓଡ଼ିଆ</span>
+            </button>
+          </div>
+
+          <a href="../shopping-cart-desktop/ShoppingCartDesktop.html" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs min-h-[40px] rounded border border-outline-variant bg-surface text-on-surface hover:bg-surface-container-low font-label text-label-lg">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">shopping_cart</span>
+            <span data-design-text-token="label-lg" class="hidden sm:inline">Back to Bag</span>
+          </a>
+        </div>
+      </div>
+    </header>
+
+    <main class="flex-1">
+      <!-- Checkout Stepper & Page Title -->
+      <section class="max-w-7xl mx-auto px-gutter-lg pt-gutter-lg pb-gutter-md border-b border-outline-variant flex flex-col gap-gutter-md">
+        <nav aria-label="Checkout progress">
+          <ol class="flex flex-wrap items-center gap-gutter-sm font-label text-label-lg">
+            <li class="inline-flex items-center gap-gutter-xs text-primary">
+              <span class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-primary text-on-primary font-label text-label-sm tabular-nums">1</span>
+              <span data-design-text-token="label-lg">Checkout</span>
+            </li>
+            <li aria-hidden="true" class="text-outline"><span class="material-symbols-outlined text-[18px]">chevron_right</span></li>
+            <li class="inline-flex items-center gap-gutter-xs text-on-surface-variant">
+              <a href="../payment-desktop/PaymentDesktop.html" class="inline-flex items-center gap-gutter-xs hover:text-primary">
+                <span class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-surface-container-highest text-on-surface font-label text-label-sm tabular-nums">2</span>
+                <span data-design-text-token="label-lg">Payment</span>
+              </a>
+            </li>
+            <li aria-hidden="true" class="text-outline"><span class="material-symbols-outlined text-[18px]">chevron_right</span></li>
+            <li class="inline-flex items-center gap-gutter-xs text-on-surface-variant">
+              <span class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-surface-container-highest text-on-surface font-label text-label-sm tabular-nums">3</span>
+              <span data-design-text-token="label-lg">Order Confirmation</span>
+            </li>
+          </ol>
+        </nav>
+
+        <div class="flex flex-col gap-gutter-xs">
+          <h1 data-i18n="page_title" data-design-text-token="display-lg" class="font-display text-display-lg text-on-surface">Complete Your Order</h1>
+          <p data-i18n="page_subtitle" data-design-text-token="body-lg" class="font-body text-body-lg text-on-surface-variant">Enter your contact details and Odisha delivery address to continue to payment.</p>
+        </div>
+      </section>
+
+      <!-- Main Multi-Section Checkout Grid -->
+      <section class="max-w-7xl mx-auto px-gutter-lg py-section">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-start">
+
+          <!-- Left 8 Columns: Sections A, B, C -->
+          <div class="lg:col-span-8 flex flex-col gap-gutter-xl">
+
+            <!-- SECTION A: CUSTOMER INFORMATION -->
+            <div class="bg-surface border border-outline-variant rounded-xl p-gutter-lg flex flex-col gap-gutter-md">
+              <div class="flex items-center justify-between border-b border-outline-variant pb-gutter-sm">
+                <h2 data-i18n="sec_customer" data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface">A. Customer Information</h2>
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-primary">Required for order updates</span>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md">
+                <div class="sm:col-span-2 flex flex-col gap-gutter-xs">
+                  <label for="cust-name" data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">Full Name</label>
+                  <input id="cust-name" type="text" value="Subhashree Mohanty" required class="rounded-lg border border-outline-variant bg-surface-container-low px-gutter-md py-gutter-sm text-body-md text-on-surface focus:border-primary focus:ring-0">
+                </div>
+
+                <div class="flex flex-col gap-gutter-xs">
+                  <label for="cust-mobile" data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">Mobile Number</label>
+                  <input id="cust-mobile" type="tel" value="+91 94370 12345" required class="rounded-lg border border-outline-variant bg-surface-container-low px-gutter-md py-gutter-sm text-body-md text-on-surface tabular-nums focus:border-primary focus:ring-0">
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm text-primary">10-digit Indian mobile number verified</span>
+                </div>
+
+                <div class="flex flex-col gap-gutter-xs">
+                  <label for="cust-email" data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">Email Address</label>
+                  <input id="cust-email" type="email" value="subhashree.m@example.in" required class="rounded-lg border border-outline-variant bg-surface-container-low px-gutter-md py-gutter-sm text-body-md text-on-surface focus:border-primary focus:ring-0">
+                </div>
+              </div>
+            </div>
+
+            <!-- SECTION B: DELIVERY ADDRESS -->
+            <div class="bg-surface border border-outline-variant rounded-xl p-gutter-lg flex flex-col gap-gutter-md">
+              <div class="flex flex-wrap items-center justify-between gap-gutter-sm border-b border-outline-variant pb-gutter-sm">
+                <h2 data-i18n="sec_address" data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface">B. Delivery Address</h2>
+                <button type="button" onclick="resetAddressForm()" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded border border-primary text-primary hover:bg-surface-container font-label text-label-sm">
+                  <span class="material-symbols-outlined text-[16px]" aria-hidden="true">add</span>
+                  <span data-design-text-token="label-sm">Add New Address</span>
+                </button>
+              </div>
+
+              <!-- Saved Address Quick Select -->
+              <div class="bg-surface-container border border-primary/30 rounded-xl p-gutter-md flex items-start justify-between gap-gutter-sm">
+                <div class="flex items-start gap-gutter-sm">
+                  <span class="material-symbols-outlined text-[20px] text-primary shrink-0" aria-hidden="true">home_pin</span>
+                  <div class="flex flex-col gap-gutter-xs">
+                    <span data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Saved Home Address — Bhubaneswar</span>
+                    <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">Plot 42, Saheed Nagar, Bhubaneswar, Khordha, Odisha — 751007</span>
+                  </div>
+                </div>
+                <span data-design-text-token="label-sm" class="px-gutter-sm py-gutter-xs rounded-full bg-primary-container text-on-primary-container font-label text-label-sm shrink-0">Selected</span>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md">
+                <div class="flex flex-col gap-gutter-xs">
+                  <label for="addr-house" data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">House / Flat Number</label>
+                  <input id="addr-house" type="text" value="Plot 42, 2nd Floor" required class="rounded-lg border border-outline-variant bg-surface-container-low px-gutter-md py-gutter-sm text-body-md text-on-surface focus:border-primary focus:ring-0">
+                </div>
+
+                <div class="flex flex-col gap-gutter-xs">
+                  <label for="addr-street" data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">Street or Locality</label>
+                  <input id="addr-street" type="text" value="Saheed Nagar, Janpath Road" required class="rounded-lg border border-outline-variant bg-surface-container-low px-gutter-md py-gutter-sm text-body-md text-on-surface focus:border-primary focus:ring-0">
+                </div>
+
+                <div class="flex flex-col gap-gutter-xs">
+                  <label for="addr-city" data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">Village / City</label>
+                  <input id="addr-city" type="text" value="Bhubaneswar" required class="rounded-lg border border-outline-variant bg-surface-container-low px-gutter-md py-gutter-sm text-body-md text-on-surface focus:border-primary focus:ring-0">
+                </div>
+
+                <div class="flex flex-col gap-gutter-xs">
+                  <label for="addr-district" data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">District</label>
+                  <select id="addr-district" class="rounded-lg border border-outline-variant bg-surface-container-low px-gutter-md py-gutter-sm text-body-md text-on-surface focus:border-primary focus:ring-0">
+                    <option selected>Khordha</option>
+                    <option>Puri</option>
+                    <option>Cuttack</option>
+                    <option>Sambalpur</option>
+                    <option>Balasore</option>
+                    <option>Ganjam</option>
+                    <option>Mayurbhanj</option>
+                    <option>Koraput</option>
+                  </select>
+                </div>
+
+                <div class="flex flex-col gap-gutter-xs">
+                  <label for="addr-state" data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">State</label>
+                  <input id="addr-state" type="text" value="Odisha" required class="rounded-lg border border-outline-variant bg-surface-container-low px-gutter-md py-gutter-sm text-body-md text-on-surface focus:border-primary focus:ring-0">
+                </div>
+
+                <div class="flex flex-col gap-gutter-xs">
+                  <label for="addr-pin" data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">PIN Code</label>
+                  <input id="addr-pin" type="text" value="751007" maxlength="6" required class="rounded-lg border border-outline-variant bg-surface-container-low px-gutter-md py-gutter-sm text-body-md text-on-surface tabular-nums focus:border-primary focus:ring-0">
+                </div>
+
+                <div class="sm:col-span-2 flex flex-col gap-gutter-xs">
+                  <label for="addr-landmark" data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">Landmark (Optional)</label>
+                  <input id="addr-landmark" type="text" value="Near Maharshi College Park" class="rounded-lg border border-outline-variant bg-surface-container-low px-gutter-md py-gutter-sm text-body-md text-on-surface focus:border-primary focus:ring-0">
+                </div>
+              </div>
+
+              <label class="inline-flex items-center gap-gutter-sm pt-gutter-xs cursor-pointer">
+                <input type="checkbox" checked class="rounded border-outline text-primary focus:ring-primary">
+                <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface">Save this address for future UDYAMINI orders</span>
+              </label>
+            </div>
+
+            <!-- SECTION C: DELIVERY INFORMATION -->
+            <div class="bg-surface border border-outline-variant rounded-xl p-gutter-lg flex flex-col gap-gutter-md">
+              <div class="flex flex-col gap-gutter-xs border-b border-outline-variant pb-gutter-sm">
+                <h2 data-i18n="sec_delivery" data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface">C. Delivery Information</h2>
+                <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">
+                  Note: Products crafted by different Odisha SHGs are prepared in their respective district workshops and may arrive in separate deliveries.
+                </p>
+              </div>
+
+              <div class="flex flex-col gap-gutter-sm">
+                <!-- Delivery Group 1 -->
+                <div class="bg-surface-container-low border border-outline-variant rounded-xl p-gutter-md flex flex-col sm:flex-row sm:items-center justify-between gap-gutter-sm">
+                  <div class="flex items-center gap-gutter-sm">
+                    <img src="https://lh3.googleusercontent.com/aida/ALJJyrCbuBXy9PmMHPGU_ugJU1sS7lUGQ_IyA4JBhdRW86okYyvCzRFd3rT0wPfB7wNc8bdO7ErVoa-MPXp7wodVkPc3pwuoOjWvXZlVKlR9DdgbXLDaLsMhDif5elBZESRTg_0f8bW3SskMO-YobC2tY1oz-G_e8P5lmrALA5IOTqk4gsThcjQsYD38bAlOUE02nYjxg8CBa1IHQLPy6UuKgIy_dUoFEVXDvwY1tzCiKpw5uw9BGQ" alt="Traditional Arisa Pitha" class="w-14 h-14 rounded-lg object-cover border border-outline-variant shrink-0">
+                    <div class="flex flex-col gap-gutter-xs">
+                      <span data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Traditional Arisa Pitha (×2)</span>
+                      <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Maa Tarini SHG • Puri District</span>
+                    </div>
+                  </div>
+                  <div class="flex flex-col sm:items-end gap-gutter-xs">
+                    <span data-design-text-token="label-sm" class="px-gutter-sm py-gutter-xs rounded-full bg-tertiary-container text-on-tertiary-container border border-mustard font-label text-label-sm">Made-to-Order • Prep: 24–36 hrs</span>
+                    <span data-design-text-token="label-sm" class="font-label text-label-sm text-primary">Est. Delivery: 3–5 days</span>
+                  </div>
+                </div>
+
+                <!-- Delivery Group 2 -->
+                <div class="bg-surface-container-low border border-outline-variant rounded-xl p-gutter-md flex flex-col sm:flex-row sm:items-center justify-between gap-gutter-sm">
+                  <div class="flex items-center gap-gutter-sm">
+                    <img src="https://lh3.googleusercontent.com/aida/ALJJyrDgYGhzpP4mKzgpKSfBGIsghEsenbtA-cQlZR8ghxXQYYwAovjrmVohI6gPSnW4HlmwJP2uloSeAmMahj-uiFgoBoJwF-7K36eWbGtlEEQB9j9cLNYTVGNhgVVVV2Wfnog2Y73O9w8VEXouClPRiHV-Rv_tOQeDQ3ihOnefIhDnWiBvSfb-7IF7HiWFiloN2Q4xHUEmU_TZ5NWr30t2denOzLDula4NdLzW2itvSgJgvpu_NiKYl4w0a67x" alt="Homemade Mango Pickle" class="w-14 h-14 rounded-lg object-cover border border-outline-variant shrink-0">
+                    <div class="flex flex-col gap-gutter-xs">
+                      <span data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Homemade Mango Pickle (×1)</span>
+                      <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Kalinga Spice SHG • Cuttack District</span>
+                    </div>
+                  </div>
+                  <div class="flex flex-col sm:items-end gap-gutter-xs">
+                    <span data-design-text-token="label-sm" class="px-gutter-sm py-gutter-xs rounded-full bg-primary-container text-on-primary-container border border-primary/20 font-label text-label-sm">In-Stock • Ready for dispatch</span>
+                    <span data-design-text-token="label-sm" class="font-label text-label-sm text-primary">Est. Delivery: 1–2 days</span>
+                  </div>
+                </div>
+
+                <!-- Delivery Group 3 -->
+                <div class="bg-surface-container-low border border-outline-variant rounded-xl p-gutter-md flex flex-col sm:flex-row sm:items-center justify-between gap-gutter-sm">
+                  <div class="flex items-center gap-gutter-sm">
+                    <img src="https://lh3.googleusercontent.com/aida/ALJJyrDEtP-oU0-x3HKAY8Rg8MEAIbTugJmcSLbgu0aeW9koNPYWQ1wDOg5UMtOqrocWv0cZbm-x9jqPmp6b-RoVfBQ4oQQV2k9uTWq-1KjuQ8XvjjFRsg4MhaQE9h-uc8VZlogW-v4T9q1Hrv5ONmARlKxIezPBUbvu1MqtSt1LT-y88W9r87ex--rcVdynrowg14Ihdk3QZ4mGRb3DjBr-Rk8MDystgjT7aQhJsM2L-hjNG2CsHfijDO-X1eV1jc4_qSGYN7E" alt="Sambalpuri Handloom Saree" class="w-14 h-14 rounded-lg object-cover border border-outline-variant shrink-0">
+                    <div class="flex flex-col gap-gutter-xs">
+                      <span data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Sambalpuri Handloom Saree (×1)</span>
+                      <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Subhadra Handloom Collective • Sambalpur</span>
+                    </div>
+                  </div>
+                  <div class="flex flex-col sm:items-end gap-gutter-xs">
+                    <span data-design-text-token="label-sm" class="px-gutter-sm py-gutter-xs rounded-full bg-tertiary-container text-on-tertiary-container border border-mustard font-label text-label-sm">Made-to-Order • Prep: 5–7 days</span>
+                    <span data-design-text-token="label-sm" class="font-label text-label-sm text-primary">Est. Delivery: 7–9 days</span>
+                  </div>
+                </div>
+
+                <!-- Delivery Group 4 -->
+                <div class="bg-surface-container-low border border-outline-variant rounded-xl p-gutter-md flex flex-col sm:flex-row sm:items-center justify-between gap-gutter-sm">
+                  <div class="flex items-center gap-gutter-sm">
+                    <img src="https://lh3.googleusercontent.com/aida/ALJJyrCWFFEq-OyUv5EhHsrsqoKtotqG4nZysWRiI3rW822fDmJ5hbidV3U9qINENe-Xno745yOn8bGuiLmWS9uyzfA-o36Y5lUKlPRPwmHJWzh0ViW6WTJiR7mPdDHulGjne-H8Guxh4e4QlcmzBNkK3eyL4U9N4TYwcEEyzwYxpZgowQ1vcPae0P7lurErO7rkW6vWANuk1IyO5xNBC-EGVfYdzWUNzcTrqp-H9z5H8AlEOA8SruDAMlwjs9dxhzmUAwCu82U" alt="Pattachitra Artwork" class="w-14 h-14 rounded-lg object-cover border border-outline-variant shrink-0">
+                    <div class="flex flex-col gap-gutter-xs">
+                      <span data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Pattachitra Artwork (×1)</span>
+                      <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Raghurajpur Craft SHG • Puri District</span>
+                    </div>
+                  </div>
+                  <div class="flex flex-col sm:items-end gap-gutter-xs">
+                    <span data-design-text-token="label-sm" class="px-gutter-sm py-gutter-xs rounded-full bg-primary-container text-on-primary-container border border-primary/20 font-label text-label-sm">In-Stock • Ready for dispatch</span>
+                    <span data-design-text-token="label-sm" class="font-label text-label-sm text-primary">Est. Delivery: 2–3 days</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right 4 Columns: SECTION D — ORDER SUMMARY -->
+          <aside class="lg:col-span-4 bg-surface-container-low border border-outline-variant rounded-xl p-gutter-lg flex flex-col gap-gutter-md sticky top-24">
+            <h2 data-i18n="sec_summary" data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface border-b border-outline-variant pb-gutter-sm">D. Order Summary</h2>
+
+            <dl class="flex flex-col gap-gutter-sm">
+              <div class="flex items-center justify-between">
+                <dt data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">Product Subtotal (5 items)</dt>
+                <dd data-design-text-token="title-md" class="font-title text-title-md text-on-surface tabular-nums">₹5,400</dd>
+              </div>
+              <div class="flex items-center justify-between">
+                <dt data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">Delivery Charges</dt>
+                <dd data-design-text-token="title-md" class="font-title text-title-md text-on-surface tabular-nums">₹80</dd>
+              </div>
+              <div class="flex items-center justify-between">
+                <dt data-design-text-token="body-md" class="font-body text-body-md text-primary">SHG Bundle Discount</dt>
+                <dd data-design-text-token="title-md" class="font-title text-title-md text-primary tabular-nums">-₹150</dd>
+              </div>
+              <div class="flex items-center justify-between">
+                <dt data-design-text-token="body-md" class="font-body text-body-md text-secondary">Coupon Savings (ODISHA100)</dt>
+                <dd data-design-text-token="title-md" class="font-title text-title-md text-secondary tabular-nums">-₹100</dd>
+              </div>
+            </dl>
+
+            <div class="flex items-center justify-between pt-gutter-md border-t border-outline-variant">
+              <span data-design-text-token="title-lg" class="font-headline text-title-lg text-on-surface">Final Payable</span>
+              <span data-design-text-token="headline-md" class="font-headline text-headline-md text-primary tabular-nums">₹5,230</span>
+            </div>
+
+            <a href="../payment-desktop/PaymentDesktop.html" class="w-full inline-flex items-center justify-center gap-gutter-xs px-gutter-lg py-gutter-sm min-h-[48px] rounded bg-primary text-on-primary hover:opacity-90 font-label text-label-lg">
+              <span data-i18n="continue_payment" data-design-text-token="label-lg">Continue to Payment</span>
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_forward</span>
+            </a>
+
+            <div class="flex items-center justify-center gap-gutter-xs text-on-surface-variant pt-gutter-xs">
+              <span class="material-symbols-outlined text-[16px] text-primary" aria-hidden="true">lock</span>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm">100% Direct-to-SHG Transparent Pricing</span>
+            </div>
+          </aside>
+        </div>
+      </section>
+    </main>
+
+    <!-- Exact Reuse Footer -->
+    <footer id="footer" class="bg-surface-container-low border-t border-outline-variant py-section">
+      <div class="max-w-7xl mx-auto px-gutter-lg grid grid-cols-1 md:grid-cols-4 gap-gutter-xl">
+        <div class="flex flex-col gap-gutter-sm">
+          <span data-design-text-token="title-lg" class="font-headline text-title-lg text-primary">UDYAMINI</span>
+          <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">Empowering Women, Celebrating Odisha.</p>
+          <p lang="or" data-design-text-token="odia-body" class="text-odia-body text-primary">ମହିଳା ସଶକ୍ତିକରଣ, ଓଡ଼ିଶାର ଗୌରବ।</p>
+        </div>
+        <div class="flex flex-col gap-gutter-sm">
+          <span data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Platform</span>
+          <a href="#footer" data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">About UDYAMINI</a>
+          <a href="#footer" data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">Become an SHG seller</a>
+          <a href="../explore-marketplace-desktop/ExploreMarketplaceDesktop.html#districts" data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">Explore Odisha Districts</a>
+        </div>
+        <div class="flex flex-col gap-gutter-sm">
+          <span data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Support</span>
+          <a href="#footer" data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">Customer support</a>
+          <a href="#footer" data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">Contact</a>
+          <a href="#footer" data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">Privacy policy</a>
+        </div>
+        <div class="flex flex-col gap-gutter-sm">
+          <span data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Connect</span>
+          <div class="flex items-center gap-gutter-md">
+            <a href="#footer" data-design-text-token="label-lg" class="font-label text-label-lg text-primary">Instagram</a>
+            <a href="#footer" data-design-text-token="label-lg" class="font-label text-label-lg text-primary">Facebook</a>
+            <a href="#footer" data-design-text-token="label-lg" class="font-label text-label-lg text-primary">YouTube</a>
+          </div>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Bhubaneswar, Odisha • India</span>
+        </div>
+      </div>
+    </footer>
+
+  </div>
+
+  <script>
+    const translations = {
+      en: {
+        tagline_short: "Odisha SHG Marketplace",
+        nav_home: "Home",
+        nav_kitchen: "Our Odia Kitchen",
+        nav_shop: "Shop",
+        nav_about: "About Us",
+        nav_shgs: "Our SHGs",
+        page_title: "Complete Your Order",
+        page_subtitle: "Enter your contact details and Odisha delivery address to continue to payment.",
+        sec_customer: "A. Customer Information",
+        sec_address: "B. Delivery Address",
+        sec_delivery: "C. Delivery Information",
+        sec_summary: "D. Order Summary",
+        continue_payment: "Continue to Payment"
+      },
+      or: {
+        tagline_short: "ଓଡ଼ିଶା ମହିଳା ସ୍ୱୟଂ ସହାୟକ ଗୋଷ୍ଠୀ ବଜାର",
+        nav_home: "ମୂଳ ପୃଷ୍ଠା",
+        nav_kitchen: "ଆମ ଓଡ଼ିଆ ରୋଷେଇଘର",
+        nav_shop: "ଦୋକାନ",
+        nav_about: "ଆମ ବିଷୟରେ",
+        nav_shgs: "ଆମ SHG",
+        page_title: "ଆପଣଙ୍କ ଅର୍ଡର ସମ୍ପୂର୍ଣ୍ଣ କରନ୍ତୁ",
+        page_subtitle: "ପେମେଣ୍ଟ କରିବାକୁ ଆପଣଙ୍କ ତଥ୍ୟ ଓ ଠିକଣା ଦିଅନ୍ତୁ।",
+        sec_customer: "କ. ଗ୍ରାହକ ତଥ୍ୟ",
+        sec_address: "ଖ. ବିତରଣ ଠିକଣା",
+        sec_delivery: "ଗ. ବିତରଣ ସୂଚନା",
+        sec_summary: "ଘ. ଅର୍ଡର ସାରାଂଶ",
+        continue_payment: "ପେମେଣ୍ଟକୁ ଯାଆନ୍ତୁ"
+      }
+    };
+
+    function setLanguage(lang) {
+      const dict = translations[lang] || translations.en;
+      document.documentElement.lang = lang;
+      document.querySelectorAll('[data-i18n]').forEach((el) => {
+        const key = el.getAttribute('data-i18n');
+        if (dict[key]) {
+          el.textContent = dict[key];
+          if (lang === 'or') el.setAttribute('lang', 'or');
+          else el.removeAttribute('lang');
+        }
+      });
+      const btnEn = document.getElementById('lang-en');
+      const btnOr = document.getElementById('lang-or');
+      if (lang === 'or') {
+        btnOr.classList.add('bg-primary', 'text-on-primary');
+        btnOr.classList.remove('text-on-surface');
+        btnEn.classList.remove('bg-primary', 'text-on-primary');
+        btnEn.classList.add('text-on-surface');
+      } else {
+        btnEn.classList.add('bg-primary', 'text-on-primary');
+        btnEn.classList.remove('text-on-surface');
+        btnOr.classList.remove('bg-primary', 'text-on-primary');
+        btnOr.classList.add('text-on-surface');
+      }
+    }
+
+    function resetAddressForm() {
+      ['addr-house', 'addr-street', 'addr-city', 'addr-pin', 'addr-landmark'].forEach((id) => {
+        document.getElementById(id).value = '';
+      });
+      document.getElementById('addr-house').focus();
+    }
+  </script>
+
+
+</body></html>

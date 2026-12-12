@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 660" fill="none">
+  <rect width="960" height="660" fill="#EBF3EB"/>
+  <rect x="28" y="28" width="904" height="604" rx="24" fill="#FAF8F2" stroke="#C1C8C2" stroke-width="2"/>
+  <!-- Ikat decorative border band -->
+  <rect x="28" y="544" width="904" height="88" rx="0" fill="#234B38"/>
+  <path d="M60 588L84 568L108 588L84 608Z M140 588L164 568L188 588L164 608Z M220 588L244 568L268 588L244 608Z M300 588L324 568L348 588L324 608Z M612 588L636 568L660 588L636 608Z M692 588L716 568L740 588L716 608Z M772 588L796 568L820 588L796 608Z M852 588L876 568L900 588L876 608Z" fill="#D5AD61"/>
+  <!-- Brass Thali & Pitha + Terracotta Jar + Woven Textile -->
+  <ellipse cx="320" cy="340" rx="175" ry="135" fill="#FFEFD7" stroke="#D5AD61" stroke-width="5"/>
+  <ellipse cx="320" cy="340" rx="145" ry="108" fill="#FAF8F2" stroke="#D5AD61" stroke-width="2"/>
+  <circle cx="275" cy="320" r="40" fill="#B96F50"/>
+  <circle cx="275" cy="320" r="24" fill="#D5AD61" opacity="0.45"/>
+  <circle cx="365" cy="315" r="38" fill="#8E4D30"/>
+  <circle cx="320" cy="382" r="42" fill="#D5AD61"/>
+  <circle cx="320" cy="382" r="8" fill="#234B38"/>
+  <!-- Earthen Pickle Jar -->
+  <path d="M565 250C565 232 585 220 620 220C655 220 675 232 675 250L690 390C690 422 660 442 620 442C580 442 550 422 550 390L565 250Z" fill="#B96F50"/>
+  <rect x="572" y="200" width="96" height="26" rx="8" fill="#234B38"/>
+  <path d="M558 315H682" stroke="#FAF8F2" stroke-width="4" stroke-dasharray="10 8"/>
+  <!-- Handloom textile scroll -->
+  <rect x="720" y="190" width="135" height="250" rx="14" fill="#234B38"/>
+  <path d="M720 250H855M720 380H855" stroke="#D5AD61" stroke-width="6"/>
+  <path d="M760 315L788 285L816 315L788 345Z" fill="#FFDBCE"/>
+  <text x="480" y="120" text-anchor="middle" fill="#234B38" font-family="Georgia, serif" font-size="38" font-weight="600">Handcrafted by Odisha SHGs</text>
+  <text x="480" y="156" text-anchor="middle" fill="#8E4D30" font-family="sans-serif" font-size="18" font-weight="600">Traditional Foods • Handloom • Terracotta Craft</text>
+  <text x="480" y="596" text-anchor="middle" fill="#FAF8F2" font-family="sans-serif" font-size="18" font-weight="600">UDYAMINI COLLECTIVE</text>
+</svg>

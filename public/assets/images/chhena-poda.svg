@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" fill="none">
+  <rect width="800" height="600" fill="#FFDBCE"/>
+  <rect x="24" y="24" width="752" height="552" rx="20" fill="#FAF8F2" stroke="#C1C8C2" stroke-width="2"/>
+  <!-- Sal leaf plate -->
+  <ellipse cx="400" cy="365" rx="220" ry="95" fill="#234B38"/>
+  <!-- Caramelized Chhena Poda block & slice -->
+  <rect x="275" y="220" width="250" height="145" rx="18" fill="#8E4D30"/>
+  <rect x="275" y="220" width="250" height="36" rx="14" fill="#370E00"/>
+  <rect x="292" y="266" width="216" height="84" rx="10" fill="#D5AD61"/>
+  <circle cx="340" cy="308" r="7" fill="#785915"/>
+  <circle cx="400" cy="296" r="8" fill="#785915"/>
+  <circle cx="458" cy="316" r="7" fill="#785915"/>
+  <text x="400" y="120" text-anchor="middle" fill="#234B38" font-family="Georgia, serif" font-size="32" font-weight="600">Sal-Leaf Chhena Poda</text>
+  <text x="400" y="520" text-anchor="middle" fill="#8E4D30" font-family="sans-serif" font-size="18" font-weight="600">Slow-Caramelized • Pure Cow Ghee</text>
+</svg>

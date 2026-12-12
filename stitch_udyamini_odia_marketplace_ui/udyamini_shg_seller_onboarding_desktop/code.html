@@ -1,0 +1,640 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Bring Your Products to UDYAMINI — SHG Seller Onboarding | UDYAMINI</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'warm-cream': '#FAF8F2',
+        'forest-green': '#234B38',
+        'terracotta': '#B96F50',
+        'mustard': '#D5AD61',
+        'dark-charcoal': '#292B27',
+        'primary': '#234B38',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#CEFBE0',
+        'on-primary-container': '#002113',
+        'secondary': '#8E4D30',
+        'on-secondary': '#FFFFFF',
+        'secondary-container': '#FFDBCE',
+        'on-secondary-container': '#370E00',
+        'tertiary': '#785915',
+        'on-tertiary': '#FFFFFF',
+        'tertiary-container': '#FFEFD7',
+        'on-tertiary-container': '#271900',
+        'surface': '#FAF8F2',
+        'surface-container-low': '#F1F1EB',
+        'surface-container': '#EBF3EB',
+        'surface-container-highest': '#E3E3DD',
+        'on-surface': '#292B27',
+        'on-surface-variant': '#464743',
+        'outline': '#717973',
+        'outline-variant': '#C1C8C2',
+        'error': '#BA1A1A',
+        'on-error': '#FFFFFF',
+        'success': '#264E3B',
+        'on-success': '#FFFFFF',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '48px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Crimson Pro"', 'sans-serif'],
+        'headline': ['"Crimson Pro"', 'sans-serif'],
+        'title': ['"Recursive"', 'sans-serif'],
+        'body': ['"Recursive"', 'sans-serif'],
+        'label': ['"Recursive"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['52px', { lineHeight: '58px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'headline-md': ['26px', { lineHeight: '32px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-lg': ['20px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'body-lg': ['17px', { lineHeight: '27px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['15px', { lineHeight: '23px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.15px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.25px', fontWeight: '500' }],
+        'odia-headline': ['28px', { lineHeight: '38px', letterSpacing: '0px', fontWeight: '600' }],
+        'odia-body': ['15px', { lineHeight: '25px', letterSpacing: '0px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '250ms',
+        'surface-exit': '180ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Crimson+Pro:ital,wght@0,500;0,600;0,700;1,500&amp;family=Noto+Sans+Oriya:wght@400;500;600;700&amp;family=Recursive:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+    [lang="or"] { font-family: 'Noto Sans Oriya', 'Recursive', sans-serif !important; }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased">
+  <div class="min-h-[1024px] flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Top Navigation Bar (Exact Shell Parity) -->
+    <header class="sticky top-0 z-30 bg-surface border-b border-outline-variant">
+      <div class="max-w-7xl mx-auto px-gutter-lg py-gutter-sm flex items-center justify-between gap-gutter-md">
+        <a href="../marketplace-home-desktop/MarketplaceHomeDesktop.html" class="flex items-center gap-gutter-sm shrink-0">
+          <span class="inline-flex items-center justify-center w-9 h-9 rounded-full bg-primary text-on-primary">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">spa</span>
+          </span>
+          <div class="flex flex-col">
+            <span data-design-text-token="title-lg" class="font-headline text-title-lg text-primary tracking-tight leading-none">UDYAMINI</span>
+            <span data-i18n="tagline_short" data-design-text-token="label-sm" class="font-label text-label-sm text-secondary">Odisha SHG Marketplace</span>
+          </div>
+        </a>
+
+        <nav aria-label="Primary navigation" class="hidden xl:flex items-center gap-gutter-md shrink-0">
+          <a href="../marketplace-home-desktop/MarketplaceHomeDesktop.html" data-i18n="nav_home" data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface hover:text-primary transition-colors duration-state-change">Home</a>
+          <a href="../odia-kitchen-desktop/OurOdiaKitchenDesktop.html" data-i18n="nav_kitchen" data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface hover:text-primary transition-colors duration-state-change">Our Odia Kitchen</a>
+          <a href="../explore-marketplace-desktop/ExploreMarketplaceDesktop.html" data-i18n="nav_shop" data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface hover:text-primary transition-colors duration-state-change">Shop</a>
+          <a href="#benefits" data-i18n="nav_about" data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface hover:text-primary transition-colors duration-state-change">About Us</a>
+          <a href="#" data-i18n="nav_shgs" data-design-text-token="label-lg" class="font-label text-label-lg text-primary">Our SHGs</a>
+        </nav>
+
+        <div class="flex items-center gap-gutter-sm shrink-0">
+          <div role="group" aria-label="Language switcher" class="inline-flex items-center rounded-full border border-outline-variant bg-surface-container-low p-gutter-xs">
+            <button id="lang-en" type="button" onclick="setLanguage(&#39;en&#39;)" class="px-gutter-sm py-gutter-xs rounded-full bg-primary text-on-primary font-label text-label-sm">
+              <span data-design-text-token="label-sm">EN</span>
+            </button>
+            <button id="lang-or" type="button" onclick="setLanguage(&#39;or&#39;)" lang="or" class="px-gutter-sm py-gutter-xs rounded-full text-on-surface font-label text-label-sm">
+              <span data-design-text-token="label-sm">ଓଡ଼ିଆ</span>
+            </button>
+          </div>
+
+          <a href="../customer-dashboard-desktop/CustomerDashboardDesktop.html" data-design-text-token="label-lg" class="hidden sm:inline-flex items-center justify-center px-gutter-md py-gutter-xs min-h-[40px] rounded border border-outline-variant bg-surface text-on-surface hover:bg-surface-container-low font-label text-label-lg">
+            My Account
+          </a>
+        </div>
+      </div>
+    </header>
+
+    <main class="flex-1">
+      <!-- 1. HERO SECTION -->
+      <section class="max-w-7xl mx-auto px-gutter-lg py-section">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-center">
+          <div class="lg:col-span-6 flex flex-col gap-gutter-md">
+            <span data-design-text-token="label-sm" class="inline-flex items-center gap-gutter-xs self-start px-gutter-sm py-gutter-xs rounded-full bg-surface-container text-primary font-label text-label-sm">
+              <span class="material-symbols-outlined text-[16px]" aria-hidden="true">storefront</span>
+              For Women Self-Help Groups in Odisha
+            </span>
+
+            <h1 data-i18n="hero_title" data-design-text-token="display-lg" class="font-display text-display-lg text-on-surface text-balance">
+              Bring Your Products to UDYAMINI
+            </h1>
+
+            <p data-i18n="hero_subtitle" data-design-text-token="body-lg" class="font-body text-body-lg text-on-surface-variant text-pretty max-w-prose">
+              Start your digital journey. Showcase your products. Grow your business with UDYAMINI.
+            </p>
+
+            <div class="flex flex-wrap items-center gap-gutter-sm pt-gutter-xs">
+              <a href="#onboarding-wizard" class="inline-flex items-center gap-gutter-xs px-gutter-lg py-gutter-sm min-h-[48px] rounded bg-primary text-on-primary hover:opacity-90 font-label text-label-lg">
+                <span data-i18n="start_reg" data-design-text-token="label-lg">Start SHG Registration</span>
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_downward</span>
+              </a>
+              <a href="#benefits" class="inline-flex items-center gap-gutter-xs px-gutter-lg py-gutter-sm min-h-[48px] rounded border border-primary text-primary hover:bg-surface-container font-label text-label-lg">
+                <span data-design-text-token="label-lg">See Seller Benefits</span>
+              </a>
+            </div>
+          </div>
+
+          <div class="lg:col-span-6">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrDe3VE5Q7lEHqETW94Z4DFUN5P8cZuKGeUW3nPWPtLdJS1A4MiFLKmKDaqkjcIhJNj-sVDuLVXdbXQaJOPR5OfBoR3DtpzhUjVcP6fdYPKsVhFhXspW8Naau16ApIqqiZc2AdeDGTE0tWniFMVZLV7hDVeGtiOnVmDvwy5aTlqhZnqMOO_DRRIeckSFmr64bT8ui16WD_M9bDhRPJdAPyIsxNT19EFTdUftRof_sjGLonjMsvV48kzmGtuiIJE" alt="Women entrepreneurs from Odisha Self-Help Groups crafting homemade products" class="w-full h-80 lg:h-96 object-cover rounded-xl border border-outline-variant">
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. STEP-BY-STEP ONBOARDING WIZARD -->
+      <section id="onboarding-wizard" class="bg-surface-container-low border-y border-outline-variant py-section">
+        <div class="max-w-4xl mx-auto px-gutter-lg flex flex-col gap-gutter-xl">
+
+          <!-- 4-Step Progress Indicator -->
+          <nav id="wizard-progress" aria-label="Registration steps">
+            <ol class="grid grid-cols-2 md:grid-cols-4 gap-gutter-sm">
+              <li>
+                <button type="button" onclick="goToStep(1)" data-step-btn="1" class="step-pill w-full text-left rounded-xl border-2 border-primary bg-surface p-gutter-md flex flex-col gap-gutter-xs">
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm text-primary">Step 1</span>
+                  <span data-i18n="step1_title" data-design-text-token="title-md" class="font-title text-title-md text-on-surface">SHG Information</span>
+                </button>
+              </li>
+              <li>
+                <button type="button" onclick="goToStep(2)" data-step-btn="2" class="step-pill w-full text-left rounded-xl border border-outline-variant bg-surface p-gutter-md flex flex-col gap-gutter-xs hover:border-primary">
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Step 2</span>
+                  <span data-i18n="step2_title" data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Contact &amp; Location</span>
+                </button>
+              </li>
+              <li>
+                <button type="button" onclick="goToStep(3)" data-step-btn="3" class="step-pill w-full text-left rounded-xl border border-outline-variant bg-surface p-gutter-md flex flex-col gap-gutter-xs hover:border-primary">
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Step 3</span>
+                  <span data-i18n="step3_title" data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Business &amp; Products</span>
+                </button>
+              </li>
+              <li>
+                <button type="button" onclick="goToStep(4)" data-step-btn="4" class="step-pill w-full text-left rounded-xl border border-outline-variant bg-surface p-gutter-md flex flex-col gap-gutter-xs hover:border-primary">
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Step 4</span>
+                  <span data-i18n="step4_title" data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Documents &amp; Submit</span>
+                </button>
+              </li>
+            </ol>
+          </nav>
+
+          <!-- STEP 1: SHG INFORMATION -->
+          <form id="step-1" onsubmit="event.preventDefault(); goToStep(2);" class="wizard-panel bg-surface border border-outline-variant rounded-xl p-gutter-xl flex flex-col gap-gutter-lg">
+            <div class="flex flex-col gap-gutter-xs border-b border-outline-variant pb-gutter-sm">
+              <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface">Step 1: SHG Information</h2>
+              <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">Tell us the basic details about your Self-Help Group. Simple and quick.</p>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md">
+              <div class="sm:col-span-2 flex flex-col gap-gutter-xs">
+                <label for="shg-name" data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">SHG Name</label>
+                <input id="shg-name" type="text" placeholder="e.g., Maa Tarini Self-Help Group" required class="rounded-lg border border-outline-variant bg-surface-container-low px-gutter-md py-gutter-sm min-h-[48px] text-body-lg text-on-surface focus:border-primary focus:ring-0">
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Write the name your group uses in your village or block.</span>
+              </div>
+
+              <div class="flex flex-col gap-gutter-xs">
+                <label for="shg-leader" data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">SHG Leader Name</label>
+                <input id="shg-leader" type="text" placeholder="e.g., Pratima Devi" required class="rounded-lg border border-outline-variant bg-surface-container-low px-gutter-md py-gutter-sm min-h-[48px] text-body-lg text-on-surface focus:border-primary focus:ring-0">
+              </div>
+
+              <div class="flex flex-col gap-gutter-xs">
+                <label for="shg-year" data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">Year of Establishment</label>
+                <input id="shg-year" type="number" min="1980" max="2026" placeholder="e.g., 2019" required class="rounded-lg border border-outline-variant bg-surface-container-low px-gutter-md py-gutter-sm min-h-[48px] text-body-lg text-on-surface tabular-nums focus:border-primary focus:ring-0">
+              </div>
+
+              <div class="flex flex-col gap-gutter-xs">
+                <label for="shg-members" data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">Number of Members</label>
+                <input id="shg-members" type="number" min="2" max="100" placeholder="e.g., 12" required class="rounded-lg border border-outline-variant bg-surface-container-low px-gutter-md py-gutter-sm min-h-[48px] text-body-lg text-on-surface tabular-nums focus:border-primary focus:ring-0">
+              </div>
+
+              <div class="flex flex-col gap-gutter-xs">
+                <label for="shg-reg-no" data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">SHG Registration Number (If applicable)</label>
+                <input id="shg-reg-no" type="text" placeholder="Optional — leave blank if not available" class="rounded-lg border border-outline-variant bg-surface-container-low px-gutter-md py-gutter-sm min-h-[48px] text-body-lg text-on-surface focus:border-primary focus:ring-0">
+              </div>
+
+              <div class="sm:col-span-2 flex flex-col gap-gutter-xs">
+                <label for="shg-intro" data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">Short Introduction About the SHG</label>
+                <textarea id="shg-intro" rows="3" placeholder="Share what your group makes and your story in 2–3 simple sentences..." class="rounded-lg border border-outline-variant bg-surface-container-low px-gutter-md py-gutter-sm text-body-lg text-on-surface focus:border-primary focus:ring-0"></textarea>
+              </div>
+            </div>
+
+            <div class="flex justify-end pt-gutter-sm border-t border-outline-variant">
+              <button type="submit" class="inline-flex items-center gap-gutter-xs px-gutter-lg py-gutter-sm min-h-[48px] rounded bg-primary text-on-primary hover:opacity-90 font-label text-label-lg">
+                <span>Next: Contact &amp; Location</span>
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_forward</span>
+              </button>
+            </div>
+          </form>
+
+          <!-- STEP 2: CONTACT & LOCATION -->
+          <form id="step-2" hidden onsubmit="event.preventDefault(); goToStep(3);" class="wizard-panel bg-surface border border-outline-variant rounded-xl p-gutter-xl flex flex-col gap-gutter-lg">
+            <div class="flex flex-col gap-gutter-xs border-b border-outline-variant pb-gutter-sm">
+              <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface">Step 2: Contact &amp; Location</h2>
+              <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">So customers know which Odisha district you craft from and our team can reach you.</p>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md">
+              <div class="flex flex-col gap-gutter-xs">
+                <label for="loc-mobile" data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">Mobile Number</label>
+                <input id="loc-mobile" type="tel" placeholder="+91 98610 00000" required class="rounded-lg border border-outline-variant bg-surface-container-low px-gutter-md py-gutter-sm min-h-[48px] text-body-lg text-on-surface tabular-nums focus:border-primary focus:ring-0">
+              </div>
+
+              <div class="flex flex-col gap-gutter-xs">
+                <label for="loc-email" data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">Email Address (Optional)</label>
+                <input id="loc-email" type="email" placeholder="Optional email address" class="rounded-lg border border-outline-variant bg-surface-container-low px-gutter-md py-gutter-sm min-h-[48px] text-body-lg text-on-surface focus:border-primary focus:ring-0">
+              </div>
+
+              <div class="flex flex-col gap-gutter-xs">
+                <label for="loc-district" data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">District</label>
+                <select id="loc-district" class="rounded-lg border border-outline-variant bg-surface-container-low px-gutter-md py-gutter-sm min-h-[48px] text-body-lg text-on-surface focus:border-primary focus:ring-0">
+                  <option>Puri</option>
+                  <option>Cuttack</option>
+                  <option>Khordha</option>
+                  <option>Sambalpur</option>
+                  <option>Balasore</option>
+                  <option>Ganjam</option>
+                  <option>Mayurbhanj</option>
+                  <option>Koraput</option>
+                </select>
+              </div>
+
+              <div class="flex flex-col gap-gutter-xs">
+                <label for="loc-block" data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">Block</label>
+                <input id="loc-block" type="text" placeholder="e.g., Pipili" required class="rounded-lg border border-outline-variant bg-surface-container-low px-gutter-md py-gutter-sm min-h-[48px] text-body-lg text-on-surface focus:border-primary focus:ring-0">
+              </div>
+
+              <div class="flex flex-col gap-gutter-xs">
+                <label for="loc-gp" data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">Gram Panchayat</label>
+                <input id="loc-gp" type="text" placeholder="e.g., Danagohiri" class="rounded-lg border border-outline-variant bg-surface-container-low px-gutter-md py-gutter-sm min-h-[48px] text-body-lg text-on-surface focus:border-primary focus:ring-0">
+              </div>
+
+              <div class="flex flex-col gap-gutter-xs">
+                <label for="loc-village" data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">Village</label>
+                <input id="loc-village" type="text" placeholder="e.g., Raghurajpur" required class="rounded-lg border border-outline-variant bg-surface-container-low px-gutter-md py-gutter-sm min-h-[48px] text-body-lg text-on-surface focus:border-primary focus:ring-0">
+              </div>
+
+              <div class="sm:col-span-2 flex flex-col gap-gutter-xs">
+                <label for="loc-address" data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">Full Address</label>
+                <input id="loc-address" type="text" placeholder="House / Workshop number, Street, Landmark" required class="rounded-lg border border-outline-variant bg-surface-container-low px-gutter-md py-gutter-sm min-h-[48px] text-body-lg text-on-surface focus:border-primary focus:ring-0">
+              </div>
+
+              <div class="flex flex-col gap-gutter-xs">
+                <label for="loc-pin" data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">PIN Code</label>
+                <input id="loc-pin" type="text" maxlength="6" placeholder="e.g., 752104" required class="rounded-lg border border-outline-variant bg-surface-container-low px-gutter-md py-gutter-sm min-h-[48px] text-body-lg text-on-surface tabular-nums focus:border-primary focus:ring-0">
+              </div>
+            </div>
+
+            <div class="flex items-center justify-between pt-gutter-sm border-t border-outline-variant">
+              <button type="button" onclick="goToStep(1)" class="px-gutter-lg py-gutter-sm min-h-[48px] rounded border border-outline-variant text-on-surface font-label text-label-lg">← Back</button>
+              <button type="submit" class="inline-flex items-center gap-gutter-xs px-gutter-lg py-gutter-sm min-h-[48px] rounded bg-primary text-on-primary font-label text-label-lg">
+                <span>Next: Business &amp; Products</span>
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_forward</span>
+              </button>
+            </div>
+          </form>
+
+          <!-- STEP 3: BUSINESS & PRODUCTS -->
+          <form id="step-3" hidden onsubmit="event.preventDefault(); goToStep(4);" class="wizard-panel bg-surface border border-outline-variant rounded-xl p-gutter-xl flex flex-col gap-gutter-lg">
+            <div class="flex flex-col gap-gutter-xs border-b border-outline-variant pb-gutter-sm">
+              <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface">Step 3: Business &amp; Products</h2>
+              <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">Tap all product categories your SHG makes.</p>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-sm">
+              <label class="flex items-center gap-gutter-sm p-gutter-sm rounded-lg border border-outline-variant bg-surface-container-low cursor-pointer">
+                <input type="checkbox" checked class="rounded border-outline text-primary focus:ring-primary">
+                <span data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">Traditional Odia Food</span>
+              </label>
+              <label class="flex items-center gap-gutter-sm p-gutter-sm rounded-lg border border-outline-variant bg-surface-container-low cursor-pointer">
+                <input type="checkbox" checked class="rounded border-outline text-primary focus:ring-primary">
+                <span data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">Pitha &amp; Homemade Snacks</span>
+              </label>
+              <label class="flex items-center gap-gutter-sm p-gutter-sm rounded-lg border border-outline-variant bg-surface-container-low cursor-pointer">
+                <input type="checkbox" class="rounded border-outline text-primary focus:ring-primary">
+                <span data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">Pickles &amp; Preserves</span>
+              </label>
+              <label class="flex items-center gap-gutter-sm p-gutter-sm rounded-lg border border-outline-variant bg-surface-container-low cursor-pointer">
+                <input type="checkbox" class="rounded border-outline text-primary focus:ring-primary">
+                <span data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">Badi &amp; Papad</span>
+              </label>
+              <label class="flex items-center gap-gutter-sm p-gutter-sm rounded-lg border border-outline-variant bg-surface-container-low cursor-pointer">
+                <input type="checkbox" class="rounded border-outline text-primary focus:ring-primary">
+                <span data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">Organic Products</span>
+              </label>
+              <label class="flex items-center gap-gutter-sm p-gutter-sm rounded-lg border border-outline-variant bg-surface-container-low cursor-pointer">
+                <input type="checkbox" class="rounded border-outline text-primary focus:ring-primary">
+                <span data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">Spices &amp; Pulses</span>
+              </label>
+              <label class="flex items-center gap-gutter-sm p-gutter-sm rounded-lg border border-outline-variant bg-surface-container-low cursor-pointer">
+                <input type="checkbox" class="rounded border-outline text-primary focus:ring-primary">
+                <span data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">Handloom &amp; Textiles</span>
+              </label>
+              <label class="flex items-center gap-gutter-sm p-gutter-sm rounded-lg border border-outline-variant bg-surface-container-low cursor-pointer">
+                <input type="checkbox" class="rounded border-outline text-primary focus:ring-primary">
+                <span data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">Pattachitra &amp; Paintings</span>
+              </label>
+              <label class="flex items-center gap-gutter-sm p-gutter-sm rounded-lg border border-outline-variant bg-surface-container-low cursor-pointer">
+                <input type="checkbox" class="rounded border-outline text-primary focus:ring-primary">
+                <span data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">Handicrafts</span>
+              </label>
+              <label class="flex items-center gap-gutter-sm p-gutter-sm rounded-lg border border-outline-variant bg-surface-container-low cursor-pointer">
+                <input type="checkbox" class="rounded border-outline text-primary focus:ring-primary">
+                <span data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">Sustainable Products</span>
+              </label>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md">
+              <div class="flex flex-col gap-gutter-xs">
+                <label for="prod-count" data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">Number of Products to List</label>
+                <input id="prod-count" type="number" min="1" placeholder="e.g., 8" class="rounded-lg border border-outline-variant bg-surface-container-low px-gutter-md py-gutter-sm min-h-[48px] text-body-lg text-on-surface tabular-nums focus:border-primary focus:ring-0">
+              </div>
+
+              <div class="flex flex-col gap-gutter-xs">
+                <label for="prod-photos" data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">Existing Product Photos (Optional)</label>
+                <input id="prod-photos" type="file" multiple accept="image/*" class="rounded-lg border border-dashed border-outline bg-surface-container-low px-gutter-md py-gutter-sm text-body-md text-on-surface">
+              </div>
+
+              <div class="sm:col-span-2 flex flex-col gap-gutter-xs">
+                <label for="prod-desc" data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">Business Description</label>
+                <textarea id="prod-desc" rows="3" placeholder="Tell customers about your recipes, craft techniques, or packaging..." class="rounded-lg border border-outline-variant bg-surface-container-low px-gutter-md py-gutter-sm text-body-lg text-on-surface focus:border-primary focus:ring-0"></textarea>
+              </div>
+            </div>
+
+            <div class="flex items-center justify-between pt-gutter-sm border-t border-outline-variant">
+              <button type="button" onclick="goToStep(2)" class="px-gutter-lg py-gutter-sm min-h-[48px] rounded border border-outline-variant text-on-surface font-label text-label-lg">← Back</button>
+              <button type="submit" class="inline-flex items-center gap-gutter-xs px-gutter-lg py-gutter-sm min-h-[48px] rounded bg-primary text-on-primary font-label text-label-lg">
+                <span>Next: Documents &amp; Submission</span>
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_forward</span>
+              </button>
+            </div>
+          </form>
+
+          <!-- STEP 4: DOCUMENTS & SUBMISSION -->
+          <form id="step-4" hidden onsubmit="event.preventDefault(); submitApplication();" class="wizard-panel bg-surface border border-outline-variant rounded-xl p-gutter-xl flex flex-col gap-gutter-lg">
+            <div class="flex flex-col gap-gutter-xs border-b border-outline-variant pb-gutter-sm">
+              <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface">Step 4: Documents &amp; Submission</h2>
+              <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">Upload supporting documents to help our onboarding team review your SHG storefront.</p>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md">
+              <div class="rounded-xl border border-dashed border-outline bg-surface-container-low p-gutter-md flex flex-col gap-gutter-xs">
+                <span data-design-text-token="title-md" class="font-title text-title-md text-on-surface">SHG Registration Certificate (If available)</span>
+                <input type="file" accept=".pdf,image/*" class="text-body-md text-on-surface-variant">
+              </div>
+
+              <div class="rounded-xl border border-dashed border-outline bg-surface-container-low p-gutter-md flex flex-col gap-gutter-xs">
+                <span data-design-text-token="title-md" class="font-title text-title-md text-on-surface">SHG Identity or Supporting Document</span>
+                <input type="file" accept=".pdf,image/*" class="text-body-md text-on-surface-variant">
+              </div>
+
+              <div class="rounded-xl border border-dashed border-outline bg-surface-container-low p-gutter-md flex flex-col gap-gutter-xs">
+                <span data-design-text-token="title-md" class="font-title text-title-md text-on-surface">SHG Group Photograph</span>
+                <input type="file" accept="image/*" class="text-body-md text-on-surface-variant">
+              </div>
+
+              <div class="rounded-xl border border-primary/30 bg-surface-container p-gutter-md flex flex-col gap-gutter-xs">
+                <span data-design-text-token="title-md" class="font-title text-title-md text-primary">Secure Bank Details Collection</span>
+                <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">Bank account details for direct payouts are collected via an encrypted verification link after initial review.</span>
+              </div>
+            </div>
+
+            <label class="inline-flex items-start gap-gutter-sm cursor-pointer">
+              <input type="checkbox" required checked class="mt-1 rounded border-outline text-primary focus:ring-primary">
+              <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface">
+                I confirm that the details shared above represent our Self-Help Group and agree to UDYAMINI&#39;s seller onboarding review.
+              </span>
+            </label>
+
+            <div class="flex items-center justify-between pt-gutter-sm border-t border-outline-variant">
+              <button type="button" onclick="goToStep(3)" class="px-gutter-lg py-gutter-sm min-h-[48px] rounded border border-outline-variant text-on-surface font-label text-label-lg">← Back</button>
+              <button type="submit" class="inline-flex items-center gap-gutter-xs px-gutter-xl py-gutter-sm min-h-[48px] rounded bg-primary text-on-primary hover:opacity-90 font-label text-label-lg">
+                <span>Submit Application</span>
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">check_circle</span>
+              </button>
+            </div>
+          </form>
+
+          <!-- REGISTRATION SUCCESS SCREEN -->
+          <div id="step-success" hidden class="bg-surface border border-outline-variant rounded-xl p-gutter-xl text-center flex flex-col items-center gap-gutter-md">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrA_HBK9KyIpVNJOh0l9NJ-yC6m2rJ_qulMwmr6TgEEL1QaGeMYTprtwPrQUUYvjhyNvQ2cUHPHeiuQBF04_cJTPf5iJtYDT8_5RBx_1aOB6R73Qgq_PcsytbgBJt_ppbPPY3bQI5u4m30i2qJYX8R0h8a282cg6Gn7Up9iX7c_-gwSYaVYwFEbjxC25GzrFvIURZIBhDvIg-Jw-RUj8DO964oaEvrsFNX1mMmgKfREVcqsl5tYdE-oh_zEk" alt="Application submitted celebration" class="w-64 h-48 object-cover rounded-xl border border-outline-variant">
+
+            <span data-design-text-token="label-sm" class="px-gutter-md py-gutter-xs rounded-full bg-tertiary-container text-on-tertiary-container border border-mustard font-label text-label-sm">
+              Verification Pending
+            </span>
+
+            <h2 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-surface">
+              Your Application Has Been Submitted!
+            </h2>
+
+            <p data-design-text-token="title-md" class="font-title text-title-md text-primary tabular-nums">
+              Illustrative Application Reference: UDY-SHG-2026-4108
+            </p>
+
+            <p data-design-text-token="body-lg" class="font-body text-body-lg text-on-surface-variant max-w-md">
+              Thank you! Our onboarding team will review your SHG details and contact your group leader on your mobile number to help set up your digital storefront.
+            </p>
+
+            <a href="../marketplace-home-desktop/MarketplaceHomeDesktop.html" class="inline-flex items-center gap-gutter-xs px-gutter-lg py-gutter-sm min-h-[48px] rounded bg-primary text-on-primary hover:opacity-90 font-label text-label-lg">
+              <span>Go to Homepage</span>
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">home</span>
+            </a>
+          </div>
+
+        </div>
+      </section>
+
+      <!-- 3. SELLER BENEFITS SECTION -->
+      <section id="benefits" class="max-w-7xl mx-auto px-gutter-lg py-section">
+        <div class="flex flex-col gap-gutter-xs mb-gutter-xl">
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-secondary uppercase tracking-wider">Why Join UDYAMINI</span>
+          <h2 data-i18n="benefits_heading" data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-surface">Built for Women Collectives Across Odisha</h2>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-gutter-md items-stretch">
+          <article class="bg-surface-container border border-outline-variant rounded-xl p-gutter-lg flex flex-col gap-gutter-sm">
+            <span class="material-symbols-outlined text-[28px] text-primary" aria-hidden="true">storefront</span>
+            <h3 data-design-text-token="title-lg" class="font-headline text-title-lg text-on-surface">Create Your Digital Store</h3>
+            <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">Get a dedicated storefront with your SHG&#39;s name, district, and story.</p>
+          </article>
+
+          <article class="bg-surface-container border border-outline-variant rounded-xl p-gutter-lg flex flex-col gap-gutter-sm">
+            <span class="material-symbols-outlined text-[28px] text-secondary" aria-hidden="true">groups</span>
+            <h3 data-design-text-token="title-lg" class="font-headline text-title-lg text-on-surface">Reach More Customers</h3>
+            <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">Connect directly with buyers in Bhubaneswar, Cuttack, and across India.</p>
+          </article>
+
+          <article class="bg-surface-container border border-outline-variant rounded-xl p-gutter-lg flex flex-col gap-gutter-sm">
+            <span class="material-symbols-outlined text-[28px] text-primary" aria-hidden="true">inventory_2</span>
+            <h3 data-design-text-token="title-lg" class="font-headline text-title-lg text-on-surface">Manage Your Orders</h3>
+            <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">Accept Made-to-Order or In-Stock orders in simple English or Odia.</p>
+          </article>
+
+          <article class="bg-surface-container border border-outline-variant rounded-xl p-gutter-lg flex flex-col gap-gutter-sm">
+            <span class="material-symbols-outlined text-[28px] text-tertiary" aria-hidden="true">trending_up</span>
+            <h3 data-design-text-token="title-lg" class="font-headline text-title-lg text-on-surface">Grow Your Business</h3>
+            <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">Earn fair value without middlemen and strengthen your collective&#39;s income.</p>
+          </article>
+        </div>
+      </section>
+    </main>
+
+    <!-- Exact Reuse Footer -->
+    <footer id="footer" class="bg-surface-container-low border-t border-outline-variant py-section">
+      <div class="max-w-7xl mx-auto px-gutter-lg grid grid-cols-1 md:grid-cols-4 gap-gutter-xl">
+        <div class="flex flex-col gap-gutter-sm">
+          <span data-design-text-token="title-lg" class="font-headline text-title-lg text-primary">UDYAMINI</span>
+          <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">Empowering Women, Celebrating Odisha.</p>
+          <p lang="or" data-design-text-token="odia-body" class="text-odia-body text-primary">ମହିଳା ସଶକ୍ତିକରଣ, ଓଡ଼ିଶାର ଗୌରବ।</p>
+        </div>
+        <div class="flex flex-col gap-gutter-sm">
+          <span data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Platform</span>
+          <a href="#footer" data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">About UDYAMINI</a>
+          <a href="#" data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">Become an SHG seller</a>
+          <a href="../explore-marketplace-desktop/ExploreMarketplaceDesktop.html#districts" data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">Explore Odisha Districts</a>
+        </div>
+        <div class="flex flex-col gap-gutter-sm">
+          <span data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Support</span>
+          <a href="#footer" data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">Customer support</a>
+          <a href="#footer" data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">Contact</a>
+          <a href="#footer" data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">Privacy policy</a>
+        </div>
+        <div class="flex flex-col gap-gutter-sm">
+          <span data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Connect</span>
+          <div class="flex items-center gap-gutter-md">
+            <a href="#footer" data-design-text-token="label-lg" class="font-label text-label-lg text-primary">Instagram</a>
+            <a href="#footer" data-design-text-token="label-lg" class="font-label text-label-lg text-primary">Facebook</a>
+            <a href="#footer" data-design-text-token="label-lg" class="font-label text-label-lg text-primary">YouTube</a>
+          </div>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Bhubaneswar, Odisha • India</span>
+        </div>
+      </div>
+    </footer>
+
+  </div>
+
+  <script>
+    const translations = {
+      en: {
+        tagline_short: "Odisha SHG Marketplace",
+        nav_home: "Home",
+        nav_kitchen: "Our Odia Kitchen",
+        nav_shop: "Shop",
+        nav_about: "About Us",
+        nav_shgs: "Our SHGs",
+        hero_title: "Bring Your Products to UDYAMINI",
+        hero_subtitle: "Start your digital journey. Showcase your products. Grow your business with UDYAMINI.",
+        start_reg: "Start SHG Registration",
+        step1_title: "SHG Information",
+        step2_title: "Contact & Location",
+        step3_title: "Business & Products",
+        step4_title: "Documents & Submit",
+        benefits_heading: "Built for Women Collectives Across Odisha"
+      },
+      or: {
+        tagline_short: "ଓଡ଼ିଶା ମହିଳା ସ୍ୱୟଂ ସହାୟକ ଗୋଷ୍ଠୀ ବଜାର",
+        nav_home: "ମୂଳ ପୃଷ୍ଠା",
+        nav_kitchen: "ଆମ ଓଡ଼ିଆ ରୋଷେଇଘର",
+        nav_shop: "ଦୋକାନ",
+        nav_about: "ଆମ ବିଷୟରେ",
+        nav_shgs: "ଆମ SHG",
+        hero_title: "ଆପଣଙ୍କ ସାମଗ୍ରୀ UDYAMINI କୁ ଆଣନ୍ତୁ",
+        hero_subtitle: "ଆପଣଙ୍କ ଡିଜିଟାଲ୍ ଯାତ୍ରା ଆରମ୍ଭ କରନ୍ତୁ। ନିଜ ଉତ୍ପାଦ ଦେଖାନ୍ତୁ ଏବଂ ବ୍ୟବସାୟ ବଢ଼ାନ୍ତୁ।",
+        start_reg: "SHG ପଞ୍ଜୀକରଣ ଆରମ୍ଭ କରନ୍ତୁ",
+        step1_title: "SHG ତଥ୍ୟ",
+        step2_title: "ଯୋଗାଯୋଗ ଓ ଠିକଣା",
+        step3_title: "ବ୍ୟବସାୟ ଓ ସାମଗ୍ରୀ",
+        step4_title: "ଦସ୍ତାବିଜ ଓ ଦାଖଲ",
+        benefits_heading: "ଓଡ଼ିଶାର ମହିଳା ଗୋଷ୍ଠୀଙ୍କ ପାଇଁ ନିର୍ମିତ"
+      }
+    };
+
+    function setLanguage(lang) {
+      const dict = translations[lang] || translations.en;
+      document.documentElement.lang = lang;
+      document.querySelectorAll('[data-i18n]').forEach((el) => {
+        const key = el.getAttribute('data-i18n');
+        if (dict[key]) {
+          el.textContent = dict[key];
+          if (lang === 'or') el.setAttribute('lang', 'or');
+          else el.removeAttribute('lang');
+        }
+      });
+      const btnEn = document.getElementById('lang-en');
+      const btnOr = document.getElementById('lang-or');
+      if (lang === 'or') {
+        btnOr.classList.add('bg-primary', 'text-on-primary');
+        btnOr.classList.remove('text-on-surface');
+        btnEn.classList.remove('bg-primary', 'text-on-primary');
+        btnEn.classList.add('text-on-surface');
+      } else {
+        btnEn.classList.add('bg-primary', 'text-on-primary');
+        btnEn.classList.remove('text-on-surface');
+        btnOr.classList.remove('bg-primary', 'text-on-primary');
+        btnOr.classList.add('text-on-surface');
+      }
+    }
+
+    function goToStep(stepNum) {
+      document.querySelectorAll('.wizard-panel').forEach((p) => { p.hidden = true; });
+      document.getElementById('step-success').hidden = true;
+      document.getElementById('wizard-progress').hidden = false;
+      document.getElementById('step-' + stepNum).hidden = false;
+
+      document.querySelectorAll('.step-pill').forEach((btn) => {
+        const n = Number(btn.dataset.stepBtn);
+        if (n === stepNum) {
+          btn.className = 'step-pill w-full text-left rounded-xl border-2 border-primary bg-surface p-gutter-md flex flex-col gap-gutter-xs';
+        } else {
+          btn.className = 'step-pill w-full text-left rounded-xl border border-outline-variant bg-surface p-gutter-md flex flex-col gap-gutter-xs hover:border-primary';
+        }
+      });
+    }
+
+    function submitApplication() {
+      document.querySelectorAll('.wizard-panel').forEach((p) => { p.hidden = true; });
+      document.getElementById('wizard-progress').hidden = true;
+      document.getElementById('step-success').hidden = false;
+    }
+  </script>
+
+
+</body></html>

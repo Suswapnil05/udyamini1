@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" fill="none">
+  <rect width="800" height="600" fill="#EBF3EB"/>
+  <rect x="24" y="24" width="752" height="552" rx="20" fill="#FAF8F2" stroke="#C1C8C2" stroke-width="2"/>
+  <!-- Sambalpuri Ikat woven runner -->
+  <rect x="140" y="165" width="520" height="270" rx="16" fill="#234B38"/>
+  <rect x="140" y="205" width="520" height="24" fill="#D5AD61"/>
+  <rect x="140" y="370" width="520" height="24" fill="#D5AD61"/>
+  <rect x="140" y="238" width="520" height="122" fill="#8E4D30"/>
+  <!-- Pasapalli / Shankha diamond motifs -->
+  <path d="M210 299L255 256L300 299L255 342Z" fill="#FAF8F2"/>
+  <path d="M235 299L255 279L275 299L255 319Z" fill="#234B38"/>
+  <path d="M355 299L400 256L445 299L400 342Z" fill="#FAF8F2"/>
+  <path d="M380 299L400 279L420 299L400 319Z" fill="#D5AD61"/>
+  <path d="M500 299L545 256L590 299L545 342Z" fill="#FAF8F2"/>
+  <path d="M525 299L545 279L565 299L545 319Z" fill="#234B38"/>
+  <text x="400" y="115" text-anchor="middle" fill="#234B38" font-family="Georgia, serif" font-size="32" font-weight="600">Sambalpuri Handloom Ikat</text>
+  <text x="400" y="520" text-anchor="middle" fill="#8E4D30" font-family="sans-serif" font-size="18" font-weight="600">Natural-Dyed Cotton • Subhadra Weavers</text>
+</svg>

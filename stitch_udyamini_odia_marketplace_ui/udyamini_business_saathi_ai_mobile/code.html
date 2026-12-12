@@ -1,0 +1,221 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Business Saathi — AI Business Assistant | UDYAMINI</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'warm-cream': '#FAF8F2',
+        'forest-green': '#234B38',
+        'terracotta': '#B96F50',
+        'mustard': '#D5AD61',
+        'dark-charcoal': '#292B27',
+        'primary': '#234B38',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#CEFBE0',
+        'on-primary-container': '#002113',
+        'secondary': '#8E4D30',
+        'on-secondary': '#FFFFFF',
+        'secondary-container': '#FFDBCE',
+        'on-secondary-container': '#370E00',
+        'tertiary': '#785915',
+        'on-tertiary': '#FFFFFF',
+        'tertiary-container': '#FFEFD7',
+        'on-tertiary-container': '#271900',
+        'surface': '#FAF8F2',
+        'surface-container-low': '#F1F1EB',
+        'surface-container': '#EBF3EB',
+        'surface-container-highest': '#E3E3DD',
+        'on-surface': '#292B27',
+        'on-surface-variant': '#464743',
+        'outline': '#717973',
+        'outline-variant': '#C1C8C2',
+        'error': '#BA1A1A',
+        'on-error': '#FFFFFF',
+        'success': '#264E3B',
+        'on-success': '#FFFFFF',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '48px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Crimson Pro"', 'sans-serif'],
+        'headline': ['"Crimson Pro"', 'sans-serif'],
+        'title': ['"Recursive"', 'sans-serif'],
+        'body': ['"Recursive"', 'sans-serif'],
+        'label': ['"Recursive"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['52px', { lineHeight: '58px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'headline-md': ['26px', { lineHeight: '32px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-lg': ['20px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'body-lg': ['17px', { lineHeight: '27px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['15px', { lineHeight: '23px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.15px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.25px', fontWeight: '500' }],
+        'odia-headline': ['28px', { lineHeight: '38px', letterSpacing: '0px', fontWeight: '600' }],
+        'odia-body': ['15px', { lineHeight: '25px', letterSpacing: '0px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '250ms',
+        'surface-exit': '180ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Crimson+Pro:ital,wght@0,500;0,600;0,700;1,500&amp;family=Noto+Sans+Oriya:wght@400;500;600;700&amp;family=Recursive:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+    [lang="or"] { font-family: 'Noto Sans Oriya', 'Recursive', sans-serif !important; }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased">
+  <div class="min-h-[884px] flex flex-col" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Mobile Compact Seller Header -->
+    <header class="sticky top-0 z-30 bg-surface border-b border-outline-variant">
+      <div class="px-gutter-md py-gutter-sm flex items-center justify-between gap-gutter-sm">
+        <a href="../shg-seller-dashboard-mobile/ShgSellerDashboardMobile.html" class="flex items-center gap-gutter-xs text-primary font-label text-label-lg">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">arrow_back</span>
+          <span>Dashboard</span>
+        </a>
+        <div role="group" aria-label="Language switcher" class="inline-flex items-center rounded-full border border-outline-variant bg-surface-container-low p-gutter-xs">
+          <button id="lang-en" type="button" onclick="setLanguage(&#39;en&#39;)" class="px-gutter-sm py-gutter-xs rounded-full bg-primary text-on-primary font-label text-label-sm">EN</button>
+          <button id="lang-or" type="button" onclick="setLanguage(&#39;or&#39;)" lang="or" class="px-gutter-sm py-gutter-xs rounded-full text-on-surface font-label text-label-sm">ଓଡ଼ିଆ</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="flex-1 px-gutter-md py-gutter-lg flex flex-col gap-gutter-lg">
+      <!-- Identity Card -->
+      <section class="bg-surface-container border border-primary/20 rounded-xl p-gutter-md flex items-center gap-gutter-md">
+        <img src="https://lh3.googleusercontent.com/aida/ALJJyrB_9pqLU_j_pek4-Co0vSpFlLggVnEvHWWn8cd4vvpsBYc6kV44v42GvYvsb2hrmRzkAz3OByMoCE2aZROJ1l3VRC4CwU6PLkijOFb2hKzbuw0JuBAMH6PdDqVUbovq4GmalbRx09_XBp--YZW1qMAeI2tFGsNSOCDvHjMJ22u7DAB46v0NBKo3fjIS9binMFn1P6VUeeVvca67vZ-VfBCYcfE5hUgATzIkVo3kulTBs_qrzZTM7n6XrY_QP0PSAEY" alt="Business Saathi" class="w-16 h-16 rounded-xl object-cover border-2 border-mustard shrink-0">
+        <div class="flex flex-col gap-gutter-xs">
+          <span class="font-label text-label-sm text-secondary">Your Smart Business Partner</span>
+          <h1 class="font-headline text-headline-lg-mobile text-on-surface">Business Saathi</h1>
+          <span lang="or" class="font-label text-label-sm text-primary">ଆପଣଙ୍କ ସ୍ମାର୍ଟ ବ୍ୟବସାୟ ସାଥୀ</span>
+        </div>
+      </section>
+
+      <!-- Welcome + Chat -->
+      <section class="bg-surface border border-outline-variant rounded-xl p-gutter-md flex flex-col gap-gutter-sm">
+        <div class="bg-surface-container-low rounded-xl p-gutter-sm flex flex-col gap-gutter-xs">
+          <span class="font-label text-label-sm text-primary">Business Saathi (Illustrative)</span>
+          <p class="font-body text-body-md text-on-surface">
+            Namaskar! I am your Business Saathi. Ask me anything in Odia or English.
+          </p>
+        </div>
+        <div class="flex items-center gap-gutter-xs pt-gutter-xs">
+          <button type="button" aria-label="Odia voice" class="w-11 h-11 rounded-full bg-secondary text-on-secondary inline-flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">mic</span>
+          </button>
+          <input type="text" placeholder="Ask in Odia or English..." class="flex-1 min-h-[44px] rounded-lg border border-outline bg-surface px-gutter-sm font-body text-body-md">
+          <button type="button" class="min-h-[44px] px-gutter-md rounded-lg bg-primary text-on-primary font-label text-label-sm">Send</button>
+        </div>
+      </section>
+
+      <!-- 6 Quick Actions -->
+      <section class="grid grid-cols-2 gap-gutter-sm">
+        <a href="#m-desc" class="bg-surface border border-outline-variant rounded-xl p-gutter-sm font-label text-label-sm text-on-surface">A. Product Description</a>
+        <a href="#m-price" class="bg-surface border border-outline-variant rounded-xl p-gutter-sm font-label text-label-sm text-on-surface">B. Pricing Assistant</a>
+        <a href="#m-voice" class="bg-surface border border-outline-variant rounded-xl p-gutter-sm font-label text-label-sm text-on-surface">C. Marketing Copy</a>
+        <a href="#m-voice" class="bg-surface border border-outline-variant rounded-xl p-gutter-sm font-label text-label-sm text-on-surface">D. Sales Insights</a>
+        <a href="#m-help" class="bg-surface border border-outline-variant rounded-xl p-gutter-sm font-label text-label-sm text-on-surface">E. Business Guidance</a>
+        <a href="#m-voice" class="bg-surface border border-outline-variant rounded-xl p-gutter-sm font-label text-label-sm text-on-surface">F. Odia Voice</a>
+      </section>
+
+      <!-- Voice Assistant -->
+      <section id="m-voice" class="bg-surface-container border border-primary/20 rounded-xl p-gutter-md flex flex-col items-center text-center gap-gutter-sm">
+        <button type="button" class="w-16 h-16 rounded-full bg-primary text-on-primary inline-flex items-center justify-center">
+          <span class="material-symbols-outlined text-[28px]" aria-hidden="true">mic</span>
+        </button>
+        <span class="font-title text-title-md text-on-surface">Odia Voice Assistant (Illustrative)</span>
+        <span lang="or" class="text-odia-body text-primary">“ଆମ୍ବ ଆଚାରର ଦାମ୍ କେତେ ରଖିବି?”</span>
+      </section>
+
+      <!-- Pricing Estimator -->
+      <section id="m-price" class="bg-surface border border-outline-variant rounded-xl p-gutter-md flex flex-col gap-gutter-sm">
+        <h2 class="font-title text-title-lg text-on-surface">Smart Pricing Estimator</h2>
+        <div class="grid grid-cols-2 gap-gutter-sm font-body text-body-md">
+          <div class="bg-surface-container-low rounded-lg p-gutter-sm">
+            <span class="font-label text-label-sm text-on-surface-variant">Cost / Unit</span>
+            <p class="font-title text-title-md text-on-surface tabular-nums">₹160</p>
+          </div>
+          <div class="bg-surface-container rounded-lg p-gutter-sm">
+            <span class="font-label text-label-sm text-primary">Suggested Price</span>
+            <p class="font-title text-title-md text-primary tabular-nums">₹208</p>
+          </div>
+        </div>
+        <span class="font-label text-label-sm text-on-surface-variant">Illustrative estimate only, not a guaranteed market price.</span>
+      </section>
+
+      <!-- Help Questions -->
+      <section id="m-help" class="bg-surface border border-outline-variant rounded-xl p-gutter-md flex flex-col gap-gutter-xs">
+        <h2 class="font-title text-title-md text-on-surface">Try Asking Saathi</h2>
+        <span class="font-label text-label-sm text-primary">• How can I sell more Arisa Pitha?</span>
+        <span class="font-label text-label-sm text-primary">• How should I price my homemade pickle?</span>
+        <span class="font-label text-label-sm text-primary">• How can I promote my Sambalpuri sarees?</span>
+      </section>
+    </main>
+
+  </div>
+
+  <script>
+    function setLanguage(lang) {
+      document.documentElement.lang = lang;
+      const btnEn = document.getElementById('lang-en');
+      const btnOr = document.getElementById('lang-or');
+      if (lang === 'or') {
+        btnOr.classList.add('bg-primary', 'text-on-primary');
+        btnOr.classList.remove('text-on-surface');
+        btnEn.classList.remove('bg-primary', 'text-on-primary');
+        btnEn.classList.add('text-on-surface');
+      } else {
+        btnEn.classList.add('bg-primary', 'text-on-primary');
+        btnEn.classList.remove('text-on-surface');
+        btnOr.classList.remove('bg-primary', 'text-on-primary');
+        btnOr.classList.add('text-on-surface');
+      }
+    }
+  </script>
+
+
+</body></html>
