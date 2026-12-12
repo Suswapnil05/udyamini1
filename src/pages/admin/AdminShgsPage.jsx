@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import {
   Ban,
   BadgeCheck,
@@ -13,7 +13,10 @@ import {
 } from 'lucide-react'
 import { AdminShgsDirectoryTable } from '../../components/admin/shgs/AdminShgsDirectoryTable'
 import { AdminShgsDistrictSection } from '../../components/admin/shgs/AdminShgsDistrictSection'
+import { useAuth } from '../../hooks/useAuth'
 import { useLanguage } from '../../hooks/useLanguage'
+import { isSupabaseConfigured } from '../../lib/supabase'
+import { fetchLiveAdminShgsDirectory } from '../../services/adminLiveBackendService'
 import {
   fetchAdminShgsDirectory,
   ODISHA_30_DISTRICTS,
@@ -38,12 +41,31 @@ export function AdminShgsPage() {
   const [dateFilter, setDateFilter] = useState('all')
   const [sortBy, setSortBy] = useState('newest')
   const [page, setPage] = useState(1)
+  const { isSuperAdmin } = useAuth()
   const [renderedAtMs] = useState(() => Date.now())
+  const [liveBundle, setLiveBundle] = useState(null)
 
-  const bundle = useMemo(
+  useEffect(() => {
+    if (dataSource !== SHG_DATA_SOURCE.LIVE_BACKEND || !isSupabaseConfigured || !isSuperAdmin) {
+      return undefined
+    }
+    let active = true
+    fetchLiveAdminShgsDirectory().then((res) => {
+      if (active && res) setLiveBundle(res)
+    })
+    return () => {
+      active = false
+    }
+  }, [dataSource, isSuperAdmin])
+
+  const syncBundle = useMemo(
     () => fetchAdminShgsDirectory({ dataSource, referenceMs: renderedAtMs }),
     [dataSource, renderedAtMs]
   )
+  const bundle =
+    dataSource === SHG_DATA_SOURCE.LIVE_BACKEND && isSupabaseConfigured && isSuperAdmin && liveBundle
+      ? liveBundle
+      : syncBundle
 
   const filteredShgs = useMemo(() => {
     const q = search.trim().toLowerCase()

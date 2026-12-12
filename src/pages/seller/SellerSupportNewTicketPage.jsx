@@ -1,24 +1,30 @@
-import { useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import {
   AlertCircle,
   ArrowLeft,
   CheckCircle2,
   FileText,
   Info,
+  Loader2,
   Paperclip,
   Send,
   Trash2,
   UserPlus,
 } from 'lucide-react'
 import { Link } from 'react-router-dom'
-import { readSavedShgApplications, readSellerOrders, readSellerProducts } from '../../data/sellerDashboardData'
-import { resolveActiveSellerAppId } from '../../data/sellerSettingsData'
+import { readSellerOrders, readSellerProducts } from '../../data/sellerDashboardData'
 import {
   createLocalSupportTicket,
   SUPPORT_CATEGORIES,
   TICKET_PRIORITIES,
 } from '../../data/sellerSupportData'
+import { useActiveSellerWorkspace } from '../../hooks/useActiveSellerWorkspace'
 import { useLanguage } from '../../hooks/useLanguage'
+import {
+  fetchSellerOrdersFromSupabase,
+  fetchSellerProductsForShg,
+} from '../../services/sellerBackendService'
+import { createSupportTicketInSupabase } from '../../services/sellerSupportService'
 import {
   validateSupportAttachment,
   validateSupportTicketForm,
@@ -34,26 +40,69 @@ const DEFAULT_FORM = {
 }
 
 /**
- * Raise Support Ticket form (/seller/support/new) storing prototype tickets strictly
- * under the active SHG application ID with local-only attachment preview.
+ * Raise Support Ticket form (/seller/support/new) creating real tickets in Supabase
+ * (`support_tickets` + private `support-attachments`) when signed in as verified SHG.
  */
 export function SellerSupportNewTicketPage() {
   const { language, t } = useLanguage()
   const isOr = language === 'or'
-  const applications = useMemo(() => readSavedShgApplications(), [])
-  const activeAppId = useMemo(() => resolveActiveSellerAppId(applications), [applications])
-  const activeApp = useMemo(
-    () => applications.find((a) => a.applicationId === activeAppId) || applications[0] || null,
-    [applications, activeAppId]
+  const {
+    useBackend,
+    user,
+    activeApp,
+    activeAppId,
+    activeShgId,
+  } = useActiveSellerWorkspace()
+
+  const [backendOrders, setBackendOrders] = useState([])
+  const [backendProducts, setBackendProducts] = useState([])
+
+  useEffect(() => {
+    let ignore = false
+    if (!useBackend || !activeShgId) {
+      queueMicrotask(() => {
+        if (!ignore) {
+          setBackendOrders([])
+          setBackendProducts([])
+        }
+      })
+      return () => {
+        ignore = true
+      }
+    }
+    Promise.all([
+      fetchSellerOrdersFromSupabase(activeShgId),
+      fetchSellerProductsForShg(activeShgId),
+    ]).then(([orders, products]) => {
+      if (!ignore) {
+        setBackendOrders(orders || [])
+        setBackendProducts(products || [])
+      }
+    })
+    return () => {
+      ignore = true
+    }
+  }, [useBackend, activeShgId])
+
+  const localOrders = useMemo(
+    () => (!useBackend ? readSellerOrders(activeAppId) : []),
+    [useBackend, activeAppId]
+  )
+  const localProducts = useMemo(
+    () => (!useBackend ? readSellerProducts(activeAppId) : []),
+    [useBackend, activeAppId]
   )
 
-  const sellerOrders = useMemo(() => readSellerOrders(activeAppId), [activeAppId])
-  const sellerProducts = useMemo(() => readSellerProducts(activeAppId), [activeAppId])
+  const sellerOrders = useBackend ? backendOrders : localOrders
+  const sellerProducts = useBackend ? backendProducts : localProducts
 
   const [form, setForm] = useState(DEFAULT_FORM)
   const [attachment, setAttachment] = useState(null)
+  const [attachmentFile, setAttachmentFile] = useState(null)
   const [attachmentError, setAttachmentError] = useState('')
   const [errors, setErrors] = useState({})
+  const [submitError, setSubmitError] = useState('')
+  const [submitting, setSubmitting] = useState(false)
   const [createdTicket, setCreatedTicket] = useState(null)
   const submitLockRef = useRef(false)
 
@@ -88,6 +137,7 @@ export function SellerSupportNewTicketPage() {
       previewUrl,
       isLocalObjectUrl: true,
     })
+    setAttachmentFile(file)
     event.target.value = ''
   }
 
@@ -96,12 +146,13 @@ export function SellerSupportNewTicketPage() {
       URL.revokeObjectURL(attachment.previewUrl)
     }
     setAttachment(null)
+    setAttachmentFile(null)
     setAttachmentError('')
   }
 
-  const handleSubmit = (event) => {
+  const handleSubmit = async (event) => {
     event.preventDefault()
-    if (!activeAppId || submitLockRef.current) return
+    if ((!activeAppId && !activeShgId) || submitLockRef.current) return
 
     const validationErrors = validateSupportTicketForm(form)
     setErrors(validationErrors)
@@ -110,7 +161,25 @@ export function SellerSupportNewTicketPage() {
     }
 
     submitLockRef.current = true
+    setSubmitError('')
+    setSubmitting(true)
     try {
+      if (useBackend) {
+        const res = await createSupportTicketInSupabase({
+          userId: user?.id,
+          shgId: activeShgId,
+          form,
+          attachmentFile,
+        })
+        if (!res.ok) {
+          setSubmitError(res.error || (isOr ? 'ଟିକେଟ୍ ପଠାଯାଇପାରିଲା ନାହିଁ।' : 'Could not submit support ticket.'))
+          return
+        }
+        setCreatedTicket(res.ticket)
+        window.scrollTo({ top: 0, behavior: 'smooth' })
+        return
+      }
+
       const record = createLocalSupportTicket({
         applicationId: activeAppId,
         subject: form.subject,
@@ -126,6 +195,7 @@ export function SellerSupportNewTicketPage() {
         window.scrollTo({ top: 0, behavior: 'smooth' })
       }
     } finally {
+      setSubmitting(false)
       setTimeout(() => {
         submitLockRef.current = false
       }, 400)
@@ -464,6 +534,16 @@ export function SellerSupportNewTicketPage() {
           ) : null}
         </div>
 
+        {submitError ? (
+          <div
+            role="alert"
+            className="rounded-xl border border-error bg-secondary-container/60 px-4 py-3 flex items-center gap-2 text-sm text-on-secondary-container"
+          >
+            <AlertCircle className="w-4 h-4 text-error shrink-0" aria-hidden="true" />
+            <span>{submitError}</span>
+          </div>
+        ) : null}
+
         <div className="flex items-center justify-end gap-3 pt-3 border-t border-outline-variant">
           <Link
             to="/seller/support"
@@ -473,10 +553,15 @@ export function SellerSupportNewTicketPage() {
           </Link>
           <button
             type="submit"
+            disabled={submitting}
             data-ssup-submit-ticket
-            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-primary text-on-primary hover:opacity-90 text-sm font-semibold cursor-pointer"
+            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-primary text-on-primary hover:opacity-90 disabled:opacity-60 text-sm font-semibold cursor-pointer"
           >
-            <Send className="w-4 h-4" aria-hidden="true" />
+            {submitting ? (
+              <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />
+            ) : (
+              <Send className="w-4 h-4" aria-hidden="true" />
+            )}
             <span>{t('ssup_submit_ticket_btn')}</span>
           </button>
         </div>

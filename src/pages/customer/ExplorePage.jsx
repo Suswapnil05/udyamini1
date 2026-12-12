@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { X } from 'lucide-react'
 import { ExploreCategoriesSection } from '../../components/explore/ExploreCategoriesSection'
@@ -9,6 +9,7 @@ import { ExploreHeroSection } from '../../components/explore/ExploreHeroSection'
 import { ProductCard } from '../../components/ui/ProductCard'
 import { EXPLORE_CATEGORIES, EXPLORE_DISTRICTS, EXPLORE_PRODUCTS } from '../../data/productsData'
 import { useLanguage } from '../../hooks/useLanguage'
+import { fetchMarketplaceProducts } from '../../services/marketplaceService'
 
 const PAGE_SIZE = 9
 
@@ -36,6 +37,19 @@ export function ExplorePage() {
   const [minRating, setMinRating] = useState('0')
   const [sortBy, setSortBy] = useState('featured')
   const [visibleCount, setVisibleCount] = useState(PAGE_SIZE)
+  const [catalogProducts, setCatalogProducts] = useState(EXPLORE_PRODUCTS)
+
+  useEffect(() => {
+    let active = true
+    fetchMarketplaceProducts().then((res) => {
+      if (active && res?.products?.length > 0) {
+        setCatalogProducts(res.products)
+      }
+    })
+    return () => {
+      active = false
+    }
+  }, [])
 
   const updateUrlParam = (key, value) => {
     const next = new URLSearchParams(searchParams)
@@ -81,7 +95,7 @@ export function ExplorePage() {
     const q = searchQuery.trim().toLowerCase()
     const ratingThreshold = Number(minRating) || 0
 
-    const filtered = EXPLORE_PRODUCTS.filter((product) => {
+    const filtered = catalogProducts.filter((product) => {
       if (selectedCategory !== 'all' && product.category !== selectedCategory) return false
       if (selectedDistrict !== 'all' && product.districtSlug !== selectedDistrict) return false
       if (!matchesPriceRange(product.price, priceRange)) return false
@@ -115,7 +129,7 @@ export function ExplorePage() {
     })
 
     return sorted
-  }, [searchQuery, selectedCategory, selectedDistrict, priceRange, availability, minRating, sortBy])
+  }, [catalogProducts, searchQuery, selectedCategory, selectedDistrict, priceRange, availability, minRating, sortBy])
 
   const visibleProducts = filteredAndSortedProducts.slice(0, visibleCount)
   const hasMore = visibleCount < filteredAndSortedProducts.length

@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import {
   AlertTriangle,
   CheckCircle2,
@@ -12,7 +12,10 @@ import {
   Search,
 } from 'lucide-react'
 import { AdminProductsDirectoryTable } from '../../components/admin/products/AdminProductsDirectoryTable'
+import { useAuth } from '../../hooks/useAuth'
 import { useLanguage } from '../../hooks/useLanguage'
+import { isSupabaseConfigured } from '../../lib/supabase'
+import { fetchLiveAdminProductsDirectory } from '../../services/adminLiveBackendService'
 import {
   ADMIN_PRODUCT_CATEGORIES,
   fetchAdminProductsDirectory,
@@ -42,12 +45,34 @@ export function AdminProductsPage() {
   const [sortBy, setSortBy] = useState('newest')
   const [page, setPage] = useState(1)
   const [pageSize, setPageSize] = useState(5)
+  const { isSuperAdmin } = useAuth()
   const [renderedAtMs] = useState(() => Date.now())
+  const [liveBundle, setLiveBundle] = useState(null)
 
-  const bundle = useMemo(
+  useEffect(() => {
+    if (dataSource !== PRODUCT_DATA_SOURCE.LIVE_BACKEND || !isSupabaseConfigured || !isSuperAdmin) {
+      return undefined
+    }
+    let active = true
+    fetchLiveAdminProductsDirectory().then((res) => {
+      if (active && res) setLiveBundle(res)
+    })
+    return () => {
+      active = false
+    }
+  }, [dataSource, isSuperAdmin])
+
+  const syncBundle = useMemo(
     () => fetchAdminProductsDirectory({ dataSource, referenceMs: renderedAtMs }),
     [dataSource, renderedAtMs]
   )
+  const bundle =
+    dataSource === PRODUCT_DATA_SOURCE.LIVE_BACKEND &&
+    isSupabaseConfigured &&
+    isSuperAdmin &&
+    liveBundle
+      ? liveBundle
+      : syncBundle
 
   const filteredProducts = useMemo(() => {
     const q = search.trim().toLowerCase()

@@ -1,6 +1,8 @@
+import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { HOME_CATEGORIES } from '../../data/homeData'
 import { useLanguage } from '../../hooks/useLanguage'
+import { fetchMarketplaceCategories } from '../../services/marketplaceService'
 import { SmartImage } from '../ui/SmartImage'
 
 /**
@@ -10,6 +12,19 @@ import { SmartImage } from '../ui/SmartImage'
 export function CategoriesSection() {
   const { language, t } = useLanguage()
   const isOr = language === 'or'
+  const [categories, setCategories] = useState(HOME_CATEGORIES)
+
+  useEffect(() => {
+    let active = true
+    fetchMarketplaceCategories().then((res) => {
+      if (active && res?.categories?.length > 0) {
+        setCategories(res.categories)
+      }
+    })
+    return () => {
+      active = false
+    }
+  }, [])
 
   return (
     <section
@@ -26,7 +41,7 @@ export function CategoriesSection() {
       </div>
 
       <div className="grid grid-cols-2 md:grid-cols-4 gap-gutter-sm md:gap-gutter-md">
-        {HOME_CATEGORIES.map((category) => (
+        {categories.map((category) => (
           <Link
             key={category.id}
             to={`/explore?category=${category.id}`}

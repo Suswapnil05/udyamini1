@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { CheckCircle2, Info, Package, PlusCircle, X } from 'lucide-react'
 import { useSearchParams } from 'react-router-dom'
 import { SellerProductPreviewModal } from '../../components/seller/products/SellerProductPreviewModal'
@@ -13,21 +13,47 @@ import {
   writeSellerProducts,
 } from '../../data/sellerProductsData'
 import { resolveActiveSellerAppId } from '../../data/sellerSettingsData'
+import { useAuth } from '../../hooks/useAuth'
 import { useLanguage } from '../../hooks/useLanguage'
+import { isSupabaseConfigured } from '../../lib/supabase'
+import {
+  deleteSellerProductFromSupabase,
+  fetchSellerProductsForShg,
+  toggleSellerProductPublishInSupabase,
+  updateSellerProductStockInSupabase,
+} from '../../services/sellerBackendService'
 
 /**
- * Seller My Products Management page (/seller/products) backed strictly by seller-owned localStorage records.
+ * Seller My Products Management page (/seller/products) backed strictly by SHG-scoped records.
  */
 export function SellerProductsPage() {
   const { t } = useLanguage()
+  const { isAuthenticated, shgs } = useAuth()
+  const activeShg = shgs?.[0] || null
   const [searchParams, setSearchParams] = useSearchParams()
-  const [products, setProducts] = useState(readAllSellerProducts)
+  const [products, setProducts] = useState(() =>
+    isSupabaseConfigured && isAuthenticated ? [] : readAllSellerProducts()
+  )
+  const [actionError, setActionError] = useState('')
   const [searchQuery, setSearchQuery] = useState('')
   const [categoryFilter, setCategoryFilter] = useState('all')
   const [statusFilter, setStatusFilter] = useState('all')
   const [sortBy, setSortBy] = useState('newest')
   const [previewProduct, setPreviewProduct] = useState(null)
   const [toastKey, setToastKey] = useState(() => searchParams.get('notice') || '')
+
+  useEffect(() => {
+    if (!isSupabaseConfigured || !isAuthenticated || !activeShg?.id) {
+      return undefined
+    }
+    let active = true
+    fetchSellerProductsForShg(activeShg.id).then((list) => {
+      if (active) setProducts(list)
+    })
+    return () => {
+      active = false
+    }
+  }, [isAuthenticated, activeShg?.id])
 
   const dismissToast = () => {
     setToastKey('')
@@ -44,7 +70,33 @@ export function SellerProductsPage() {
     if (messageKey) setToastKey(messageKey)
   }
 
-  const handleTogglePublish = (productId) => {
+  const handleTogglePublish = async (productId) => {
+    setActionError('')
+    const current = products.find((item) => item.id === productId)
+    if (!current) return
+    const nextPublished = current.status !== 'published'
+
+    if (isSupabaseConfigured && isAuthenticated && activeShg?.id) {
+      const res = await toggleSellerProductPublishInSupabase({
+        productId,
+        shgId: activeShg.id,
+        nextPublished,
+      })
+      if (!res.ok) {
+        setActionError(res.error || 'Unable to update product status.')
+        return
+      }
+      setProducts((prev) =>
+        prev.map((item) =>
+          item.id === productId
+            ? { ...item, status: nextPublished ? 'published' : 'draft', updatedAt: new Date().toISOString() }
+            : item
+        )
+      )
+      setToastKey(nextPublished ? 'sp_toast_published' : 'sp_toast_unpublished')
+      return
+    }
+
     let messageKey = 'sp_toast_published'
     let prevProd = null
     let nextProd = null
@@ -68,8 +120,31 @@ export function SellerProductsPage() {
     }
   }
 
-  const handleUpdateStock = (productId, nextQty) => {
+  const handleUpdateStock = async (productId, nextQty) => {
+    setActionError('')
     const safeQty = Math.max(0, Number(nextQty) || 0)
+
+    if (isSupabaseConfigured && isAuthenticated && activeShg?.id) {
+      const res = await updateSellerProductStockInSupabase({
+        productId,
+        shgId: activeShg.id,
+        stockQuantity: safeQty,
+      })
+      if (!res.ok) {
+        setActionError(res.error || 'Unable to update stock.')
+        return
+      }
+      setProducts((prev) =>
+        prev.map((item) =>
+          item.id === productId
+            ? { ...item, stockQuantity: safeQty, updatedAt: new Date().toISOString() }
+            : item
+        )
+      )
+      setToastKey('sp_toast_stock')
+      return
+    }
+
     let prevProd = null
     let nextProd = null
     const nextList = products.map((item) => {
@@ -90,7 +165,19 @@ export function SellerProductsPage() {
     }
   }
 
-  const handleDelete = (productId) => {
+  const handleDelete = async (productId) => {
+    setActionError('')
+    if (isSupabaseConfigured && isAuthenticated && activeShg?.id) {
+      const res = await deleteSellerProductFromSupabase({ productId, shgId: activeShg.id })
+      if (!res.ok) {
+        setActionError(res.error || 'Unable to delete product.')
+        return
+      }
+      setProducts((prev) => prev.filter((item) => item.id !== productId))
+      setToastKey('sp_toast_deleted')
+      return
+    }
+
     const nextList = products.filter((item) => item.id !== productId)
     updateAndPersist(nextList, 'sp_toast_deleted')
   }
@@ -144,11 +231,23 @@ export function SellerProductsPage() {
         </Button>
       </section>
 
-      {/* Prototype Persistence Banner */}
+      {/* Verification / Persistence Banner */}
       <div className="rounded-xl border border-mustard/70 bg-tertiary-container/60 px-4 py-2.5 flex items-start gap-2.5 text-xs text-on-tertiary-container">
         <Info className="w-4 h-4 text-tertiary shrink-0 mt-0.5" />
-        <p className="font-medium leading-relaxed">{t('sp_demo_notice')}</p>
+        <p className="font-medium leading-relaxed">
+          {isSupabaseConfigured && isAuthenticated
+            ? activeShg
+              ? `Connected to ${activeShg.name_en} (${activeShg.verification_status} / ${activeShg.account_status}). Unverified or suspended SHGs cannot publish products.`
+              : 'Your SHG onboarding application must be approved by an administrator before you can list or publish products.'
+            : t('sp_demo_notice')}
+        </p>
       </div>
+
+      {actionError ? (
+        <div role="alert" className="rounded-xl border border-error/40 bg-secondary-container px-4 py-3 text-sm text-error">
+          {actionError}
+        </div>
+      ) : null}
 
       {/* Action Status Feedback */}
       {toastKey ? (

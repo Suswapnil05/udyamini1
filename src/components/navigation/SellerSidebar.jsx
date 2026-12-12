@@ -19,8 +19,12 @@ import {
 import { SELLER_SIDEBAR_LINKS } from '../../data/navigation'
 import { readSavedShgApplications, readSellerOrders } from '../../data/sellerDashboardData'
 import { countUnreadNotificationsForApplication } from '../../data/sellerNotificationsData'
-import { ACTIVE_APP_SESSION_KEY } from '../../data/sellerSettingsData'
+import { ACTIVE_APP_SESSION_KEY, getShgInitials } from '../../data/sellerSettingsData'
+import { useActiveSellerWorkspace } from '../../hooks/useActiveSellerWorkspace'
 import { useLanguage } from '../../hooks/useLanguage'
+import { fetchSellerOrdersFromSupabase } from '../../services/sellerBackendService'
+import { countUnreadSellerNotificationsFromSupabase } from '../../services/sellerNotificationsService'
+import { resolveSellerAvatarUrl } from '../../services/sellerSettingsService'
 
 const ICON_MAP = {
   LayoutDashboard,
@@ -42,40 +46,66 @@ const ICON_MAP = {
  */
 export function SellerSidebarContent({ onNavigate }) {
   const { t } = useLanguage()
+  const { useBackend, user, activeApp: wsActiveApp, activeShgId } = useActiveSellerWorkspace()
   const [, setSyncTick] = useState(0)
   const [failedImgUrl, setFailedImgUrl] = useState('')
+  const [liveCounts, setLiveCounts] = useState({ orders: 0, unread: 0 })
 
   useEffect(() => {
-    const handleUpdate = () => setSyncTick((c) => c + 1)
+    let active = true
+    const handleUpdate = async () => {
+      if (useBackend && user?.id) {
+        const [ordersList, unread] = await Promise.all([
+          activeShgId ? fetchSellerOrdersFromSupabase(activeShgId) : Promise.resolve([]),
+          countUnreadSellerNotificationsFromSupabase({ userId: user.id, shgId: activeShgId }),
+        ])
+        if (active) {
+          setLiveCounts({ orders: ordersList.length, unread })
+        }
+      } else {
+        setSyncTick((c) => c + 1)
+      }
+    }
     window.addEventListener('udyamini-seller-profile-updated', handleUpdate)
     window.addEventListener('udyamini-seller-notifications-updated', handleUpdate)
     window.addEventListener('udyamini-seller-orders-changed', handleUpdate)
     queueMicrotask(handleUpdate)
     return () => {
+      active = false
       window.removeEventListener('udyamini-seller-profile-updated', handleUpdate)
       window.removeEventListener('udyamini-seller-notifications-updated', handleUpdate)
       window.removeEventListener('udyamini-seller-orders-changed', handleUpdate)
     }
-  }, [])
+  }, [useBackend, user, activeShgId])
 
   const apps = readSavedShgApplications()
-  let latestApp = apps[0] || null
+  let fallbackApp = apps[0] || null
   try {
     const savedAppId = window.sessionStorage.getItem(ACTIVE_APP_SESSION_KEY)
     if (savedAppId) {
-      latestApp = apps.find((a) => a.applicationId === savedAppId) || latestApp
+      fallbackApp = apps.find((a) => a.applicationId === savedAppId) || fallbackApp
     }
   } catch {
     // Ignore storage read issues
   }
-  const realOrdersCount = readSellerOrders(latestApp?.applicationId).length
-  const unreadNotifsCount = latestApp?.applicationId
-    ? countUnreadNotificationsForApplication(latestApp.applicationId)
-    : 0
+  const latestApp = useBackend ? wsActiveApp : fallbackApp
+  const realOrdersCount = useBackend
+    ? liveCounts.orders
+    : readSellerOrders(fallbackApp?.applicationId).length
+  const unreadNotifsCount = useBackend
+    ? liveCounts.unread
+    : fallbackApp?.applicationId
+      ? countUnreadNotificationsForApplication(fallbackApp.applicationId)
+      : 0
   const shgName = latestApp ? latestApp.shgName : t('sb_no_app_label')
-  const subtitle = latestApp ? `${t('sb_proto_badge')} • ${latestApp.district}` : 'Odisha SHG Portal'
-  const profileImgUrl = latestApp?.profileImage?.previewUrl || ''
+  const subtitle = latestApp
+    ? `${latestApp.isVerifiedShg ? 'Verified SHG' : t('sb_proto_badge')} • ${latestApp.district}`
+    : 'Odisha SHG Portal'
+  const profileImgUrl = useBackend
+    ? resolveSellerAvatarUrl(latestApp?.profileImagePath)
+    : latestApp?.profileImage?.previewUrl || ''
   const showPhoto = Boolean(profileImgUrl && failedImgUrl !== profileImgUrl)
+  const initials = latestApp ? latestApp.initials || getShgInitials(latestApp.shgName) : ''
 
   return (
     <div className="flex flex-col gap-gutter-md">
@@ -92,8 +122,8 @@ export function SellerSidebarContent({ onNavigate }) {
               onError={() => setFailedImgUrl(profileImgUrl)}
               className="w-full h-full object-cover"
             />
-          ) : latestApp?.initials ? (
-            <span className="font-headline font-bold text-sm">{latestApp.initials}</span>
+          ) : initials ? (
+            <span className="font-headline font-bold text-sm">{initials}</span>
           ) : (
             <Users className="w-5 h-5" aria-hidden="true" />
           )}

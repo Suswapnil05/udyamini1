@@ -13,6 +13,8 @@ import { Link, useNavigate } from 'react-router-dom'
 import { CheckoutOrderSidebar } from '../../components/checkout/CheckoutOrderSidebar'
 import { CheckoutProgressHeader } from '../../components/checkout/CheckoutProgressHeader'
 import { Button } from '../../components/ui/Button'
+import { useAuth } from '../../hooks/useAuth'
+import { isSupabaseConfigured } from '../../lib/supabase'
 import { validateCheckoutDraft } from '../../utils/checkoutValidation'
 import { useCart } from '../../hooks/useCart'
 import { useCheckout } from '../../hooks/useCheckout'
@@ -24,19 +26,39 @@ import { useLanguage } from '../../hooks/useLanguage'
  */
 export function PaymentMethodPage() {
   const { t } = useLanguage()
-  const { items, subtotal, deliveryCharge, bundleDiscount, couponDiscount, totalPayable, clearCart } =
+  const { isAuthenticated } = useAuth()
+  const { items, subtotal, deliveryCharge, bundleDiscount, couponCode, couponDiscount, totalPayable, clearCart } =
     useCart()
-  const { draft, confirmedOrder, updateDraftField, confirmDemoOrder } = useCheckout()
+  const { draft, confirmedOrder, updateDraftField, submitLiveOrder, confirmDemoOrder } = useCheckout()
   const [upiSampleRef, setUpiSampleRef] = useState('')
   const [isConfirming, setIsConfirming] = useState(false)
+  const [orderError, setOrderError] = useState('')
   const navigate = useNavigate()
 
   const activeMethod = draft.paymentMethod || 'upi'
   const draftErrors = validateCheckoutDraft(draft)
   const isDraftValid = Object.keys(draftErrors).length === 0
 
-  const handleConfirmOrder = () => {
+  const handleConfirmOrder = async () => {
     if (isConfirming || items.length === 0 || !isDraftValid) return
+    setOrderError('')
+
+    if (isSupabaseConfigured) {
+      if (!isAuthenticated) {
+        navigate('/auth?redirect=/checkout/payment')
+        return
+      }
+      setIsConfirming(true)
+      const res = await submitLiveOrder({ items, couponCode, clearCart })
+      if (res.ok && res.order) {
+        navigate('/checkout/confirmation', { replace: true })
+      } else {
+        setOrderError(res.error || 'Could not place order.')
+        setIsConfirming(false)
+      }
+      return
+    }
+
     setIsConfirming(true)
     const created = confirmDemoOrder({
       items,
@@ -291,17 +313,36 @@ export function PaymentMethodPage() {
             draft={draft}
             showAddressPreview={true}
             actionSlot={
-              <Button
-                type="button"
-                variant="primary"
-                size="lg"
-                disabled={isConfirming}
-                onClick={handleConfirmOrder}
-                className="w-full justify-center gap-2"
-              >
-                <span>{isConfirming ? t('pay_confirm_submitting') : t('pay_confirm_cta')}</span>
-                <ArrowRight className="w-4 h-4" />
-              </Button>
+              <div className="flex flex-col gap-2">
+                {orderError ? (
+                  <p role="alert" className="text-xs font-medium text-error bg-secondary-container px-3 py-2 rounded-lg">
+                    {orderError}
+                  </p>
+                ) : null}
+                {isSupabaseConfigured && !isAuthenticated ? (
+                  <Button
+                    to="/auth?redirect=/checkout/payment"
+                    variant="primary"
+                    size="lg"
+                    className="w-full justify-center gap-2"
+                  >
+                    <span>Sign In to Confirm Order</span>
+                    <ArrowRight className="w-4 h-4" />
+                  </Button>
+                ) : (
+                  <Button
+                    type="button"
+                    variant="primary"
+                    size="lg"
+                    disabled={isConfirming}
+                    onClick={handleConfirmOrder}
+                    className="w-full justify-center gap-2"
+                  >
+                    <span>{isConfirming ? t('pay_confirm_submitting') : t('pay_confirm_cta')}</span>
+                    <ArrowRight className="w-4 h-4" />
+                  </Button>
+                )}
+              </div>
             }
             footerSlot={
               <Link

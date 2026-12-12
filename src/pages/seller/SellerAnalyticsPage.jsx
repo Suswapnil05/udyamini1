@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import {
   ArrowRight,
   Building2,
@@ -6,9 +6,11 @@ import {
   Clock,
   Download,
   Info,
+  Loader2,
   Package,
   ShieldAlert,
   UserPlus,
+  Users,
 } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { SellerAnalyticsBreakdownSection } from '../../components/seller/analytics/SellerAnalyticsBreakdownSection'
@@ -20,66 +22,105 @@ import {
   buildSellerAnalyticsBundle,
   DATE_PRESETS,
 } from '../../data/sellerAnalyticsData'
-import { readSavedShgApplications } from '../../data/sellerDashboardData'
-import { ACTIVE_APP_SESSION_KEY } from '../../data/sellerSettingsData'
+import { useActiveSellerWorkspace } from '../../hooks/useActiveSellerWorkspace'
 import { useLanguage } from '../../hooks/useLanguage'
+import { fetchSellerAnalyticsFromSupabase } from '../../services/sellerFinanceService'
 import { formatOrderDate } from '../../utils/sellerOrderHelpers'
 
-function resolveInitialAppId(applications) {
-  if (!Array.isArray(applications) || applications.length === 0) return ''
-  try {
-    const saved = window.sessionStorage.getItem(ACTIVE_APP_SESSION_KEY)
-    if (saved && applications.some((app) => app.applicationId === saved)) {
-      return saved
-    }
-  } catch {
-    // Ignore storage read issues
-  }
-  return applications[0].applicationId
-}
-
 /**
- * Understand Your Business — Phase 1 (/seller/analytics).
- * Strictly isolated per active SHG application, never fabricates profit or expenses,
+ * Understand Your Business (/seller/analytics).
+ * Strictly isolated per active SHG, never fabricates profit or expenses,
  * and remains completely separate from Business Saathi AI (/seller/business-saathi)
  * and Seller Earnings (/seller/earnings).
  */
 export function SellerAnalyticsPage() {
   const { language, t } = useLanguage()
-  const applications = useMemo(() => readSavedShgApplications(), [])
-  const [selectedAppId, setSelectedAppId] = useState(() => resolveInitialAppId(applications))
+  const isOr = language === 'or'
+  const {
+    useBackend,
+    applications,
+    activeApp,
+    activeAppId,
+    activeShgId,
+    selectWorkspace,
+  } = useActiveSellerWorkspace()
+
   const [preset, setPreset] = useState('30d')
   const [customFrom, setCustomFrom] = useState('')
   const [customTo, setCustomTo] = useState('')
   const [exportNotice, setExportNotice] = useState(null)
+  const [backendBundle, setBackendBundle] = useState(null)
+  const [loading, setLoading] = useState(Boolean(useBackend && activeShgId))
 
-  const activeApp = useMemo(() => {
-    if (applications.length === 0) return null
-    return applications.find((item) => item.applicationId === selectedAppId) || applications[0]
-  }, [applications, selectedAppId])
+  useEffect(() => {
+    let ignore = false
+    if (!useBackend || !activeShgId) {
+      queueMicrotask(() => {
+        if (!ignore) {
+          setBackendBundle(null)
+          setLoading(false)
+        }
+      })
+      return () => {
+        ignore = true
+      }
+    }
 
-  const activeAppId = activeApp?.applicationId || ''
+    queueMicrotask(() => {
+      if (!ignore) setLoading(true)
+    })
 
-  const bundle = useMemo(
+    fetchSellerAnalyticsFromSupabase({
+      shgId: activeShgId,
+      preset,
+      customFrom,
+      customTo,
+      language,
+    })
+      .then((res) => {
+        if (!ignore) setBackendBundle(res)
+      })
+      .finally(() => {
+        if (!ignore) setLoading(false)
+      })
+
+    return () => {
+      ignore = true
+    }
+  }, [useBackend, activeShgId, preset, customFrom, customTo, language])
+
+  const localBundle = useMemo(
+    () =>
+      !useBackend
+        ? buildSellerAnalyticsBundle({
+            applicationId: activeAppId,
+            preset,
+            customFrom,
+            customTo,
+            language,
+          })
+        : null,
+    [useBackend, activeAppId, preset, customFrom, customTo, language]
+  )
+
+  const emptyBackendFallback = useMemo(
     () =>
       buildSellerAnalyticsBundle({
-        applicationId: activeAppId,
+        applicationId: '',
         preset,
         customFrom,
         customTo,
         language,
+        sourceData: { orders: [], payments: [], expenses: [], catalogProducts: [], commissionConfig: null },
       }),
-    [activeAppId, preset, customFrom, customTo, language]
+    [preset, customFrom, customTo, language]
   )
 
+  const bundle = useBackend ? backendBundle || emptyBackendFallback : localBundle
+
   const handleSelectApp = (nextAppId) => {
-    setSelectedAppId(nextAppId)
+    selectWorkspace(nextAppId)
     setExportNotice(null)
-    try {
-      window.sessionStorage.setItem(ACTIVE_APP_SESSION_KEY, nextAppId)
-    } catch {
-      // Ignore storage write issues
-    }
   }
 
   const handleExportCsv = () => {
@@ -345,8 +386,55 @@ export function SellerAnalyticsPage() {
             </div>
           ) : null}
 
+          {loading ? (
+            <div className="rounded-2xl border border-outline-variant bg-surface p-6 flex items-center justify-center gap-2 text-sm text-on-surface-variant">
+              <Loader2 className="w-5 h-5 animate-spin text-primary" aria-hidden="true" />
+              <span>{isOr ? 'ବ୍ୟବସାୟ ବିଶ୍ଳେଷଣ ଲୋଡ୍ ହେଉଛି...' : 'Loading business analytics...'}</span>
+            </div>
+          ) : null}
+
           {/* SECTION 2 — 8 FINANCIAL KPI CARDS */}
           <SellerAnalyticsKpiGrid kpis={bundle.kpis} comparisons={bundle.comparisons} />
+
+          {/* ANONYMIZED CUSTOMER SUMMARY (FROM SUPABASE RPC) */}
+          {useBackend && bundle.customerAnalytics ? (
+            <section
+              data-sa-customer-analytics
+              className="bg-surface border border-outline-variant rounded-2xl p-gutter-md grid grid-cols-1 sm:grid-cols-3 gap-4"
+            >
+              <div className="flex items-center gap-3">
+                <span className="w-10 h-10 rounded-xl bg-primary-container text-primary inline-flex items-center justify-center shrink-0">
+                  <Users className="w-5 h-5" aria-hidden="true" />
+                </span>
+                <div>
+                  <p className="text-xs font-semibold text-on-surface-variant uppercase tracking-wide">
+                    {isOr ? 'ମୋଟ ଗ୍ରାହକ (ଆନୋନିମାଇଜ୍ଡ)' : 'Unique Customers'}
+                  </p>
+                  <p className="font-headline font-bold text-2xl text-on-surface tabular-nums">
+                    {bundle.customerAnalytics.uniqueCustomers ?? 0}
+                  </p>
+                </div>
+              </div>
+
+              <div>
+                <p className="text-xs font-semibold text-on-surface-variant uppercase tracking-wide">
+                  {isOr ? 'ପୁନରାବୃତ୍ତି ଗ୍ରାହକ' : 'Repeat Customers'}
+                </p>
+                <p className="font-headline font-bold text-2xl text-primary tabular-nums mt-0.5">
+                  {bundle.customerAnalytics.repeatCustomers ?? 0}
+                </p>
+              </div>
+
+              <div>
+                <p className="text-xs font-semibold text-on-surface-variant uppercase tracking-wide">
+                  {isOr ? 'ନୂଆ ଗ୍ରାହକ' : 'New Customers (In Period)'}
+                </p>
+                <p className="font-headline font-bold text-2xl text-on-surface tabular-nums mt-0.5">
+                  {bundle.customerAnalytics.newCustomers ?? 0}
+                </p>
+              </div>
+            </section>
+          ) : null}
 
           {/* SECTION 3 — REVENUE, EXPENSES & PROFIT TREND */}
           <SellerAnalyticsTrendChart

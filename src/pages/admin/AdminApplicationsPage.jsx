@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import {
   CheckCircle2,
   ClipboardCheck,
@@ -11,7 +11,10 @@ import {
 } from 'lucide-react'
 import { AdminApplicationsTable } from '../../components/admin/applications/AdminApplicationsTable'
 import { ODISHA_ONBOARDING_DISTRICTS } from '../../data/sellerOnboardingData'
+import { useAuth } from '../../hooks/useAuth'
 import { useLanguage } from '../../hooks/useLanguage'
+import { isSupabaseConfigured } from '../../lib/supabase'
+import { fetchLiveAdminApplications } from '../../services/adminLiveBackendService'
 import {
   APPLICATION_DATA_SOURCE,
   APPLICATION_STATUS,
@@ -43,12 +46,34 @@ export function AdminApplicationsPage() {
   const [sortBy, setSortBy] = useState('newest')
   const [page, setPage] = useState(1)
 
+  const { isSuperAdmin } = useAuth()
   const [renderedAtMs] = useState(() => Date.now())
+  const [liveBundle, setLiveBundle] = useState(null)
 
-  const bundle = useMemo(
+  useEffect(() => {
+    if (dataSource !== APPLICATION_DATA_SOURCE.LIVE_BACKEND || !isSupabaseConfigured || !isSuperAdmin) {
+      return undefined
+    }
+    let active = true
+    fetchLiveAdminApplications().then((res) => {
+      if (active && res) setLiveBundle(res)
+    })
+    return () => {
+      active = false
+    }
+  }, [dataSource, isSuperAdmin])
+
+  const syncBundle = useMemo(
     () => fetchAdminApplications({ dataSource, referenceMs: renderedAtMs }),
     [dataSource, renderedAtMs]
   )
+  const bundle =
+    dataSource === APPLICATION_DATA_SOURCE.LIVE_BACKEND &&
+    isSupabaseConfigured &&
+    isSuperAdmin &&
+    liveBundle
+      ? liveBundle
+      : syncBundle
 
   const districtOptions = useMemo(() => {
     const extra = bundle.applications.map((a) => a.district).filter(Boolean)

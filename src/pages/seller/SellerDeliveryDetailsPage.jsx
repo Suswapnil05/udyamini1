@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import {
   AlertCircle,
   ArrowLeft,
@@ -6,6 +6,7 @@ import {
   Clock,
   ExternalLink,
   Info,
+  Loader2,
   MapPin,
   Package,
   Route,
@@ -19,7 +20,6 @@ import { SellerOrderStatusBadge } from '../../components/seller/orders/SellerOrd
 import { SellerShipmentActionModal } from '../../components/seller/delivery/SellerShipmentActionModal'
 import { SellerShipmentStatusBadge } from '../../components/seller/delivery/SellerShipmentStatusBadge'
 import { SmartImage } from '../../components/ui/SmartImage'
-import { readSavedShgApplications } from '../../data/sellerDashboardData'
 import {
   advanceDemoShipmentCheckpoint,
   extractOccurredShipmentEvents,
@@ -32,8 +32,12 @@ import {
   transitionSellerShipment,
 } from '../../data/sellerDeliveryData'
 import { enrichOrderItemsWithSellerCatalog } from '../../data/sellerOrdersData'
-import { resolveActiveSellerAppId } from '../../data/sellerSettingsData'
+import { useActiveSellerWorkspace } from '../../hooks/useActiveSellerWorkspace'
 import { useLanguage } from '../../hooks/useLanguage'
+import {
+  findSellerShipmentFromSupabase,
+  transitionSellerShipmentInSupabase,
+} from '../../services/sellerDeliveryService'
 import {
   formatShipmentDateValue,
   getShipmentStatusMeta,
@@ -51,17 +55,42 @@ export function SellerDeliveryDetailsPage() {
   const { language, t } = useLanguage()
   const isOr = language === 'or'
 
-  const applications = useMemo(() => readSavedShgApplications(), [])
-  const activeAppId = useMemo(() => resolveActiveSellerAppId(applications), [applications])
+  const { useBackend, activeApp, activeAppId, activeShgId } = useActiveSellerWorkspace()
 
-  const activeApp = useMemo(
-    () => applications.find((item) => item.applicationId === activeAppId) || null,
-    [applications, activeAppId]
+  const [backendOrder, setBackendOrder] = useState(null)
+  const [loading, setLoading] = useState(Boolean(useBackend && activeShgId && decodedId))
+  const [localOrder, setLocalOrder] = useState(() =>
+    !useBackend ? findShipmentByOrderId(decodedId, activeAppId) : null
   )
-
-  const [order, setOrder] = useState(() => findShipmentByOrderId(decodedId, activeAppId))
   const [feedback, setFeedback] = useState(null)
   const [pendingActionStatus, setPendingActionStatus] = useState(null)
+
+  useEffect(() => {
+    let ignore = false
+    if (!useBackend || !activeShgId || !decodedId) {
+      queueMicrotask(() => {
+        if (!ignore) setLoading(false)
+      })
+      return () => {
+        ignore = true
+      }
+    }
+    queueMicrotask(() => {
+      if (!ignore) setLoading(true)
+    })
+    findSellerShipmentFromSupabase(decodedId, activeShgId)
+      .then((found) => {
+        if (!ignore) setBackendOrder(found)
+      })
+      .finally(() => {
+        if (!ignore) setLoading(false)
+      })
+    return () => {
+      ignore = true
+    }
+  }, [useBackend, activeShgId, decodedId])
+
+  const order = useBackend ? backendOrder : localOrder
 
   const enrichedItems = useMemo(
     () => (order ? enrichOrderItemsWithSellerCatalog(order.items, activeAppId) : []),
@@ -77,6 +106,14 @@ export function SellerDeliveryDetailsPage() {
     () => (order ? resolveShipmentTrackingSnapshot(order, activeApp) : null),
     [order, activeApp]
   )
+
+  if (loading && !order) {
+    return (
+      <div className="flex items-center justify-center py-16">
+        <Loader2 className="w-7 h-7 animate-spin text-primary" aria-hidden="true" />
+      </div>
+    )
+  }
 
   if (!order) {
     return (
@@ -156,7 +193,28 @@ export function SellerDeliveryDetailsPage() {
     },
   ]
 
-  const handleConfirmAction = ({ nextStatus, details, note }) => {
+  const handleConfirmAction = async ({ nextStatus, details, note }) => {
+    if (useBackend && order?.dbId) {
+      const result = await transitionSellerShipmentInSupabase({
+        shgOrderId: order.dbId,
+        nextShipmentStatus: nextStatus,
+        details,
+        note,
+      })
+      setPendingActionStatus(null)
+      if (!result.ok) {
+        setFeedback({ type: 'error', message: result.error || t('so_error_update_failed') })
+        return
+      }
+      const fresh = await findSellerShipmentFromSupabase(order.dbId || order.orderId, activeShgId)
+      if (fresh) setBackendOrder(fresh)
+      setFeedback({
+        type: 'success',
+        message: `${t('sd_status_updated_prefix')} ${getShipmentStatusMeta(nextStatus, t).label}.`,
+      })
+      return
+    }
+
     const result = transitionSellerShipment({
       orderId: order.orderId,
       applicationId: activeAppId,
@@ -172,7 +230,7 @@ export function SellerDeliveryDetailsPage() {
       return
     }
 
-    setOrder(result.order)
+    setLocalOrder(result.order)
     setFeedback({
       type: 'success',
       message: `${t('sd_status_updated_prefix')} ${getShipmentStatusMeta(nextStatus, t).label}.`,
@@ -180,12 +238,13 @@ export function SellerDeliveryDetailsPage() {
   }
 
   const handleAdvanceCheckpoint = (orderId) => {
+    if (useBackend) return
     const result = advanceDemoShipmentCheckpoint({ orderId, applicationId: activeAppId })
     if (!result.ok) {
       setFeedback({ type: 'error', message: t(result.errorKey) })
       return
     }
-    setOrder(result.order)
+    setLocalOrder(result.order)
     setFeedback({ type: 'success', message: t('sd_checkpoint_advanced_msg') })
   }
 

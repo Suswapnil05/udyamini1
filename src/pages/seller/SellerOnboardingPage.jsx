@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { Info } from 'lucide-react'
+import { Info, LogIn } from 'lucide-react'
 import { useSearchParams } from 'react-router-dom'
+import { Button } from '../../components/ui/Button'
 import { OnboardingBenefitsSection } from '../../components/seller/onboarding/OnboardingBenefitsSection'
 import { OnboardingFormSection } from '../../components/seller/onboarding/OnboardingFormSection'
 import { OnboardingHeroSection } from '../../components/seller/onboarding/OnboardingHeroSection'
@@ -10,7 +11,10 @@ import {
   ONBOARDING_DRAFT_STORAGE_KEY,
   ONBOARDING_SUBMISSIONS_STORAGE_KEY,
 } from '../../data/sellerOnboardingData'
+import { useAuth } from '../../hooks/useAuth'
 import { useLanguage } from '../../hooks/useLanguage'
+import { isSupabaseConfigured } from '../../lib/supabase'
+import { submitShgApplicationToSupabase } from '../../services/sellerBackendService'
 import { generateShgApplicationId, validateOnboardingDraft } from '../../utils/sellerOnboardingValidation'
 
 function readInitialDraft() {
@@ -43,11 +47,13 @@ function readInitialSubmissions() {
  */
 export function SellerOnboardingPage() {
   const { t } = useLanguage()
+  const { isAuthenticated, user, applications: dbApplications, refreshAuth } = useAuth()
   const [searchParams, setSearchParams] = useSearchParams()
   const [draft, setDraft] = useState(readInitialDraft)
   const [submissions, setSubmissions] = useState(readInitialSubmissions)
   const [isReviewMode, setIsReviewMode] = useState(false)
   const [isSubmitting, setIsSubmitting] = useState(false)
+  const [submitError, setSubmitError] = useState('')
   const submitLockRef = useRef(false)
 
   useEffect(() => {
@@ -67,8 +73,44 @@ export function SellerOnboardingPage() {
   }, [submissions])
 
   const submittedId = searchParams.get('submitted') || ''
+  const combinedSubmissions =
+    isSupabaseConfigured && isAuthenticated && Array.isArray(dbApplications) && dbApplications.length > 0
+      ? [
+          ...dbApplications.map((a) => ({
+            id: a.id,
+            applicationId: a.application_code,
+            submittedAt: a.submitted_at,
+            status: a.status,
+            shgName: a.shg_name,
+            registrationNumber: a.registration_number,
+            establishedYear: a.established_year,
+            memberCount: a.member_count,
+            shgCategory: a.shg_category,
+            contactName: a.contact_name,
+            mobile: a.mobile,
+            email: a.email,
+            district: a.district,
+            block: a.block,
+            gramPanchayat: a.gram_panchayat,
+            villageTown: a.village_town,
+            fullAddress: a.full_address,
+            pinCode: a.pin_code,
+            mainCategory: a.main_category,
+            productsToSell: a.products_to_sell,
+            shortDescription: a.short_description,
+            businessExperience: a.business_experience,
+            photoDocument: a.photo_doc_name ? { name: a.photo_doc_name } : null,
+            certificateDocument: a.certificate_doc_name ? { name: a.certificate_doc_name } : null,
+            isPrototypeApplication: false,
+          })),
+          ...submissions,
+        ]
+      : submissions
+
   const activeSubmission = submittedId
-    ? submissions.find((item) => item.applicationId === submittedId) || submissions[0] || null
+    ? combinedSubmissions.find((item) => item.applicationId === submittedId) ||
+      combinedSubmissions[0] ||
+      null
     : null
 
   const scrollToSection = (sectionId) => {
@@ -107,11 +149,46 @@ export function SellerOnboardingPage() {
     setIsReviewMode(false)
   }, [])
 
-  const handleConfirmSubmit = useCallback(() => {
+  const handleConfirmSubmit = useCallback(async () => {
     if (submitLockRef.current || isSubmitting) return
+    setSubmitError('')
     const errors = validateOnboardingDraft(draft)
     if (Object.keys(errors).length > 0) {
       setIsReviewMode(false)
+      return
+    }
+
+    if (isSupabaseConfigured) {
+      if (!isAuthenticated || !user?.id) {
+        setSubmitError('Please sign in first to submit your SHG onboarding application.')
+        return
+      }
+      submitLockRef.current = true
+      setIsSubmitting(true)
+      try {
+        const res = await submitShgApplicationToSupabase({ userId: user.id, draft })
+        if (!res.ok || !res.application) {
+          setSubmitError(res.error || 'Could not submit application.')
+          return
+        }
+        setSubmissions((prev) => [res.application, ...prev])
+        setDraft(DEFAULT_ONBOARDING_DRAFT)
+        setIsReviewMode(false)
+        await refreshAuth()
+
+        const next = new URLSearchParams(searchParams)
+        next.set('submitted', res.application.applicationId)
+        setSearchParams(next, { replace: true })
+
+        window.setTimeout(() => {
+          scrollToSection('onboarding-wizard-wrap')
+        }, 60)
+      } finally {
+        setIsSubmitting(false)
+        window.setTimeout(() => {
+          submitLockRef.current = false
+        }, 900)
+      }
       return
     }
 
@@ -163,7 +240,7 @@ export function SellerOnboardingPage() {
         submitLockRef.current = false
       }, 900)
     }
-  }, [draft, isSubmitting, searchParams, setSearchParams])
+  }, [draft, isSubmitting, isAuthenticated, user?.id, refreshAuth, searchParams, setSearchParams])
 
   const handleStartAnother = useCallback(() => {
     const next = new URLSearchParams(searchParams)
@@ -185,11 +262,29 @@ export function SellerOnboardingPage() {
         className="bg-surface-container-low/75 border-b border-outline-variant"
       >
         <div className="max-w-5xl mx-auto px-gutter-md sm:px-gutter-lg py-gutter-xl space-y-gutter-lg">
-          {/* Prototype Notice Strip */}
-          <div className="rounded-xl border border-mustard/70 bg-tertiary-container/60 px-4 py-3 flex items-start gap-2.5 text-xs sm:text-sm text-on-tertiary-container">
-            <Info className="w-4 h-4 text-tertiary shrink-0 mt-0.5" />
-            <p className="font-medium leading-relaxed">{t('onb_proto_notice')}</p>
+          {/* Backend Auth & Prototype Notice Strip */}
+          <div className="rounded-xl border border-mustard/70 bg-tertiary-container/60 px-4 py-3 flex flex-wrap items-center justify-between gap-2.5 text-xs sm:text-sm text-on-tertiary-container">
+            <div className="flex items-start gap-2.5">
+              <Info className="w-4 h-4 text-tertiary shrink-0 mt-0.5" />
+              <p className="font-medium leading-relaxed">
+                {isSupabaseConfigured && isAuthenticated
+                  ? `Signed in as ${user?.email}. Your application and uploaded documents will be stored securely in Supabase.`
+                  : t('onb_proto_notice')}
+              </p>
+            </div>
+            {isSupabaseConfigured && !isAuthenticated ? (
+              <Button to="/auth?redirect=/seller/onboarding" variant="primary" size="sm" className="gap-1.5">
+                <LogIn className="w-3.5 h-3.5" />
+                <span>Sign In to Submit</span>
+              </Button>
+            ) : null}
           </div>
+
+          {submitError ? (
+            <div role="alert" className="rounded-xl border border-error/40 bg-secondary-container px-4 py-3 text-sm text-error">
+              {submitError}
+            </div>
+          ) : null}
 
           {activeSubmission ? (
             <OnboardingSuccessView

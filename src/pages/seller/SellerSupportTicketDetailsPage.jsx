@@ -1,34 +1,99 @@
-import { useMemo, useState } from 'react'
-import { ArrowLeft, Clock, FileText, Info, Paperclip, ShieldAlert } from 'lucide-react'
+import { useEffect, useMemo, useState } from 'react'
+import {
+  ArrowLeft,
+  Clock,
+  ExternalLink,
+  FileText,
+  Info,
+  Loader2,
+  MessageSquare,
+  Paperclip,
+  Send,
+  ShieldAlert,
+} from 'lucide-react'
 import { Link, useParams } from 'react-router-dom'
 import {
   SellerTicketPriorityBadge,
   SellerTicketStatusBadge,
 } from '../../components/seller/support/SellerTicketBadges'
-import { readSavedShgApplications } from '../../data/sellerDashboardData'
-import { resolveActiveSellerAppId } from '../../data/sellerSettingsData'
 import { findSupportTicketById } from '../../data/sellerSupportData'
+import { useActiveSellerWorkspace } from '../../hooks/useActiveSellerWorkspace'
 import { useLanguage } from '../../hooks/useLanguage'
+import {
+  addSellerTicketReplyInSupabase,
+  findSupportTicketFromSupabase,
+  getSupportAttachmentSignedUrl,
+} from '../../services/sellerSupportService'
 import { formatOrderDate } from '../../utils/sellerOrderHelpers'
 import { getSupportCategoryLabel } from '../../utils/sellerSupportValidation'
 
 /**
  * Seller Support Ticket Details (/seller/support/tickets/:id) strictly isolated by
- * active SHG application ID, showing honest status timeline and zero fake agent replies.
+ * active SHG, displaying signed private attachment links, status timeline, and live reply thread.
  */
 export function SellerSupportTicketDetailsPage() {
   const { id } = useParams()
   const decodedId = id ? decodeURIComponent(id) : ''
   const { language, t } = useLanguage()
+  const isOr = language === 'or'
+  const { useBackend, user, activeAppId, activeShgId } = useActiveSellerWorkspace()
 
-  const applications = useMemo(() => readSavedShgApplications(), [])
-  const activeAppId = useMemo(() => resolveActiveSellerAppId(applications), [applications])
-  const ticket = useMemo(
-    () => findSupportTicketById(decodedId, activeAppId),
-    [decodedId, activeAppId]
+  const [backendTicket, setBackendTicket] = useState(null)
+  const [loading, setLoading] = useState(Boolean(useBackend && activeShgId && decodedId))
+  const [imgFailed, setImgFailed] = useState(false)
+  const [signedAttachmentUrl, setSignedAttachmentUrl] = useState('')
+  const [openingAtt, setOpeningAtt] = useState(false)
+  const [replyText, setReplyText] = useState('')
+  const [replySending, setReplySending] = useState(false)
+  const [replyError, setReplyError] = useState('')
+
+  useEffect(() => {
+    let ignore = false
+    if (!useBackend || !activeShgId || !decodedId) {
+      queueMicrotask(() => {
+        if (!ignore) {
+          setBackendTicket(null)
+          setLoading(false)
+        }
+      })
+      return () => {
+        ignore = true
+      }
+    }
+    queueMicrotask(() => {
+      if (!ignore) setLoading(true)
+    })
+    findSupportTicketFromSupabase(decodedId, activeShgId)
+      .then(async (found) => {
+        if (ignore) return
+        setBackendTicket(found)
+        if (found?.attachmentMeta?.storagePath) {
+          const url = await getSupportAttachmentSignedUrl(found.attachmentMeta.storagePath)
+          if (!ignore && url) setSignedAttachmentUrl(url)
+        }
+      })
+      .finally(() => {
+        if (!ignore) setLoading(false)
+      })
+    return () => {
+      ignore = true
+    }
+  }, [useBackend, activeShgId, decodedId])
+
+  const localTicket = useMemo(
+    () => (!useBackend ? findSupportTicketById(decodedId, activeAppId) : null),
+    [useBackend, decodedId, activeAppId]
   )
 
-  const [imgFailed, setImgFailed] = useState(false)
+  const ticket = useBackend ? backendTicket : localTicket
+
+  if (loading && !ticket) {
+    return (
+      <div className="flex items-center justify-center py-16">
+        <Loader2 className="w-7 h-7 animate-spin text-primary" aria-hidden="true" />
+      </div>
+    )
+  }
 
   if (!ticket) {
     return (
@@ -66,10 +131,49 @@ export function SellerSupportTicketDetailsPage() {
   }
 
   const att = ticket.attachmentMeta
-  const showImagePreview = Boolean(
-    att?.previewUrl && att.type?.startsWith('image/') && !imgFailed
-  )
+  const previewSource = att?.previewUrl || (att?.type?.startsWith('image/') ? signedAttachmentUrl : '')
+  const showImagePreview = Boolean(previewSource && !imgFailed)
   const historyList = Array.isArray(ticket.statusHistory) ? ticket.statusHistory : []
+  const threadMessages = Array.isArray(ticket.messages) ? ticket.messages : []
+
+  const handleOpenAttachment = async () => {
+    if (!att?.storagePath) return
+    setOpeningAtt(true)
+    try {
+      const freshUrl = signedAttachmentUrl || (await getSupportAttachmentSignedUrl(att.storagePath))
+      if (freshUrl) {
+        setSignedAttachmentUrl(freshUrl)
+        window.open(freshUrl, '_blank', 'noopener,noreferrer')
+      }
+    } finally {
+      setOpeningAtt(false)
+    }
+  }
+
+  const handleSendReply = async (e) => {
+    e.preventDefault()
+    if (!useBackend || !ticket.dbId || !user?.id) return
+    const clean = replyText.trim()
+    if (!clean) return
+    setReplySending(true)
+    setReplyError('')
+    try {
+      const res = await addSellerTicketReplyInSupabase({
+        userId: user.id,
+        ticketDbId: ticket.dbId,
+        message: clean,
+      })
+      if (!res.ok) {
+        setReplyError(res.error || (isOr ? 'ବାର୍ତ୍ତା ପଠାଯାଇପାରିଲା ନାହିଁ।' : 'Could not send reply.'))
+        return
+      }
+      setReplyText('')
+      const refreshed = await findSupportTicketFromSupabase(ticket.dbId || ticket.ticketId, activeShgId)
+      if (refreshed) setBackendTicket(refreshed)
+    } finally {
+      setReplySending(false)
+    }
+  }
 
   return (
     <div className="flex flex-col gap-gutter-lg">
@@ -155,7 +259,7 @@ export function SellerSupportTicketDetailsPage() {
               <div className="rounded-xl border border-outline-variant bg-surface-container-low p-3 flex items-center gap-3">
                 {showImagePreview ? (
                   <img
-                    src={att.previewUrl}
+                    src={previewSource}
                     alt={att.name}
                     onError={() => setImgFailed(true)}
                     className="w-16 h-16 rounded-lg object-cover border border-outline-variant shrink-0"
@@ -165,13 +269,96 @@ export function SellerSupportTicketDetailsPage() {
                     <FileText className="w-6 h-6" aria-hidden="true" />
                   </span>
                 )}
-                <div className="min-w-0 text-xs">
+                <div className="min-w-0 flex-1 text-xs">
                   <p className="font-semibold text-on-surface truncate">{att.name}</p>
                   <p className="text-on-surface-variant">
-                    {Math.max(1, Math.round((att.size || 0) / 1024))} KB • {t('ssup_att_local_tag')}
+                    {Math.max(1, Math.round((att.size || 0) / 1024))} KB •{' '}
+                    {att.isPrivateStorage
+                      ? isOr
+                        ? 'ସୁରକ୍ଷିତ Supabase ଷ୍ଟୋରେଜ୍'
+                        : 'Private Supabase Attachment'
+                      : t('ssup_att_local_tag')}
                   </p>
                 </div>
+                {att.storagePath ? (
+                  <button
+                    type="button"
+                    onClick={handleOpenAttachment}
+                    disabled={openingAtt}
+                    className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border border-primary text-primary text-xs font-semibold hover:bg-surface-container cursor-pointer shrink-0"
+                  >
+                    <span>{isOr ? 'ଖୋଲନ୍ତୁ' : 'Open'}</span>
+                    <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
+                  </button>
+                ) : null}
               </div>
+            </div>
+          ) : null}
+
+          {/* Conversation Messages & Seller Reply Box */}
+          {useBackend ? (
+            <div className="pt-4 border-t border-outline-variant space-y-3">
+              <h3 className="text-sm font-semibold text-on-surface flex items-center gap-1.5">
+                <MessageSquare className="w-4 h-4 text-primary" aria-hidden="true" />
+                <span>{isOr ? 'ଟିକେଟ୍ ବାର୍ତ୍ତାଳାପ' : 'Ticket Conversation'}</span>
+              </h3>
+
+              {threadMessages.length === 0 ? (
+                <p className="text-xs text-on-surface-variant">{t('ssup_no_agent_replies_note')}</p>
+              ) : (
+                <div className="space-y-2.5 max-h-72 overflow-y-auto pr-1">
+                  {threadMessages.map((msg) => {
+                    const isSellerMsg = msg.senderRole === 'seller'
+                    return (
+                      <div
+                        key={msg.id}
+                        className={`rounded-xl border px-3.5 py-2.5 text-sm ${
+                          isSellerMsg
+                            ? 'border-primary/25 bg-primary-container/35'
+                            : 'border-mustard/50 bg-tertiary-container/40'
+                        }`}
+                      >
+                        <div className="flex items-center justify-between gap-2 text-xs font-semibold text-on-surface-variant mb-1">
+                          <span>
+                            {isSellerMsg
+                              ? isOr
+                                ? 'ଆପଣ (SHG)'
+                                : 'You (SHG)'
+                              : isOr
+                                ? 'UDYAMINI ସହାୟତା ଦଳ'
+                                : 'UDYAMINI Support Team'}
+                          </span>
+                          <span className="tabular-nums font-normal">
+                            {formatOrderDate(msg.createdAt, language, true)}
+                          </span>
+                        </div>
+                        <p className="text-on-surface whitespace-pre-wrap">{msg.message}</p>
+                      </div>
+                    )
+                  })}
+                </div>
+              )}
+
+              <form onSubmit={handleSendReply} className="space-y-2 pt-1">
+                <textarea
+                  rows={2}
+                  value={replyText}
+                  onChange={(e) => setReplyText(e.target.value)}
+                  placeholder={isOr ? 'ଅଧିକ ସୂଚନା ବା ଉତ୍ତର ଲେଖନ୍ତୁ...' : 'Add a follow-up message to support...'}
+                  className="w-full rounded-xl border border-outline bg-surface p-2.5 text-sm text-on-surface focus:border-primary focus:outline-none"
+                />
+                {replyError ? <p className="text-xs text-error">{replyError}</p> : null}
+                <div className="flex justify-end">
+                  <button
+                    type="submit"
+                    disabled={replySending || !replyText.trim()}
+                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-primary text-on-primary text-xs font-semibold hover:opacity-90 disabled:opacity-55 cursor-pointer"
+                  >
+                    {replySending ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Send className="w-3.5 h-3.5" />}
+                    <span>{isOr ? 'ଉତ୍ତର ପଠାନ୍ତୁ' : 'Send Follow-up'}</span>
+                  </button>
+                </div>
+              </form>
             </div>
           ) : null}
         </section>

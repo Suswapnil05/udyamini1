@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import {
   CheckCircle2,
   Clock,
@@ -19,7 +19,10 @@ import { AdminOrdersDirectoryTable } from '../../components/admin/orders/AdminOr
 import { SHIPMENT_STATUS } from '../../data/sellerDeliveryData'
 import { PAYMENT_STATUS } from '../../data/sellerEarningsData'
 import { ORDER_STATUS } from '../../data/sellerOrdersData'
+import { useAuth } from '../../hooks/useAuth'
 import { useLanguage } from '../../hooks/useLanguage'
+import { isSupabaseConfigured } from '../../lib/supabase'
+import { fetchLiveAdminOrdersDirectory } from '../../services/adminLiveBackendService'
 import {
   buildAdminOrdersCsv,
   fetchAdminOrdersDirectory,
@@ -49,12 +52,31 @@ export function AdminOrdersPage() {
   const [page, setPage] = useState(1)
   const [pageSize, setPageSize] = useState(5)
   const [exportStatus, setExportStatus] = useState('')
+  const { isSuperAdmin } = useAuth()
   const [renderedAtMs] = useState(() => Date.now())
+  const [liveBundle, setLiveBundle] = useState(null)
 
-  const bundle = useMemo(
+  useEffect(() => {
+    if (dataSource !== ORDER_DATA_SOURCE.LIVE_BACKEND || !isSupabaseConfigured || !isSuperAdmin) {
+      return undefined
+    }
+    let active = true
+    fetchLiveAdminOrdersDirectory().then((res) => {
+      if (active && res) setLiveBundle(res)
+    })
+    return () => {
+      active = false
+    }
+  }, [dataSource, isSuperAdmin])
+
+  const syncBundle = useMemo(
     () => fetchAdminOrdersDirectory({ dataSource, referenceMs: renderedAtMs }),
     [dataSource, renderedAtMs]
   )
+  const bundle =
+    dataSource === ORDER_DATA_SOURCE.LIVE_BACKEND && isSupabaseConfigured && isSuperAdmin && liveBundle
+      ? liveBundle
+      : syncBundle
 
   const sellerOptions = useMemo(() => {
     const names = new Set()

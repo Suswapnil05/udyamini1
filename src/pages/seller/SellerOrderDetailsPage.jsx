@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import {
   AlertCircle,
   ArrowLeft,
@@ -23,7 +23,13 @@ import {
   ORDER_STATUS_LIST,
   transitionSellerOrderStatus,
 } from '../../data/sellerOrdersData'
+import { useAuth } from '../../hooks/useAuth'
 import { useLanguage } from '../../hooks/useLanguage'
+import { isSupabaseConfigured } from '../../lib/supabase'
+import {
+  findSellerOrderFromSupabase,
+  transitionSellerOrderStatusInSupabase,
+} from '../../services/sellerBackendService'
 import {
   formatOrderDate,
   getOrderStatusMeta,
@@ -54,28 +60,66 @@ export function SellerOrderDetailsPage() {
   const { id } = useParams()
   const decodedId = id ? decodeURIComponent(id) : ''
   const { language, t } = useLanguage()
+  const { isAuthenticated, shgs } = useAuth()
+  const activeShgId = shgs?.[0]?.id || null
   const isOr = language === 'or'
 
   const applications = useMemo(() => readSavedShgApplications(), [])
   const activeAppId = useMemo(() => resolveActiveAppId(applications), [applications])
 
-  const [order, setOrder] = useState(() => findSellerOrderById(decodedId, activeAppId))
+  const [order, setOrder] = useState(() =>
+    isSupabaseConfigured && isAuthenticated ? null : findSellerOrderById(decodedId, activeAppId)
+  )
   const [feedback, setFeedback] = useState(null)
   const [cancelDialogOpen, setCancelDialogOpen] = useState(false)
+
+  useEffect(() => {
+    if (!isSupabaseConfigured || !isAuthenticated || !activeShgId || !decodedId) {
+      return undefined
+    }
+    let active = true
+    findSellerOrderFromSupabase(decodedId, activeShgId).then((loaded) => {
+      if (active) setOrder(loaded)
+    })
+    return () => {
+      active = false
+    }
+  }, [decodedId, isAuthenticated, activeShgId])
 
   const enrichedItems = useMemo(
     () => (order ? enrichOrderItemsWithSellerCatalog(order.items, activeAppId) : []),
     [order, activeAppId]
   )
 
-  const handleAttemptTransition = (nextStatus, noteText = '') => {
-    if (!order || !activeAppId) return
+  const handleAttemptTransition = async (nextStatus, noteText = '') => {
+    if (!order) return
 
     if (nextStatus === ORDER_STATUS.CANCELLED && !cancelDialogOpen) {
       setCancelDialogOpen(true)
       return
     }
 
+    if (isSupabaseConfigured && isAuthenticated && order.dbShgOrderId) {
+      const res = await transitionSellerOrderStatusInSupabase({
+        shgOrderId: order.dbShgOrderId,
+        nextStatus,
+        note: noteText,
+      })
+      if (!res.ok) {
+        setFeedback({ type: 'error', message: res.error || 'Unable to update order status.' })
+        return
+      }
+      const refreshed = await findSellerOrderFromSupabase(decodedId, activeShgId)
+      if (refreshed) setOrder(refreshed)
+      setCancelDialogOpen(false)
+      setFeedback({
+        type: 'success',
+        message: `${t('so_status_updated_prefix')} ${getOrderStatusMeta(nextStatus, t).label}.`,
+      })
+      return
+    }
+
+    if (!activeAppId) return
     const result = transitionSellerOrderStatus({
       orderId: order.orderId,
       applicationId: activeAppId,

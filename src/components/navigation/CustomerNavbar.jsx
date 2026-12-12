@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Link, NavLink, useLocation, useNavigate, useSearchParams } from 'react-router-dom'
-import { Heart, Menu, ShieldCheck, ShoppingBag, Store, User } from 'lucide-react'
+import { Heart, LogIn, LogOut, Menu, ShieldCheck, ShoppingBag, Store, User } from 'lucide-react'
 import { CUSTOMER_NAV_LINKS } from '../../data/navigation'
 import { useAuth } from '../../hooks/useAuth'
 import { useCart } from '../../hooks/useCart'
@@ -16,7 +16,7 @@ import { MobileNavDrawer } from './MobileNavDrawer'
  */
 export function CustomerNavbar() {
   const { t } = useLanguage()
-  const { isLoading, isAuthenticated, isSuperAdmin, role, verifiedByServer } = useAuth()
+  const { isLoading, isAuthenticated, isSuperAdmin, role, verifiedByServer, profile, signOut } = useAuth()
   const { cartCount } = useCart()
   const { wishlistCount } = useWishlist()
   const canAccessAdmin =
@@ -118,12 +118,20 @@ export function CustomerNavbar() {
             </Link>
 
             <Link
-              to="/account"
+              to={isAuthenticated ? '/account' : '/auth'}
               aria-label={t('nav_account')}
               className="hidden sm:inline-flex items-center justify-center gap-gutter-xs px-gutter-sm 2xl:px-gutter-md py-gutter-xs min-h-[40px] rounded border border-outline-variant bg-surface text-on-surface hover:bg-surface-container-low font-label text-label-lg whitespace-nowrap transition-colors duration-state-change"
             >
-              <User className="w-4 h-4 shrink-0" aria-hidden="true" />
-              <span className="hidden 2xl:inline">{t('nav_account')}</span>
+              {isAuthenticated ? (
+                <User className="w-4 h-4 shrink-0 text-primary" aria-hidden="true" />
+              ) : (
+                <LogIn className="w-4 h-4 shrink-0" aria-hidden="true" />
+              )}
+              <span className="hidden 2xl:inline">
+                {isAuthenticated
+                  ? profile?.full_name?.split(' ')[0] || t('nav_account')
+                  : t('nav_account')}
+              </span>
             </Link>
 
             <Link
@@ -230,13 +238,26 @@ export function CustomerNavbar() {
             </Link>
           )}
           <Link
-            to="/account"
+            to={isAuthenticated ? '/account' : '/auth'}
             onClick={() => setDrawerOpen(false)}
             className="flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded border border-outline-variant bg-surface-container-low font-label text-label-lg text-on-surface"
           >
             <User className="w-4 h-4 text-primary" aria-hidden="true" />
-            <span>{t('nav_account')}</span>
+            <span>{isAuthenticated ? profile?.full_name || t('nav_account') : 'Sign In / Account'}</span>
           </Link>
+          {isAuthenticated && (
+            <button
+              type="button"
+              onClick={() => {
+                signOut()
+                setDrawerOpen(false)
+              }}
+              className="flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded border border-outline-variant bg-surface text-error font-label text-label-lg"
+            >
+              <LogOut className="w-4 h-4" aria-hidden="true" />
+              <span>Sign Out</span>
+            </button>
+          )}
           <Link
             to="/seller/dashboard"
             onClick={() => setDrawerOpen(false)}

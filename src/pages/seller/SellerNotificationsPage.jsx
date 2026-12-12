@@ -14,7 +14,6 @@ import { Link } from 'react-router-dom'
 import { SellerClearNotificationsModal } from '../../components/seller/notifications/SellerClearNotificationsModal'
 import { SellerNotificationCard } from '../../components/seller/notifications/SellerNotificationCard'
 import { SellerNotificationsToolbar } from '../../components/seller/notifications/SellerNotificationsToolbar'
-import { readSavedShgApplications } from '../../data/sellerDashboardData'
 import {
   addDemoPlatformAnnouncement,
   archiveAllNotificationsForApplication,
@@ -26,71 +25,86 @@ import {
   syncSellerNotificationsForApplication,
 } from '../../data/sellerNotificationsData'
 import {
-  ACTIVE_APP_SESSION_KEY,
+  DEFAULT_SELLER_PREFERENCES,
   readSellerPreferencesForApp,
-  resolveActiveSellerAppId,
 } from '../../data/sellerSettingsData'
+import { useActiveSellerWorkspace } from '../../hooks/useActiveSellerWorkspace'
 import { useLanguage } from '../../hooks/useLanguage'
+import {
+  archiveSellerNotificationsRpc,
+  fetchSellerNotificationsFromSupabase,
+  markSellerNotificationReadRpc,
+} from '../../services/sellerNotificationsService'
+import { fetchSellerPreferencesFromSupabase } from '../../services/sellerSettingsService'
 
 /**
- * Seller Notifications Centre (/seller/notifications) synced from genuine local seller
- * events and strictly isolated per active SHG application ID.
+ * Seller Notifications Centre (/seller/notifications) synced from genuine Supabase
+ * events & announcements, strictly isolated per active authorized SHG.
  */
 export function SellerNotificationsPage() {
   const { t } = useLanguage()
-  const applications = useMemo(() => readSavedShgApplications(), [])
-  const [selectedAppId, setSelectedAppId] = useState(() => resolveActiveSellerAppId(applications))
+  const {
+    useBackend,
+    user,
+    applications,
+    activeApp,
+    activeAppId,
+    activeShgId,
+    selectWorkspace,
+  } = useActiveSellerWorkspace()
 
-  const activeApp = useMemo(() => {
-    if (applications.length === 0) return null
-    return applications.find((item) => item.applicationId === selectedAppId) || applications[0]
-  }, [applications, selectedAppId])
-
-  const activeAppId = activeApp?.applicationId || ''
-
-  const [notifications, setNotifications] = useState(() =>
-    readNotificationsForApplication(activeAppId)
+  const [localNotifs, setLocalNotifs] = useState(() =>
+    useBackend ? [] : readNotificationsForApplication(activeAppId)
   )
+  const [liveNotifs, setLiveNotifs] = useState([])
+  const [livePrefs, setLivePrefs] = useState({ ...DEFAULT_SELLER_PREFERENCES })
   const [category, setCategory] = useState(NOTIFICATION_CATEGORIES.ALL)
   const [readFilter, setReadFilter] = useState('all')
   const [clearModalOpen, setClearModalOpen] = useState(false)
 
   useEffect(() => {
-    const refreshList = () => {
-      setNotifications(readNotificationsForApplication(activeAppId))
-    }
-    const resyncList = () => {
-      setNotifications(syncSellerNotificationsForApplication(activeAppId))
+    let active = true
+    const refreshList = async () => {
+      if (useBackend && user?.id) {
+        const [{ notifications: dbNotifs, announcements }, fetchedPrefs] = await Promise.all([
+          fetchSellerNotificationsFromSupabase({ userId: user.id, shgId: activeShgId }),
+          activeShgId
+            ? fetchSellerPreferencesFromSupabase(activeShgId)
+            : Promise.resolve({ ...DEFAULT_SELLER_PREFERENCES }),
+        ])
+        if (active) {
+          setLiveNotifs([...dbNotifs, ...announcements])
+          setLivePrefs(fetchedPrefs)
+        }
+      } else if (activeAppId) {
+        const synced = syncSellerNotificationsForApplication(activeAppId)
+        if (active) setLocalNotifs(synced)
+      }
     }
     window.addEventListener('udyamini-seller-notifications-updated', refreshList)
-    window.addEventListener('udyamini-seller-profile-updated', resyncList)
-    window.addEventListener('udyamini-seller-orders-changed', resyncList)
-    queueMicrotask(resyncList)
+    window.addEventListener('udyamini-seller-profile-updated', refreshList)
+    window.addEventListener('udyamini-seller-orders-changed', refreshList)
+    queueMicrotask(refreshList)
     return () => {
+      active = false
       window.removeEventListener('udyamini-seller-notifications-updated', refreshList)
-      window.removeEventListener('udyamini-seller-profile-updated', resyncList)
-      window.removeEventListener('udyamini-seller-orders-changed', resyncList)
+      window.removeEventListener('udyamini-seller-profile-updated', refreshList)
+      window.removeEventListener('udyamini-seller-orders-changed', refreshList)
     }
-  }, [activeAppId])
+  }, [useBackend, user, activeShgId, activeAppId])
 
-  const prefs = readSellerPreferencesForApp(activeAppId)
+  const notifications = useBackend ? liveNotifs : localNotifs
+  const prefs = useBackend ? livePrefs : readSellerPreferencesForApp(activeAppId)
   const hasPausedPrefs = !prefs.orderNotifications || !prefs.productUpdateNotifications
 
   const handleSelectApp = (nextAppId) => {
-    setSelectedAppId(nextAppId)
-    try {
-      window.sessionStorage.setItem(ACTIVE_APP_SESSION_KEY, nextAppId)
-      window.dispatchEvent(new Event('udyamini-seller-profile-updated'))
-    } catch {
-      // Ignore storage errors
-    }
-    setNotifications(syncSellerNotificationsForApplication(nextAppId))
+    selectWorkspace(nextAppId)
     setCategory(NOTIFICATION_CATEGORIES.ALL)
     setReadFilter('all')
   }
 
   const unreadCount = useMemo(
-    () => notifications.filter((n) => !n.isRead).length,
+    () => notifications.filter((n) => !n.isRead && !n.isAnnouncement).length,
     [notifications]
   )
 
@@ -104,26 +118,49 @@ export function SellerNotificationsPage() {
     [notifications, category, readFilter]
   )
 
-  const handleMarkRead = (id) => {
-    setNotifications(markNotificationAsRead(id, activeAppId))
+  const handleMarkRead = async (id) => {
+    if (useBackend) {
+      if (String(id).startsWith('ann-')) return
+      await markSellerNotificationReadRpc({ notificationId: id })
+      setLiveNotifs((prev) => prev.map((n) => (n.id === id ? { ...n, isRead: true } : n)))
+      return
+    }
+    setLocalNotifs(markNotificationAsRead(id, activeAppId))
   }
 
-  const handleMarkAllRead = () => {
-    setNotifications(markAllNotificationsAsRead(activeAppId))
+  const handleMarkAllRead = async () => {
+    if (useBackend) {
+      await markSellerNotificationReadRpc({ shgId: activeShgId })
+      setLiveNotifs((prev) => prev.map((n) => ({ ...n, isRead: true })))
+      return
+    }
+    setLocalNotifs(markAllNotificationsAsRead(activeAppId))
   }
 
-  const handleArchiveOne = (id) => {
-    setNotifications(archiveNotificationById(id, activeAppId))
+  const handleArchiveOne = async (id) => {
+    if (useBackend) {
+      if (String(id).startsWith('ann-')) return
+      await archiveSellerNotificationsRpc({ notificationId: id })
+      setLiveNotifs((prev) => prev.filter((n) => n.id !== id))
+      return
+    }
+    setLocalNotifs(archiveNotificationById(id, activeAppId))
   }
 
-  const handleConfirmClearAll = () => {
-    setNotifications(archiveAllNotificationsForApplication(activeAppId))
+  const handleConfirmClearAll = async () => {
+    if (useBackend) {
+      await archiveSellerNotificationsRpc({ shgId: activeShgId })
+      setLiveNotifs((prev) => prev.filter((n) => n.isAnnouncement))
+      setClearModalOpen(false)
+      return
+    }
+    setLocalNotifs(archiveAllNotificationsForApplication(activeAppId))
     setClearModalOpen(false)
   }
 
   const handleLoadDemoAnnouncement = () => {
-    if (!activeAppId) return
-    setNotifications(addDemoPlatformAnnouncement(activeAppId))
+    if (useBackend || !activeAppId) return
+    setLocalNotifs(addDemoPlatformAnnouncement(activeAppId))
   }
 
   return (
@@ -151,15 +188,17 @@ export function SellerNotificationsPage() {
 
         {activeApp ? (
           <div className="flex flex-wrap items-center gap-2 shrink-0">
-            <button
-              type="button"
-              onClick={handleLoadDemoAnnouncement}
-              data-sn-demo-announce-btn
-              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-outline-variant hover:border-primary text-xs font-semibold text-on-surface cursor-pointer"
-            >
-              <FlaskConical className="w-3.5 h-3.5 text-primary" aria-hidden="true" />
-              <span>{t('sn_demo_announce_btn')}</span>
-            </button>
+            {!useBackend ? (
+              <button
+                type="button"
+                onClick={handleLoadDemoAnnouncement}
+                data-sn-demo-announce-btn
+                className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-outline-variant hover:border-primary text-xs font-semibold text-on-surface cursor-pointer"
+              >
+                <FlaskConical className="w-3.5 h-3.5 text-primary" aria-hidden="true" />
+                <span>{t('sn_demo_announce_btn')}</span>
+              </button>
+            ) : null}
 
             <button
               type="button"

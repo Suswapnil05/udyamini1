@@ -1,9 +1,10 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import {
   ArrowLeft,
   Building2,
   Eye,
   Info,
+  Loader2,
   PlusCircle,
   RotateCcw,
   Search,
@@ -15,13 +16,13 @@ import {
   SellerTicketPriorityBadge,
   SellerTicketStatusBadge,
 } from '../../components/seller/support/SellerTicketBadges'
-import { readSavedShgApplications } from '../../data/sellerDashboardData'
-import { ACTIVE_APP_SESSION_KEY, resolveActiveSellerAppId } from '../../data/sellerSettingsData'
 import {
   readSupportTicketsForApplication,
   SUPPORT_CATEGORIES,
 } from '../../data/sellerSupportData'
+import { useActiveSellerWorkspace } from '../../hooks/useActiveSellerWorkspace'
 import { useLanguage } from '../../hooks/useLanguage'
+import { fetchSupportTicketsFromSupabase } from '../../services/sellerSupportService'
 import { formatOrderDate } from '../../utils/sellerOrderHelpers'
 import {
   filterAndSortSupportTickets,
@@ -40,17 +41,52 @@ const DEFAULT_FILTERS = {
  */
 export function SellerSupportTicketsPage() {
   const { language, t } = useLanguage()
-  const applications = useMemo(() => readSavedShgApplications(), [])
-  const [selectedAppId, setSelectedAppId] = useState(() => resolveActiveSellerAppId(applications))
+  const {
+    useBackend,
+    applications,
+    activeApp,
+    activeAppId,
+    activeShgId,
+    selectWorkspace,
+  } = useActiveSellerWorkspace()
+
   const [filters, setFilters] = useState(DEFAULT_FILTERS)
+  const [backendTickets, setBackendTickets] = useState([])
+  const [loading, setLoading] = useState(Boolean(useBackend && activeShgId))
 
-  const activeApp = useMemo(() => {
-    if (applications.length === 0) return null
-    return applications.find((item) => item.applicationId === selectedAppId) || applications[0]
-  }, [applications, selectedAppId])
+  useEffect(() => {
+    let ignore = false
+    if (!useBackend || !activeShgId) {
+      queueMicrotask(() => {
+        if (!ignore) {
+          setBackendTickets([])
+          setLoading(false)
+        }
+      })
+      return () => {
+        ignore = true
+      }
+    }
+    queueMicrotask(() => {
+      if (!ignore) setLoading(true)
+    })
+    fetchSupportTicketsFromSupabase(activeShgId)
+      .then((list) => {
+        if (!ignore) setBackendTickets(list)
+      })
+      .finally(() => {
+        if (!ignore) setLoading(false)
+      })
+    return () => {
+      ignore = true
+    }
+  }, [useBackend, activeShgId])
 
-  const activeAppId = activeApp?.applicationId || ''
-  const tickets = useMemo(() => readSupportTicketsForApplication(activeAppId), [activeAppId])
+  const localTickets = useMemo(
+    () => (!useBackend ? readSupportTicketsForApplication(activeAppId) : []),
+    [useBackend, activeAppId]
+  )
+  const tickets = useBackend ? backendTickets : localTickets
 
   const filteredTickets = useMemo(
     () => filterAndSortSupportTickets(tickets, filters),
@@ -58,14 +94,8 @@ export function SellerSupportTicketsPage() {
   )
 
   const handleSelectApp = (nextAppId) => {
-    setSelectedAppId(nextAppId)
+    selectWorkspace(nextAppId)
     setFilters(DEFAULT_FILTERS)
-    try {
-      window.sessionStorage.setItem(ACTIVE_APP_SESSION_KEY, nextAppId)
-      window.dispatchEvent(new Event('udyamini-seller-profile-updated'))
-    } catch {
-      // Ignore storage errors
-    }
   }
 
   const hasActiveFilters = Boolean(
@@ -141,8 +171,21 @@ export function SellerSupportTicketsPage() {
         className="rounded-xl border border-mustard/60 bg-tertiary-container/40 px-4 py-3 flex items-start gap-2.5 text-xs sm:text-sm text-on-tertiary-container"
       >
         <Info className="w-4 h-4 text-tertiary shrink-0 mt-0.5" aria-hidden="true" />
-        <span>{t('ssup_ticket_proto_notice')}</span>
+        <span>
+          {useBackend
+            ? language === 'or'
+              ? 'ଏହି ଟିକେଟ୍ ତାଲିକା ଆପଣଙ୍କ Supabase SHG ଆକାଉଣ୍ଟ ସହିତ ସଂଯୁକ୍ତ ଅଟେ।'
+              : 'Support tickets are securely stored in Supabase under your SHG workspace.'
+            : t('ssup_ticket_proto_notice')}
+        </span>
       </div>
+
+      {loading ? (
+        <div className="rounded-2xl border border-outline-variant bg-surface p-6 flex items-center justify-center gap-2 text-sm text-on-surface-variant">
+          <Loader2 className="w-4 h-4 animate-spin text-primary" aria-hidden="true" />
+          <span>{language === 'or' ? 'ଟିକେଟ୍ ଲୋଡ୍ ହେଉଛି...' : 'Loading tickets...'}</span>
+        </div>
+      ) : null}
 
       {/* Filters Toolbar */}
       <section className="bg-surface border border-outline-variant rounded-2xl p-gutter-md space-y-3 shadow-sm">

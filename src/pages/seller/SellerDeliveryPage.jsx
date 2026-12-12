@@ -17,7 +17,6 @@ import { SellerDeliveryStats } from '../../components/seller/delivery/SellerDeli
 import { SellerDeliveryTable } from '../../components/seller/delivery/SellerDeliveryTable'
 import { SellerDeliveryToolbar } from '../../components/seller/delivery/SellerDeliveryToolbar'
 import { SellerShipmentActionModal } from '../../components/seller/delivery/SellerShipmentActionModal'
-import { readSavedShgApplications } from '../../data/sellerDashboardData'
 import {
   advanceDemoShipmentCheckpoint,
   readShipmentsForApplication,
@@ -27,8 +26,12 @@ import {
   clearDemoSellerOrdersForApplication,
   seedDemoSellerOrdersForApplication,
 } from '../../data/sellerOrdersData'
-import { ACTIVE_APP_SESSION_KEY, resolveActiveSellerAppId } from '../../data/sellerSettingsData'
+import { useActiveSellerWorkspace } from '../../hooks/useActiveSellerWorkspace'
 import { useLanguage } from '../../hooks/useLanguage'
+import {
+  fetchSellerShipmentsFromSupabase,
+  transitionSellerShipmentInSupabase,
+} from '../../services/sellerDeliveryService'
 import {
   filterAndSortSellerShipments,
   filterShipmentsForMap,
@@ -44,22 +47,24 @@ const DEFAULT_FILTERS = {
 }
 
 /**
- * Seller Delivery Management (/seller/delivery) built strictly on top of seller-owned
- * `udyamini_seller_orders` records, isolated by active SHG application ID.
+ * Seller Delivery Management (/seller/delivery) backed by canonical `shg_orders`
+ * and `shg_shipment_events` in Supabase, isolated by verified SHG ownership.
  */
 export function SellerDeliveryPage() {
   const { t } = useLanguage()
-  const applications = useMemo(() => readSavedShgApplications(), [])
-  const [selectedAppId, setSelectedAppId] = useState(() => resolveActiveSellerAppId(applications))
+  const {
+    useBackend,
+    applications,
+    activeApp,
+    activeAppId,
+    activeShgId,
+    selectWorkspace,
+  } = useActiveSellerWorkspace()
 
-  const activeApp = useMemo(() => {
-    if (applications.length === 0) return null
-    return applications.find((item) => item.applicationId === selectedAppId) || applications[0]
-  }, [applications, selectedAppId])
-
-  const activeAppId = activeApp?.applicationId || ''
-
-  const [shipments, setShipments] = useState(() => readShipmentsForApplication(activeAppId))
+  const [localShipments, setLocalShipments] = useState(() =>
+    useBackend ? [] : readShipmentsForApplication(activeAppId)
+  )
+  const [liveShipments, setLiveShipments] = useState([])
   const [filters, setFilters] = useState(DEFAULT_FILTERS)
   const [mapFilter, setMapFilter] = useState('all')
   const [selectedOrderId, setSelectedOrderId] = useState('')
@@ -68,20 +73,31 @@ export function SellerDeliveryPage() {
   const [modalTarget, setModalTarget] = useState(null) // { order, targetStatus }
 
   useEffect(() => {
-    const syncShipments = () => setShipments(readShipmentsForApplication(activeAppId))
+    let active = true
+    const syncShipments = async () => {
+      if (useBackend) {
+        if (!activeShgId) {
+          if (active) setLiveShipments([])
+          return
+        }
+        const rows = await fetchSellerShipmentsFromSupabase(activeShgId)
+        if (active) setLiveShipments(rows)
+      } else {
+        if (active) setLocalShipments(readShipmentsForApplication(activeAppId))
+      }
+    }
     window.addEventListener('udyamini-seller-orders-changed', syncShipments)
-    return () => window.removeEventListener('udyamini-seller-orders-changed', syncShipments)
-  }, [activeAppId])
+    queueMicrotask(syncShipments)
+    return () => {
+      active = false
+      window.removeEventListener('udyamini-seller-orders-changed', syncShipments)
+    }
+  }, [useBackend, activeShgId, activeAppId])
+
+  const shipments = useBackend ? liveShipments : localShipments
 
   const handleSelectApp = (nextAppId) => {
-    setSelectedAppId(nextAppId)
-    try {
-      window.sessionStorage.setItem(ACTIVE_APP_SESSION_KEY, nextAppId)
-      window.dispatchEvent(new Event('udyamini-seller-profile-updated'))
-    } catch {
-      // Ignore storage write errors
-    }
-    setShipments(readShipmentsForApplication(nextAppId))
+    selectWorkspace(nextAppId)
     setFilters(DEFAULT_FILTERS)
     setMapFilter('all')
     setSelectedOrderId('')
@@ -90,8 +106,13 @@ export function SellerDeliveryPage() {
     setModalTarget(null)
   }
 
-  const handleRefresh = () => {
-    setShipments(readShipmentsForApplication(activeAppId))
+  const handleRefresh = async () => {
+    if (useBackend && activeShgId) {
+      const rows = await fetchSellerShipmentsFromSupabase(activeShgId)
+      setLiveShipments(rows)
+    } else {
+      setLocalShipments(readShipmentsForApplication(activeAppId))
+    }
     setFeedback({ type: 'success', message: t('sd_refreshed_msg') })
   }
 
@@ -127,17 +148,17 @@ export function SellerDeliveryPage() {
   const hasDemoShipments = shipments.some((item) => item.isDemoData)
 
   const handleLoadDemo = () => {
-    if (!activeAppId) return
+    if (useBackend || !activeAppId) return
     seedDemoSellerOrdersForApplication(activeAppId)
-    setShipments(readShipmentsForApplication(activeAppId))
+    setLocalShipments(readShipmentsForApplication(activeAppId))
     setFeedback({ type: 'success', message: t('so_demo_loaded_msg') })
   }
 
   const handleClearDemo = () => {
-    if (!activeAppId) return
+    if (useBackend || !activeAppId) return
     clearDemoSellerOrdersForApplication(activeAppId)
     const remaining = readShipmentsForApplication(activeAppId)
-    setShipments(remaining)
+    setLocalShipments(remaining)
     if (selectedOrderId && !remaining.some((r) => r.orderId === selectedOrderId)) {
       setSelectedOrderId('')
     }
@@ -145,18 +166,43 @@ export function SellerDeliveryPage() {
   }
 
   const handleAdvanceCheckpoint = (orderId) => {
-    if (!orderId || !activeAppId) return
+    if (useBackend || !orderId || !activeAppId) return
     const result = advanceDemoShipmentCheckpoint({ orderId, applicationId: activeAppId })
     if (!result.ok) {
       setFeedback({ type: 'error', message: t(result.errorKey) })
       return
     }
-    setShipments(readShipmentsForApplication(activeAppId))
+    setLocalShipments(readShipmentsForApplication(activeAppId))
     setFeedback({ type: 'success', message: t('sd_checkpoint_advanced_msg') })
   }
 
-  const handleConfirmAction = ({ nextStatus, details, note }) => {
-    if (!modalTarget?.order || !activeAppId) return
+  const handleConfirmAction = async ({ nextStatus, details, note }) => {
+    if (!modalTarget?.order) return
+
+    if (useBackend && modalTarget.order.dbShgOrderId) {
+      const res = await transitionSellerShipmentInSupabase({
+        shgOrderId: modalTarget.order.dbShgOrderId,
+        nextShipmentStatus: nextStatus,
+        details,
+        note,
+      })
+      setModalTarget(null)
+      if (!res.ok) {
+        setFeedback({ type: 'error', message: res.error || 'Unable to update shipment.' })
+        return
+      }
+      if (activeShgId) {
+        const rows = await fetchSellerShipmentsFromSupabase(activeShgId)
+        setLiveShipments(rows)
+      }
+      setFeedback({
+        type: 'success',
+        message: `${t('sd_status_updated_prefix')} ${getShipmentStatusMeta(nextStatus, t).label}.`,
+      })
+      return
+    }
+
+    if (!activeAppId) return
     const result = transitionSellerShipment({
       orderId: modalTarget.order.orderId,
       applicationId: activeAppId,
@@ -171,7 +217,7 @@ export function SellerDeliveryPage() {
       return
     }
 
-    setShipments(readShipmentsForApplication(activeAppId))
+    setLocalShipments(readShipmentsForApplication(activeAppId))
     setModalTarget(null)
     setFeedback({
       type: 'success',
@@ -203,7 +249,7 @@ export function SellerDeliveryPage() {
                 <span>{t('sd_refresh_btn')}</span>
               </button>
 
-              {!hasDemoShipments ? (
+              {useBackend ? null : !hasDemoShipments ? (
                 <button
                   type="button"
                   onClick={handleLoadDemo}

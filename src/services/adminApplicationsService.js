@@ -5,6 +5,7 @@ import {
   SHG_TYPE_OPTIONS,
 } from '../data/sellerOnboardingData'
 import { isSupabaseConfigured, supabase } from '../lib/supabase'
+import { createSignedPrivateFileUrl, STORAGE_BUCKETS } from './storageService'
 
 export const APPLICATION_DATA_SOURCE = {
   LIVE_BACKEND: 'live_backend',
@@ -620,7 +621,7 @@ export async function requestPrivateDocumentAccessUrl(storagePath) {
   if (!isSupabaseConfigured || !supabase || !storagePath) {
     return null
   }
-  return null
+  return createSignedPrivateFileUrl(STORAGE_BUCKETS.SHG_PRIVATE_DOCS, storagePath, 300)
 }
 
 export function resolveApplicationDisplayLabels(app, language = 'en') {

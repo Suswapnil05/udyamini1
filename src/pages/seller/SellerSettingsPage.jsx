@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { AlertCircle, Building2, CheckCircle2, Info, UserPlus } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { SellerAccountPreferencesSection } from '../../components/seller/settings/SellerAccountPreferencesSection'
@@ -7,20 +7,25 @@ import { SellerBusinessInfoSection } from '../../components/seller/settings/Sell
 import { SellerContactAddressSection } from '../../components/seller/settings/SellerContactAddressSection'
 import { SellerProfileAvatarCard } from '../../components/seller/settings/SellerProfileAvatarCard'
 import {
-  ACTIVE_APP_SESSION_KEY,
+  DEFAULT_SELLER_PREFERENCES,
   readResolvedSellerApplications,
   readSellerPreferencesForApp,
-  resolveActiveSellerAppId,
   saveProfileOverrideForApp,
   saveSellerPreferencesForApp,
 } from '../../data/sellerSettingsData'
+import { dispatchSellerWorkspaceSync, useActiveSellerWorkspace } from '../../hooks/useActiveSellerWorkspace'
 import { useLanguage } from '../../hooks/useLanguage'
+import {
+  fetchSellerPreferencesFromSupabase,
+  resolveSellerAvatarUrl,
+  saveSellerSettingsToSupabase,
+} from '../../services/sellerSettingsService'
 import {
   validateSellerProfileImage,
   validateSellerSettingsForm,
 } from '../../utils/sellerSettingsValidation'
 
-function buildFormFromApp(app) {
+function buildFormFromApp(app, userProfile = null) {
   if (!app) {
     return {
       shgName: '',
@@ -41,9 +46,13 @@ function buildFormFromApp(app) {
       villageTown: '',
       fullAddress: '',
       pinCode: '',
+      profileImagePath: '',
       profileImage: null,
     }
   }
+  const avatarUrl = app.profileImagePath
+    ? resolveSellerAvatarUrl(app.profileImagePath)
+    : app.profileImage?.previewUrl || ''
   return {
     shgName: app.shgName || '',
     shgNameOr: app.shgNameOr || '',
@@ -54,60 +63,132 @@ function buildFormFromApp(app) {
     categories: Array.isArray(app.categories) ? app.categories : [],
     businessEmail: app.businessEmail || '',
     businessMobile: app.businessMobile || '',
-    contactName: app.contactName || '',
-    mobile: app.mobile || '',
-    email: app.email || '',
+    contactName: app.contactName || userProfile?.full_name || '',
+    mobile: app.mobile || userProfile?.mobile || '',
+    email: app.email || userProfile?.email || '',
     state: app.state || 'Odisha',
     district: app.district || 'Khordha',
     block: app.block || '',
     villageTown: app.villageTown || '',
     fullAddress: app.fullAddress || '',
     pinCode: app.pinCode || '',
-    profileImage: app.profileImage || null,
+    profileImagePath: app.profileImagePath || '',
+    profileImage: avatarUrl
+      ? { name: 'SHG Logo', previewUrl: avatarUrl, storagePath: app.profileImagePath || '' }
+      : app.profileImage || null,
   }
 }
 
 /**
- * Seller Profile & Business Settings page (/seller/settings) storing updates safely
- * as per-SHG overrides without overwriting original onboarding submissions.
+ * Seller Profile & Business Settings page (/seller/settings) persisted to Supabase
+ * (`profiles`, `shgs`, `seller_preferences`, `user-avatars` bucket) when authenticated.
  */
 export function SellerSettingsPage() {
-  const { t } = useLanguage()
-  const [applications, setApplications] = useState(() => readResolvedSellerApplications())
-  const [selectedAppId, setSelectedAppId] = useState(() => resolveActiveSellerAppId(applications))
+  const { language, t } = useLanguage()
+  const {
+    useBackend,
+    user,
+    profile,
+    refreshAuth,
+    applications,
+    activeApp,
+    activeAppId,
+    activeShgId,
+    selectWorkspace,
+  } = useActiveSellerWorkspace()
 
-  const activeApp = useMemo(() => {
-    if (applications.length === 0) return null
-    return applications.find((item) => item.applicationId === selectedAppId) || applications[0]
-  }, [applications, selectedAppId])
-
-  const activeAppId = activeApp?.applicationId || ''
-
-  const [form, setForm] = useState(() => buildFormFromApp(activeApp))
-  const [preferences, setPreferences] = useState(() => readSellerPreferencesForApp(activeAppId))
+  const [formState, setFormState] = useState(() => ({
+    key: activeAppId,
+    form: buildFormFromApp(activeApp, profile),
+  }))
+  const [prefsState, setPrefsState] = useState(() => ({
+    key: activeShgId || activeAppId,
+    prefs: useBackend ? { ...DEFAULT_SELLER_PREFERENCES } : readSellerPreferencesForApp(activeAppId),
+  }))
+  const [pendingAvatarFile, setPendingAvatarFile] = useState(null)
+  const [avatarRemoved, setAvatarRemoved] = useState(false)
   const [isEditing, setIsEditing] = useState(false)
+  const [isSaving, setIsSaving] = useState(false)
   const [errors, setErrors] = useState({})
   const [imageError, setImageError] = useState('')
   const [feedback, setFeedback] = useState(null)
 
-  const syncFromStorage = useCallback((targetAppId) => {
-    const resolvedList = readResolvedSellerApplications()
-    setApplications(resolvedList)
-    const nextActive =
-      resolvedList.find((item) => item.applicationId === targetAppId) || resolvedList[0] || null
-    setForm(buildFormFromApp(nextActive))
-    setPreferences(readSellerPreferencesForApp(nextActive?.applicationId || ''))
-  }, [])
+  useEffect(() => {
+    if (!useBackend || !activeShgId) return undefined
+    let active = true
+    fetchSellerPreferencesFromSupabase(activeShgId).then((loadedPrefs) => {
+      if (active) {
+        setPrefsState({ key: activeShgId, prefs: loadedPrefs })
+      }
+    })
+    return () => {
+      active = false
+    }
+  }, [useBackend, activeShgId])
+
+  const currentFormKey = `${activeAppId}:${activeApp?.shgName || ''}:${activeApp?.profileImagePath || ''}`
+  const form =
+    formState.key === currentFormKey ? formState.form : buildFormFromApp(activeApp, profile)
+  const setForm = useCallback(
+    (updater) => {
+      setFormState((prev) => {
+        const base =
+          prev.key === currentFormKey ? prev.form : buildFormFromApp(activeApp, profile)
+        const nextForm = typeof updater === 'function' ? updater(base) : updater
+        return { key: currentFormKey, form: nextForm }
+      })
+    },
+    [currentFormKey, activeApp, profile]
+  )
+
+  const currentPrefsKey = useBackend ? activeShgId || activeAppId : activeAppId
+  const preferences =
+    prefsState.key === currentPrefsKey
+      ? prefsState.prefs
+      : useBackend
+        ? { ...DEFAULT_SELLER_PREFERENCES }
+        : readSellerPreferencesForApp(activeAppId)
+
+  const setPreferences = useCallback(
+    (updater) => {
+      setPrefsState((prev) => {
+        const base =
+          prev.key === currentPrefsKey
+            ? prev.prefs
+            : useBackend
+              ? { ...DEFAULT_SELLER_PREFERENCES }
+              : readSellerPreferencesForApp(activeAppId)
+        const nextPrefs = typeof updater === 'function' ? updater(base) : updater
+        return { key: currentPrefsKey, prefs: nextPrefs }
+      })
+    },
+    [currentPrefsKey, useBackend, activeAppId]
+  )
+
+  const syncFromStorage = useCallback(
+    (targetAppId) => {
+      if (useBackend) {
+        setFormState({ key: currentFormKey, form: buildFormFromApp(activeApp, profile) })
+        setPendingAvatarFile(null)
+        setAvatarRemoved(false)
+        return
+      }
+      const resolvedList = readResolvedSellerApplications()
+      const nextActive =
+        resolvedList.find((item) => item.applicationId === targetAppId) || resolvedList[0] || null
+      setFormState({ key: targetAppId, form: buildFormFromApp(nextActive) })
+      setPrefsState({
+        key: nextActive?.applicationId || '',
+        prefs: readSellerPreferencesForApp(nextActive?.applicationId || ''),
+      })
+    },
+    [useBackend, currentFormKey, activeApp, profile]
+  )
 
   const handleSelectApp = (nextAppId) => {
-    setSelectedAppId(nextAppId)
-    try {
-      window.sessionStorage.setItem(ACTIVE_APP_SESSION_KEY, nextAppId)
-      window.dispatchEvent(new Event('udyamini-seller-profile-updated'))
-    } catch {
-      // Ignore storage errors
-    }
-    syncFromStorage(nextAppId)
+    selectWorkspace(nextAppId)
+    setPendingAvatarFile(null)
+    setAvatarRemoved(false)
     setIsEditing(false)
     setErrors({})
     setImageError('')
@@ -154,6 +235,8 @@ export function SellerSettingsPage() {
       return
     }
     setImageError('')
+    setPendingAvatarFile(file)
+    setAvatarRemoved(false)
     const previewUrl = URL.createObjectURL(file)
     setForm((prev) => ({
       ...prev,
@@ -170,7 +253,9 @@ export function SellerSettingsPage() {
     if (form.profileImage?.previewUrl?.startsWith('blob:')) {
       URL.revokeObjectURL(form.profileImage.previewUrl)
     }
-    setForm((prev) => ({ ...prev, profileImage: null }))
+    setPendingAvatarFile(null)
+    setAvatarRemoved(true)
+    setForm((prev) => ({ ...prev, profileImage: null, profileImagePath: '' }))
     setImageError('')
   }
 
@@ -189,12 +274,51 @@ export function SellerSettingsPage() {
     setFeedback(null)
   }
 
-  const handleSave = () => {
-    if (!activeAppId) return
+  const handleSave = async () => {
+    if (!activeAppId || isSaving) return
     const validationErrors = validateSellerSettingsForm(form)
     setErrors(validationErrors)
     if (Object.keys(validationErrors).length > 0) {
       setFeedback({ type: 'error', message: t('ss_err_validation_banner') })
+      window.scrollTo({ top: 0, behavior: 'smooth' })
+      return
+    }
+
+    if (useBackend) {
+      if (!activeShgId || !user?.id) {
+        setFeedback({
+          type: 'error',
+          message:
+            'Your SHG onboarding application must be approved before business profile settings can be saved to the database.',
+        })
+        window.scrollTo({ top: 0, behavior: 'smooth' })
+        return
+      }
+
+      setIsSaving(true)
+      const res = await saveSellerSettingsToSupabase({
+        userId: user.id,
+        shgId: activeShgId,
+        form,
+        preferences,
+        preferredLanguage: language,
+        avatarFile: pendingAvatarFile,
+        removeAvatar: avatarRemoved,
+      })
+      setIsSaving(false)
+
+      if (!res.ok) {
+        setFeedback({ type: 'error', message: res.error || t('ss_err_save_failed') })
+        window.scrollTo({ top: 0, behavior: 'smooth' })
+        return
+      }
+
+      setPendingAvatarFile(null)
+      setAvatarRemoved(false)
+      await refreshAuth()
+      dispatchSellerWorkspaceSync({ updatedShgId: activeShgId })
+      setIsEditing(false)
+      setFeedback({ type: 'success', message: t('ss_msg_saved_ok') })
       window.scrollTo({ top: 0, behavior: 'smooth' })
       return
     }
@@ -278,13 +402,19 @@ export function SellerSettingsPage() {
         ) : null}
       </section>
 
-      {/* Prototype Override Notice */}
+      {/* Backend Persistence Notice */}
       <div
         role="note"
         className="rounded-xl border border-mustard/60 bg-tertiary-container/40 px-4 py-3 flex items-start gap-2.5 text-xs sm:text-sm text-on-tertiary-container"
       >
         <Info className="w-4 h-4 text-tertiary shrink-0 mt-0.5" aria-hidden="true" />
-        <span>{t('ss_proto_override_notice')}</span>
+        <span>
+          {useBackend
+            ? activeShgId
+              ? `Connected to ${activeApp.shgName} (${activeApp.verificationStatus}). Verification & bank fields remain locked for security.`
+              : 'Your SHG onboarding application is awaiting verification approval before an active SHG business profile is provisioned.'
+            : t('ss_proto_override_notice')}
+        </span>
       </div>
 
       {/* Feedback Banner */}

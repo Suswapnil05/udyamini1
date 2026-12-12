@@ -1,4 +1,4 @@
-import { ChevronRight, Info } from 'lucide-react'
+import { ChevronRight, Info, LogIn, LogOut } from 'lucide-react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { AccountAddressesSection } from '../../components/account/AccountAddressesSection'
 import { AccountOrdersSection } from '../../components/account/AccountOrdersSection'
@@ -6,9 +6,12 @@ import { AccountOverviewSection } from '../../components/account/AccountOverview
 import { AccountProfileSection } from '../../components/account/AccountProfileSection'
 import { AccountSidebar } from '../../components/account/AccountSidebar'
 import { AccountWishlistSection } from '../../components/account/AccountWishlistSection'
+import { Button } from '../../components/ui/Button'
+import { useAuth } from '../../hooks/useAuth'
 import { useCheckout } from '../../hooks/useCheckout'
 import { useLanguage } from '../../hooks/useLanguage'
 import { useWishlist } from '../../hooks/useWishlist'
+import { isSupabaseConfigured } from '../../lib/supabase'
 
 const VALID_TABS = ['overview', 'orders', 'wishlist', 'addresses', 'profile']
 
@@ -18,6 +21,7 @@ const VALID_TABS = ['overview', 'orders', 'wishlist', 'addresses', 'profile']
  */
 export function AccountPage() {
   const { t } = useLanguage()
+  const { isAuthenticated, user, profile, signOut } = useAuth()
   const { draft, demoOrders, updateDraft } = useCheckout()
   const { wishlistCount } = useWishlist()
   const [searchParams, setSearchParams] = useSearchParams()
@@ -56,9 +60,32 @@ export function AccountPage() {
             </ol>
           </nav>
 
-          <div className="rounded-xl border border-mustard/70 bg-tertiary-container/60 px-4 py-2.5 flex items-start gap-2.5 text-xs text-on-tertiary-container">
-            <Info className="w-4 h-4 text-tertiary shrink-0 mt-0.5" />
-            <p className="font-medium leading-relaxed">{t('acct_demo_banner')}</p>
+          <div className="rounded-xl border border-mustard/70 bg-tertiary-container/60 px-4 py-2.5 flex flex-wrap items-center justify-between gap-2.5 text-xs text-on-tertiary-container">
+            <div className="flex items-start gap-2.5">
+              <Info className="w-4 h-4 text-tertiary shrink-0 mt-0.5" />
+              <p className="font-medium leading-relaxed">
+                {isSupabaseConfigured && isAuthenticated
+                  ? `Signed in as ${profile?.full_name || user?.email || 'UDYAMINI Customer'}. Orders and wishlist are synced with Supabase.`
+                  : t('acct_demo_banner')}
+              </p>
+            </div>
+            {isSupabaseConfigured && (
+              isAuthenticated ? (
+                <button
+                  type="button"
+                  onClick={() => signOut()}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-outline-variant bg-surface text-error font-semibold hover:bg-secondary-container transition-colors cursor-pointer"
+                >
+                  <LogOut className="w-3.5 h-3.5" />
+                  <span>Sign Out</span>
+                </button>
+              ) : (
+                <Button to="/auth?redirect=/account" variant="primary" size="sm" className="gap-1.5">
+                  <LogIn className="w-3.5 h-3.5" />
+                  <span>Sign In / Register</span>
+                </Button>
+              )
+            )}
           </div>
         </div>
       </section>

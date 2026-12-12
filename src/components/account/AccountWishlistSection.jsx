@@ -1,7 +1,9 @@
+import { useEffect, useState } from 'react'
 import { ArrowRight, Heart, Trash2 } from 'lucide-react'
 import { EXPLORE_PRODUCTS } from '../../data/productsData'
 import { useLanguage } from '../../hooks/useLanguage'
 import { useWishlist } from '../../hooks/useWishlist'
+import { fetchMarketplaceProducts } from '../../services/marketplaceService'
 import { Button } from '../ui/Button'
 import { ProductCard } from '../ui/ProductCard'
 
@@ -11,8 +13,21 @@ import { ProductCard } from '../ui/ProductCard'
 export function AccountWishlistSection() {
   const { t } = useLanguage()
   const { wishlistIds, clearWishlist } = useWishlist()
+  const [products, setProducts] = useState(EXPLORE_PRODUCTS)
 
-  const savedProducts = EXPLORE_PRODUCTS.filter((item) => wishlistIds.includes(item.id))
+  useEffect(() => {
+    let active = true
+    fetchMarketplaceProducts().then((res) => {
+      if (active && res?.products?.length > 0) {
+        setProducts(res.products)
+      }
+    })
+    return () => {
+      active = false
+    }
+  }, [])
+
+  const savedProducts = products.filter((item) => wishlistIds.includes(item.id))
 
   return (
     <section data-account-section="wishlist" className="flex flex-col gap-gutter-lg">

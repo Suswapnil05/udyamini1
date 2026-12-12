@@ -1,4 +1,4 @@
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { ChevronRight } from 'lucide-react'
 import { ProductGallery } from '../../components/product/ProductGallery'
@@ -10,6 +10,7 @@ import { Card } from '../../components/ui/Card'
 import { ProductCard } from '../../components/ui/ProductCard'
 import { getProductDetailBySlug } from '../../data/productDetailsData'
 import { useLanguage } from '../../hooks/useLanguage'
+import { fetchMarketplaceProductBySlug } from '../../services/marketplaceService'
 
 /**
  * UDYAMINI Product Details page dynamically driven by `/products/:slug`.
@@ -19,11 +20,23 @@ export function ProductDetailsPage() {
   const { language, t } = useLanguage()
   const isOr = language === 'or'
 
-  const product = getProductDetailBySlug(slug)
+  const [liveResult, setLiveResult] = useState(null)
 
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'auto' })
+    let active = true
+    fetchMarketplaceProductBySlug(slug).then((res) => {
+      if (active && res?.product) {
+        setLiveResult({ slug, product: res.product })
+      }
+    })
+    return () => {
+      active = false
+    }
   }, [slug])
+
+  const product =
+    liveResult?.slug === slug ? liveResult.product : getProductDetailBySlug(slug)
 
   if (!product) {
     return (
@@ -125,7 +138,7 @@ export function ProductDetailsPage() {
           <div className="flex flex-wrap items-end justify-between gap-gutter-md mb-gutter-lg lg:mb-gutter-xl">
             <div className="flex flex-col gap-gutter-xs">
               <span className="font-label text-label-sm text-secondary uppercase tracking-wider">
-                {isOr ? product.seller.nameOr : product.shgName} • {product.district}
+                {isOr ? product.seller?.nameOr || product.shgName : product.shgName} • {product.district}
               </span>
               <h2 className="font-headline text-headline-lg-mobile lg:text-headline-lg text-on-surface">
                 {t('pd_more_from_seller')}

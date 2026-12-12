@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { Building2, FlaskConical, Info, PackageOpen, SearchX, Trash2, UserPlus } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { SellerOrdersStats } from '../../components/seller/orders/SellerOrdersStats'
@@ -10,7 +10,10 @@ import {
   readOrdersForApplication,
   seedDemoSellerOrdersForApplication,
 } from '../../data/sellerOrdersData'
+import { useAuth } from '../../hooks/useAuth'
 import { useLanguage } from '../../hooks/useLanguage'
+import { isSupabaseConfigured } from '../../lib/supabase'
+import { fetchSellerOrdersFromSupabase } from '../../services/sellerBackendService'
 import { filterAndSortSellerOrders } from '../../utils/sellerOrderHelpers'
 
 const ACTIVE_APP_SESSION_KEY = 'udyamini_active_seller_app'
@@ -41,7 +44,21 @@ const DEFAULT_FILTERS = {
  */
 export function SellerOrdersPage() {
   const { t } = useLanguage()
-  const applications = useMemo(() => readSavedShgApplications(), [])
+  const { isAuthenticated, applications: dbApps, shgs: dbShgs } = useAuth()
+  const applications = useMemo(() => {
+    if (isSupabaseConfigured && isAuthenticated) {
+      return (dbApps || []).map((a) => ({
+        id: a.id,
+        applicationId: a.application_code,
+        shgId: dbShgs.find((s) => s.application_id === a.id)?.id || null,
+        shgName: a.shg_name,
+        district: a.district,
+        status: a.status,
+      }))
+    }
+    return readSavedShgApplications()
+  }, [isAuthenticated, dbApps, dbShgs])
+
   const [selectedAppId, setSelectedAppId] = useState(() => resolveInitialAppId(applications))
 
   const activeApp = useMemo(() => {
@@ -50,10 +67,26 @@ export function SellerOrdersPage() {
   }, [applications, selectedAppId])
 
   const activeAppId = activeApp?.applicationId || ''
+  const activeShgId = activeApp?.shgId || dbShgs?.[0]?.id || null
 
-  const [orders, setOrders] = useState(() => readOrdersForApplication(activeAppId))
+  const [orders, setOrders] = useState(() =>
+    isSupabaseConfigured && isAuthenticated ? [] : readOrdersForApplication(activeAppId)
+  )
   const [filters, setFilters] = useState(DEFAULT_FILTERS)
   const [bannerMessage, setBannerMessage] = useState('')
+
+  useEffect(() => {
+    if (!isSupabaseConfigured || !isAuthenticated || !activeShgId) {
+      return undefined
+    }
+    let active = true
+    fetchSellerOrdersFromSupabase(activeShgId).then((list) => {
+      if (active) setOrders(list)
+    })
+    return () => {
+      active = false
+    }
+  }, [isAuthenticated, activeShgId])
 
   const handleSelectApp = (nextAppId) => {
     setSelectedAppId(nextAppId)

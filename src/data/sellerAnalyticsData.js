@@ -209,6 +209,7 @@ export function buildSellerAnalyticsBundle({
   customFrom = '',
   customTo = '',
   language = 'en',
+  sourceData = null,
 }) {
   const bounds = resolveAnalyticsDateBounds(preset, customFrom, customTo)
   const locale = language === 'or' ? 'or-IN' : 'en-IN'
@@ -250,11 +251,22 @@ export function buildSellerAnalyticsBundle({
     }
   }
 
-  const allOrders = readOrdersForApplication(applicationId)
-  const allPayments = readSellerPaymentRecords(applicationId)
-  const allExpenses = readSellerExpensesForApplication(applicationId)
-  const catalogProducts = readAllSellerProducts().filter((p) => p.applicationId === applicationId)
-  const commissionConfig = readSellerCommissionConfig(applicationId)
+  const allOrders = Array.isArray(sourceData?.orders)
+    ? sourceData.orders
+    : readOrdersForApplication(applicationId)
+  const allPayments = Array.isArray(sourceData?.payments)
+    ? sourceData.payments
+    : readSellerPaymentRecords(applicationId)
+  const allExpenses = Array.isArray(sourceData?.expenses)
+    ? sourceData.expenses
+    : readSellerExpensesForApplication(applicationId)
+  const catalogProducts = Array.isArray(sourceData?.catalogProducts)
+    ? sourceData.catalogProducts
+    : readAllSellerProducts().filter((p) => p.applicationId === applicationId)
+  const commissionConfig =
+    sourceData && 'commissionConfig' in sourceData
+      ? sourceData.commissionConfig
+      : readSellerCommissionConfig(applicationId)
 
   // Latest real activity timestamp across active SHG stores
   const timestamps = [

@@ -1,7 +1,8 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { X } from 'lucide-react'
 import { FEATURED_PRODUCTS } from '../../data/homeData'
 import { useLanguage } from '../../hooks/useLanguage'
+import { fetchMarketplaceProducts } from '../../services/marketplaceService'
 import { ProductCard } from '../ui/ProductCard'
 
 const FILTER_OPTIONS = [
@@ -16,10 +17,23 @@ const FILTER_OPTIONS = [
 export function FeaturedProductsSection({ searchQuery = '', onClearSearch }) {
   const { t } = useLanguage()
   const [activeGroup, setActiveGroup] = useState('all')
+  const [products, setProducts] = useState(FEATURED_PRODUCTS)
   const normalizedQuery = searchQuery.trim().toLowerCase()
 
+  useEffect(() => {
+    let active = true
+    fetchMarketplaceProducts({ featuredOnly: true }).then((res) => {
+      if (active && res?.products?.length > 0) {
+        setProducts(res.products)
+      }
+    })
+    return () => {
+      active = false
+    }
+  }, [])
+
   const filteredProducts = useMemo(() => {
-    return FEATURED_PRODUCTS.filter((product) => {
+    return products.filter((product) => {
       const matchesGroup = activeGroup === 'all' || product.group === activeGroup
       if (!matchesGroup) return false
       if (!normalizedQuery) return true
@@ -37,7 +51,7 @@ export function FeaturedProductsSection({ searchQuery = '', onClearSearch }) {
 
       return haystack.includes(normalizedQuery)
     })
-  }, [activeGroup, normalizedQuery])
+  }, [products, activeGroup, normalizedQuery])
 
   return (
     <section

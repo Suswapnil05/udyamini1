@@ -6,8 +6,10 @@ import {
   countUnreadNotificationsForApplication,
   syncSellerNotificationsForApplication,
 } from '../../data/sellerNotificationsData'
-import { resolveActiveSellerAppId } from '../../data/sellerSettingsData'
+import { getShgInitials, resolveActiveSellerAppId } from '../../data/sellerSettingsData'
+import { useActiveSellerWorkspace } from '../../hooks/useActiveSellerWorkspace'
 import { useLanguage } from '../../hooks/useLanguage'
+import { countUnreadSellerNotificationsFromSupabase } from '../../services/sellerNotificationsService'
 import { LanguageSwitcher } from './LanguageSwitcher'
 
 /**
@@ -16,40 +18,50 @@ import { LanguageSwitcher } from './LanguageSwitcher'
  */
 export function SellerHeader({ onOpenMobileMenu }) {
   const { t } = useLanguage()
+  const { useBackend, user, activeApp: wsActiveApp, activeAppId: wsAppId, activeShgId } =
+    useActiveSellerWorkspace()
   const [, setSyncTick] = useState(0)
+  const [liveUnread, setLiveUnread] = useState(0)
 
   const apps = readSavedShgApplications()
   const activeId = resolveActiveSellerAppId(apps)
-  const activeApp = apps.find((a) => a.applicationId === activeId) || apps[0] || null
-  const activeAppId = activeApp?.applicationId || ''
+  const fallbackApp = apps.find((a) => a.applicationId === activeId) || apps[0] || null
+  const activeApp = useBackend ? wsActiveApp : fallbackApp
+  const activeAppId = useBackend ? wsAppId : fallbackApp?.applicationId || ''
 
   useEffect(() => {
-    const handleSyncEvents = () => {
-      if (activeAppId) {
+    let active = true
+    const refreshUnread = async () => {
+      if (useBackend && user?.id) {
+        const cnt = await countUnreadSellerNotificationsFromSupabase({
+          userId: user.id,
+          shgId: activeShgId,
+        })
+        if (active) setLiveUnread(cnt)
+      } else if (activeAppId) {
         syncSellerNotificationsForApplication(activeAppId)
+        if (active) setSyncTick((c) => c + 1)
       }
-      setSyncTick((c) => c + 1)
     }
-    const handleNotifOnly = () => setSyncTick((c) => c + 1)
 
-    window.addEventListener('udyamini-seller-profile-updated', handleSyncEvents)
-    window.addEventListener('udyamini-seller-orders-changed', handleSyncEvents)
-    window.addEventListener('udyamini-seller-notifications-updated', handleNotifOnly)
-    const timer = queueMicrotask(() => {
-      if (activeAppId) {
-        syncSellerNotificationsForApplication(activeAppId)
-      }
-      setSyncTick((c) => c + 1)
-    })
+    window.addEventListener('udyamini-seller-profile-updated', refreshUnread)
+    window.addEventListener('udyamini-seller-orders-changed', refreshUnread)
+    window.addEventListener('udyamini-seller-notifications-updated', refreshUnread)
+    const timer = queueMicrotask(refreshUnread)
     void timer
     return () => {
-      window.removeEventListener('udyamini-seller-profile-updated', handleSyncEvents)
-      window.removeEventListener('udyamini-seller-orders-changed', handleSyncEvents)
-      window.removeEventListener('udyamini-seller-notifications-updated', handleNotifOnly)
+      active = false
+      window.removeEventListener('udyamini-seller-profile-updated', refreshUnread)
+      window.removeEventListener('udyamini-seller-orders-changed', refreshUnread)
+      window.removeEventListener('udyamini-seller-notifications-updated', refreshUnread)
     }
-  }, [activeAppId])
+  }, [useBackend, user, activeShgId, activeAppId])
 
-  const unreadCount = activeAppId ? countUnreadNotificationsForApplication(activeAppId) : 0
+  const unreadCount = useBackend
+    ? liveUnread
+    : activeAppId
+      ? countUnreadNotificationsForApplication(activeAppId)
+      : 0
 
   return (
     <header className="sticky top-0 z-30 bg-surface border-b border-outline-variant">
@@ -73,7 +85,7 @@ export function SellerHeader({ onOpenMobileMenu }) {
               className="hidden md:inline-flex items-center gap-2 px-3 py-1 rounded-full bg-surface-container-low border border-outline-variant hover:border-primary text-xs font-semibold text-on-surface min-w-0 max-w-[260px]"
             >
               <span className="w-5 h-5 rounded-full bg-primary-container text-primary inline-flex items-center justify-center text-[10px] font-bold shrink-0">
-                {activeApp.initials}
+                {activeApp.initials || getShgInitials(activeApp.shgName)}
               </span>
               <span className="truncate">{activeApp.shgName}</span>
             </Link>

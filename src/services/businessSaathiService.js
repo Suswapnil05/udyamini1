@@ -1,3 +1,4 @@
+import { isSupabaseConfigured, supabase } from '../lib/supabase'
 import { buildMarketingCopy, buildProductDescriptionBundle } from '../utils/businessSaathiPricing'
 
 export const SUGGESTED_SAATHI_QUESTIONS = [
@@ -44,65 +45,133 @@ function detectIntent(prompt) {
   return 'growth'
 }
 
-/**
- * Clean service abstraction for Business Saathi AI.
- * In Phase 1, generates honest structured prototype guidance grounded strictly in the active
- * SHG's available local context without contacting external AI APIs or storing API keys in Vite.
- * Future Phase 2 can swap the internal transport to a Supabase Edge Function endpoint.
- */
-export async function askBusinessSaathi({
-  prompt,
-  language = 'en',
-  sellerContext,
-  pricingEstimate = null,
-}) {
-  await new Promise((resolve) => setTimeout(resolve, 320))
+export async function fetchSaathiThreadsFromSupabase({ shgId, userId }) {
+  if (!isSupabaseConfigured || !supabase || !shgId || !userId) return []
+  const { data, error } = await supabase
+    .from('business_saathi_threads')
+    .select('*, business_saathi_messages (*)')
+    .eq('shg_id', shgId)
+    .eq('user_id', userId)
+    .order('updated_at', { ascending: false })
 
+  if (error || !Array.isArray(data)) return []
+
+  return data.map((row) => ({
+    id: row.id,
+    applicationId: row.shg_id,
+    title: row.title,
+    createdAt: row.created_at,
+    updatedAt: row.updated_at,
+    messages: Array.isArray(row.business_saathi_messages)
+      ? [...row.business_saathi_messages]
+          .sort((a, b) => new Date(a.created_at).getTime() - new Date(b.created_at).getTime())
+          .map((m) => ({
+            id: m.id,
+            role: m.role,
+            text: m.content,
+            language: m.language,
+            createdAt: m.created_at,
+            ...(m.meta || {}),
+          }))
+      : [],
+    fromSupabase: true,
+  }))
+}
+
+export async function createSaathiThreadInSupabase({ shgId, userId, title = 'New Business Conversation' }) {
+  if (!isSupabaseConfigured || !supabase || !shgId || !userId) return null
+  const { data, error } = await supabase
+    .from('business_saathi_threads')
+    .insert({ shg_id: shgId, user_id: userId, title })
+    .select('*')
+    .single()
+  if (error || !data) return null
+  return {
+    id: data.id,
+    applicationId: data.shg_id,
+    title: data.title,
+    createdAt: data.created_at,
+    updatedAt: data.updated_at,
+    messages: [],
+    fromSupabase: true,
+  }
+}
+
+export async function appendSaathiMessageInSupabase({ threadId, role, content, language = 'en', meta = {} }) {
+  if (!isSupabaseConfigured || !supabase || !threadId) return null
+  const { data, error } = await supabase
+    .from('business_saathi_messages')
+    .insert({
+      thread_id: threadId,
+      role,
+      content,
+      language: language === 'or' ? 'or' : 'en',
+      meta,
+    })
+    .select('*')
+    .single()
+  if (error || !data) return null
+  await supabase
+    .from('business_saathi_threads')
+    .update({ updated_at: new Date().toISOString() })
+    .eq('id', threadId)
+  return data
+}
+
+export async function updateSaathiThreadTitleInSupabase({ threadId, title }) {
+  if (!isSupabaseConfigured || !supabase || !threadId || !title) return
+  await supabase.from('business_saathi_threads').update({ title }).eq('id', threadId)
+}
+
+export async function clearSaathiThreadMessagesInSupabase(threadId) {
+  if (!isSupabaseConfigured || !supabase || !threadId) return
+  await supabase.from('business_saathi_messages').delete().eq('thread_id', threadId)
+}
+
+export async function deleteSaathiThreadInSupabase(threadId) {
+  if (!isSupabaseConfigured || !supabase || !threadId) return
+  await supabase.from('business_saathi_threads').delete().eq('id', threadId)
+}
+
+function buildPrototypeFallbackReply({ prompt, language, sellerContext, pricingEstimate, fallbackReason = '' }) {
   const intent = detectIntent(prompt)
   const ctx = sellerContext || {}
   const shg = ctx.shgName || (language === 'or' ? 'ଆପଣଙ୍କ SHG' : 'your SHG')
   const district = ctx.district || 'Odisha'
 
-  if (intent === 'pricing') {
-    if (pricingEstimate) {
-      if (language === 'or') {
-        return {
-          ok: true,
-          isDemoResponse: true,
-          intent,
-          text:
-            `[ପ୍ରୋଟୋଟାଇପ୍ ଡେମୋ ଉତ୍ତର — ଲାଇଭ୍ AI ମଡେଲ୍ ସଂଯୁକ୍ତ ନାହିଁ]\n\n` +
-            `ଆପଣଙ୍କ ସ୍ମାର୍ଟ ପ୍ରାଇସିଂ କ୍ୟାଲକୁଲେଟର ଆକଳନ (${pricingEstimate.unitsProduced} ଟି ୟୁନିଟ୍):\n` +
-            `• ମୋଟ ଉତ୍ପାଦନ ଖର୍ଚ୍ଚ (ଆକଳନ): ₹${pricingEstimate.totalProductionCost.toLocaleString('en-IN')}\n` +
-            `• ପ୍ରତି ୟୁନିଟ୍ ଖର୍ଚ୍ଚ (ଆକଳନ): ₹${pricingEstimate.costPerUnit}\n` +
-            `• ପ୍ରସ୍ତାବିତ ବିକ୍ରୟ ମୂଲ୍ୟ (${pricingEstimate.desiredMarginPercent}% ମାର୍ଜିନ୍ ଲକ୍ଷ୍ୟ): ₹${pricingEstimate.suggestedSellingPrice}\n` +
-            `• ପ୍ରତି ୟୁନିଟ୍ ଲାଭ (ଆକଳନ): ₹${pricingEstimate.profitPerUnit}\n\n` +
-            `ଟିପ୍ପଣୀ: ଏଗୁଡ଼ିକ କେବଳ ଆପଣଙ୍କ ଦିଆଯାଇଥିବା ଖର୍ଚ୍ଚ ଉପରେ ଆଧାରିତ ଆକଳନ, ଯାଞ୍ଚିତ ବଜାର ଦାମ୍ ନୁହେଁ।`,
-        }
-      }
+  const headerPrefix =
+    language === 'or'
+      ? `[ପ୍ରୋଟୋଟାଇପ୍ ଡେମୋ ଉତ୍ତର — ଲାଇଭ୍ AI (${fallbackReason || 'GEMINI_API_KEY ସଂଯୁକ୍ତ ନାହିଁ'})]`
+      : `[Prototype Fallback — Live AI (${fallbackReason || 'GEMINI_API_KEY not configured in Edge Function secrets'})]`
+
+  if (intent === 'pricing' && pricingEstimate) {
+    if (language === 'or') {
       return {
         ok: true,
         isDemoResponse: true,
+        liveAiConnected: false,
         intent,
         text:
-          `[Demo Prototype Guidance — Live AI API Not Connected]\n\n` +
-          `Based on your Smart Pricing Calculator inputs (${pricingEstimate.unitsProduced} units):\n` +
-          `• Estimated Total Cost: ₹${pricingEstimate.totalProductionCost.toLocaleString('en-IN')}\n` +
-          `• Estimated Cost per Unit: ₹${pricingEstimate.costPerUnit}\n` +
-          `• Estimated Selling Price (${pricingEstimate.desiredMarginPercent}% target margin): ₹${pricingEstimate.suggestedSellingPrice}\n` +
-          `• Estimated Profit per Unit: ₹${pricingEstimate.profitPerUnit} (Est. Total Profit: ₹${pricingEstimate.totalExpectedProfit.toLocaleString('en-IN')})\n\n` +
-          `Tip: Review packaging weight and delivery charges clearly before updating your listing price in My Products. These numbers are calculation estimates only, not verified market prices.`,
+          `${headerPrefix}\n\n` +
+          `ଆପଣଙ୍କ ସ୍ମାର୍ଟ ପ୍ରାଇସିଂ କ୍ୟାଲକୁଲେଟର ଆକଳନ (${pricingEstimate.unitsProduced} ଟି ୟୁନିଟ୍):\n` +
+          `• ମୋଟ ଉତ୍ପାଦନ ଖର୍ଚ୍ଚ (ଆକଳନ): ₹${pricingEstimate.totalProductionCost.toLocaleString('en-IN')}\n` +
+          `• ପ୍ରତି ୟୁନିଟ୍ ଖର୍ଚ୍ଚ (ଆକଳନ): ₹${pricingEstimate.costPerUnit}\n` +
+          `• ପ୍ରସ୍ତାବିତ ବିକ୍ରୟ ମୂଲ୍ୟ (${pricingEstimate.desiredMarginPercent}% ମାର୍ଜିନ୍): ₹${pricingEstimate.suggestedSellingPrice}\n` +
+          `• ପ୍ରତି ୟୁନିଟ୍ ଲାଭ (ଆକଳନ): ₹${pricingEstimate.profitPerUnit}`,
       }
     }
-
     return {
       ok: true,
       isDemoResponse: true,
+      liveAiConnected: false,
       intent,
       text:
-        language === 'or'
-          ? `[ପ୍ରୋଟୋଟାଇପ୍ ଡେମୋ ଉତ୍ତର]\n"${shg}" ପାଇଁ ସଠିକ୍ ବିକ୍ରୟ ମୂଲ୍ୟ ବାହାର କରିବାକୁ:\n1. କଞ୍ଚାମାଲ, ଶ୍ରମ, ପ୍ୟାକେଜିଂ ଓ ପରିବହନ ଖର୍ଚ୍ଚ ଯୋଗ କରନ୍ତୁ।\n2. ମୋଟ ଖର୍ଚ୍ଚକୁ ଉତ୍ପାଦିତ ୟୁନିଟ୍ ସଂଖ୍ୟାରେ ଭାଗ କରି Cost per Unit ବାହାର କରନ୍ତୁ।\n3. ଉପର "Smart Pricing Calculator" ଟ୍ୟାବ୍ ଖୋଲି ନିଜ ଖର୍ଚ୍ଚ ଲେଖନ୍ତୁ — ଏହା ସ୍ୱଚ୍ଛ ଫର୍ମୁଲା ସହ ଆନୁମାନିକ ମୂଲ୍ୟ ଦେଖାଇବ।`
-          : `[Demo Prototype Guidance]\nTo price products fairly for ${shg} without underpricing your women artisans' labour:\n1. Add Raw Materials + Fair Labour + Packaging + Transport + Other batch expenses.\n2. Divide Total Cost by Units Produced to find exact Cost per Unit.\n3. Open the "Smart Pricing Calculator" tab above to test margins transparently (all outputs are guidance estimates, not verified market rates).`,
+        `${headerPrefix}\n\n` +
+        `Based on your Smart Pricing Calculator inputs (${pricingEstimate.unitsProduced} units):\n` +
+        `• Estimated Total Cost: ₹${pricingEstimate.totalProductionCost.toLocaleString('en-IN')}\n` +
+        `• Estimated Cost per Unit: ₹${pricingEstimate.costPerUnit}\n` +
+        `• Estimated Selling Price (${pricingEstimate.desiredMarginPercent}% target margin): ₹${pricingEstimate.suggestedSellingPrice}\n` +
+        `• Estimated Profit per Unit: ₹${pricingEstimate.profitPerUnit}`,
     }
   }
 
@@ -118,11 +187,9 @@ export async function askBusinessSaathi({
     return {
       ok: true,
       isDemoResponse: true,
+      liveAiConnected: false,
       intent,
-      text:
-        (language === 'or'
-          ? `[ପ୍ରୋଟୋଟାଇପ୍ ଡେମୋ ଉତ୍ତର — Marketing Saathi]\nଆପଣଙ୍କ SHG ପାଇଁ ଏକ ପ୍ରସ୍ତୁତ ହ୍ୱାଟ୍ସଆପ୍ ସନ୍ଦେଶ:\n\n${msg}\n\nଅଧିକ Instagram, Facebook ଏବଂ ପର୍ବପର୍ବାଣି ପୋଷ୍ଟ ପାଇଁ "Marketing Saathi" ଟ୍ୟାବ୍ ଦେଖନ୍ତୁ।`
-          : `[Demo Prototype Guidance — Marketing Saathi]\nHere is an honest WhatsApp message tailored to ${shg} (${district}):\n\n${msg}\n\nOpen the "Marketing Saathi" tab above to generate Instagram, Facebook, Festival, or Offer variations using your own product details.`),
+      text: `${headerPrefix}\n\n${msg}`,
     }
   }
 
@@ -139,77 +206,85 @@ export async function askBusinessSaathi({
     return {
       ok: true,
       isDemoResponse: true,
+      liveAiConnected: false,
       intent,
-      text:
-        language === 'or'
-          ? `[ପ୍ରୋଟୋଟାଇପ୍ ଡେମୋ ଉତ୍ତର — Product Description Writer]\n• ଶୀର୍ଷକ (ଓଡ଼ିଆ): ${bundle.titleOr}\n• ବିବରଣୀ: ${bundle.descriptionOr}\n• ପ୍ୟାକେଜିଂ ପରାମର୍ଶ: ${bundle.packagingTipOr}\n\nଆପଣଙ୍କ ନିଜ ସାମଗ୍ରୀର ଉପାଦାନ ଦେଇ ତିଆରି କରିବାକୁ "Description Writer" ଟ୍ୟାବ୍ ବ୍ୟବହାର କରନ୍ତୁ।`
-          : `[Demo Prototype Guidance — Product Description Writer]\n• Title (EN): ${bundle.titleEn}\n• Title (OR): ${bundle.titleOr}\n• Description (EN): ${bundle.descriptionEn}\n• Packaging Tip: ${bundle.packagingTipEn}\n\nOpen the "Description Writer" tab above to input your exact ingredients and craft notes (zero unverified health claims).`,
+      text: `${headerPrefix}\n\n• ${bundle.titleEn} / ${bundle.titleOr}\n• ${language === 'or' ? bundle.descriptionOr : bundle.descriptionEn}`,
     }
   }
 
-  if (intent === 'sales') {
-    const ord = ctx.orders || {}
-    const earn = ctx.earnings || {}
-    if (!ctx.hasActiveApp || ord.total === 0) {
-      return {
-        ok: true,
-        isDemoResponse: true,
-        intent,
-        text:
-          language === 'or'
-            ? `[ପ୍ରୋଟୋଟାଇପ୍ ଡେମୋ ଉତ୍ତର — Sales Advisor]\n"${shg}" ପାଇଁ ବର୍ତ୍ତମାନ କୌଣସି ସ୍ଥାନୀୟ ଅର୍ଡର କିମ୍ବା ରୋଜଗାର ରେକର୍ଡ ମିଳିଲା ନାହିଁ। ଆମେ ନକଲି ବିକ୍ରୟ ସଂଖ୍ୟା ଦେଖାଉନାହୁଁ।\n\nବିକ୍ରୟ ଆରମ୍ଭ କରିବାକୁ ପଦକ୍ଷେପ:\n• "My Products" ରେ ଅତିକମ୍ ୨–୩ ଟି ସାମଗ୍ରୀ ଭଲ ଫଟୋ ସହ Publish କରନ୍ତୁ।\n• ଗ୍ରାହକଙ୍କୁ ୫୦୦ ଗ୍ରାମ୍ ଓ ୧ କିଗ୍ରା ପ୍ୟାକ୍ ବିକଳ୍ପ ଦିଅନ୍ତୁ।\n• ଅର୍ଡର Delivered ହେଲେ ହିଁ ତାହା My Earnings ରେ ଗଣାଯାଏ (ଏବଂ Paid ରେକର୍ଡ ଥିଲେ ହିଁ ପେମେଣ୍ଟ ସମ୍ପୂର୍ଣ୍ଣ ବୁଝାଏ)।`
-            : `[Demo Prototype Guidance — Sales Advisor]\nYour active SHG (${shg}) currently has 0 recorded orders in local storage — no fabricated sales figures are shown.\n\nPractical next steps to grow monthly sales:\n1. Keep at least 2–3 signature products Published in My Products with clear daylight photos and bilingual descriptions.\n2. Offer festive gift packs (500 g & 1 kg) before upcoming Odisha occasions.\n3. Remember: Only Delivered orders contribute to gross sales in My Earnings, and Delivered status alone does not mean payment has been settled.`,
-      }
-    }
-
-    return {
-      ok: true,
-      isDemoResponse: true,
-      intent,
-      text:
-        language === 'or'
-          ? `[ପ୍ରୋଟୋଟାଇପ୍ ଡେମୋ ଉତ୍ତର — Sales Advisor]\n${shg} (${district}) ର ବର୍ତ୍ତମାନର ସ୍ଥାନୀୟ ତଥ୍ୟ${ord.hasDemoOnly ? ' (DEMO DATA ଅନ୍ତର୍ଭୁକ୍ତ)' : ''}:\n• ମୋଟ ଅର୍ଡର: ${ord.total} (Delivered: ${ord.delivered}, Shipped/Transit: ${ord.shipped}, Processing: ${ord.processing}, New: ${ord.newCount})\n• Delivered ରୁ ମୋଟ ବିକ୍ରୟ (ଆକଳନ): ₹${earn.grossSalesRevenue.toLocaleString('en-IN')}\n• ନିଶ୍ଚିତ Paid ପେମେଣ୍ଟ ରେକର୍ଡ: ${earn.paymentRecordsCount} (₹${earn.completedPayments.toLocaleString('en-IN')})\n\nମନେରଖନ୍ତୁ: Delivered ହେଲେ ସ୍ୱୟଂଚାଳିତ ପେମେଣ୍ଟ ବୁଝାଏ ନାହିଁ। ପେଣ୍ଡିଂ ଅର୍ଡରଗୁଡ଼ିକୁ ଡେଲିଭରି ପରିଚାଳନାରେ ସମୟସୀମା ମଧ୍ୟରେ ପ୍ରେରଣ କଲେ ଗ୍ରାହକ ବିଶ୍ୱାସ ବଢ଼େ।`
-          : `[Demo Prototype Guidance — Sales Advisor]\nHere is a factual summary from ${shg}'s local records${ord.hasDemoOnly ? ' (currently includes DEMO DATA)' : ''}:\n• Orders: ${ord.total} total (${ord.delivered} Delivered, ${ord.shipped} Shipped, ${ord.processing} Processing, ${ord.newCount} New)\n• Eligible Delivered Gross Sales: ₹${earn.grossSalesRevenue.toLocaleString('en-IN')}\n• Confirmed Paid Settlements: ${earn.paymentRecordsCount} records (₹${earn.completedPayments.toLocaleString('en-IN')} Paid)\n\nKey Reminder: Delivered status qualifies an order for sales reporting, NOT automatic payout. Clear pending/processing orders promptly in Delivery Management to strengthen repeat orders.`,
-    }
-  }
-
-  if (intent === 'catalog') {
-    const cat = ctx.catalog || {}
-    const lowStockNote =
-      cat.lowStockItems?.length > 0
-        ? cat.lowStockItems.map((i) => `${i.nameEn} (${i.stock} left)`).join(', ')
-        : 'None'
-    return {
-      ok: true,
-      isDemoResponse: true,
-      intent,
-      text:
-        language === 'or'
-          ? `[ପ୍ରୋଟୋଟାଇପ୍ ଡେମୋ ଉତ୍ତର — Product Advisor]\n${shg} ସାମଗ୍ରୀ ତାଲିକା ସ୍ଥିତି: ମୋଟ ${cat.total} ଟି (Published: ${cat.published}, Draft: ${cat.draft})।\nକମ୍ ଷ୍ଟକ୍ ସାମଗ୍ରୀ: ${cat.lowStockItems?.length > 0 ? lowStockNote : 'କିଛି ନାହିଁ'}।\nପରାମର୍ଶ: ଡ୍ରାଫ୍ଟ ସାମଗ୍ରୀର ଓଜନ ଓ ସେଲ୍ଫ-ଲାଇଫ୍ ତଥ୍ୟ ପୂରଣ କରି Publish କରନ୍ତୁ।`
-          : `[Demo Prototype Guidance — Product Advisor]\nCatalog summary for ${shg}: ${cat.total} total products (${cat.published} Published, ${cat.draft} Draft).\nLow-stock alerts (<=5 units): ${lowStockNote}.\nRecommendation: Publish ready Draft listings with clear Odia titles, shelf-life details, and restock low-quantity items ahead of weekend demand.`,
-    }
-  }
-
-  if (intent === 'odisha_ideas') {
-    return {
-      ok: true,
-      isDemoResponse: true,
-      intent,
-      text:
-        language === 'or'
-          ? `[ପ୍ରୋଟୋଟାଇପ୍ ଡେମୋ ଉତ୍ତର — Odisha Business Guide]\nଓଡ଼ିଶାର ବିଭିନ୍ନ ପର୍ବପର୍ବାଣି ଓ ବଜାର ପାଇଁ ଉପଯୁକ୍ତ ଘରୋଇ ସାମଗ୍ରୀ:\n1. ରଜ ଓ ମକର ସଂକ୍ରାନ୍ତି: ଆରିସା ପିଠା, ମଣ୍ଡା, କାକରା ଓ ଏଣ୍ଡୁରି ଗିଫ୍ଟ ବକ୍ସ।\n2. ଦୈନନ୍ଦିନ ରୋଷେଇଘର: ଖରାଶୁଖା ଫୁଲ ବଡ଼ି, ଆମ୍ବୁଲ ଓ ଆମ୍ବ ଆଚାର, ପାମ୍ପଡ଼।\n3. ହସ୍ତତନ୍ତ ଓ କଳା: ସମ୍ବଲପୁରୀ ସୂତା ଶାଢ଼ୀ/ଦୁପଟ୍ଟା, ରଘୁରାଜପୁର ପଟ୍ଟଚିତ୍ର ଓ ପିପିଲି ଚାନ୍ଦୁଆ।\n4. ଜୈବିକ ଉତ୍ପାଦ: କନ୍ଧମାଳ ହଳଦୀ, କୋରାପୁଟ ମାଣ୍ଡିଆ ଓ ମହୁ।`
-          : `[Demo Prototype Guidance — Odisha Business Guide]\nStrong Odisha SHG product categories tailored to regional demand & festivals:\n1. Seasonal Pitha Assortments (Makar Sankranti, Raja, Prathamastami): Arisa, Manda, Kakara in sealed festive packs.\n2. Year-Round Odia Pantry Staples: Sundried Phula Badi, Ambula & Mango Pickles in cushioned glass jars.\n3. Heritage Crafts & Weaves: Sambalpuri cotton textiles, Raghurajpur Pattachitra scrolls, Pipili applique.\n4. Natural Produce: District-sourced turmeric, millet mixes, and forest honey packaged cleanly with batch dates.`,
-    }
-  }
-
-  // Default Business Growth Advisor
   return {
     ok: true,
     isDemoResponse: true,
-    intent: 'growth',
+    liveAiConnected: false,
+    intent,
     text:
       language === 'or'
-        ? `[ପ୍ରୋଟୋଟାଇପ୍ ଡେମୋ ଉତ୍ତର — Business Growth Advisor]\n${shg} (${district}) ର ବ୍ୟବସାୟ ବଢ଼ାଇବା ପାଇଁ ୪ଟି ସହଜ ପଦକ୍ଷେପ:\n1. ସ୍ୱଚ୍ଛ ପ୍ୟାକେଜିଂ ଓ ଲେବଲ୍: ସାମଗ୍ରୀର ଓଜନ, ପ୍ରସ୍ତୁତି ତାରିଖ ଓ SHG ନାମ ସ୍ପଷ୍ଟ ଲେଖନ୍ତୁ।\n2. ଉଚିତ୍ ମୂଲ୍ୟ ନିର୍ଦ୍ଧାରଣ: Smart Pricing Calculator ରେ କଞ୍ଚାମାଲ ଓ ଶ୍ରମ ଖର୍ଚ୍ଚ ହିସାବ କରି ମୂଲ୍ୟ ରଖନ୍ତୁ।\n3. ଦ୍ୱିଭାଷୀ ବିବରଣୀ: ଓଡ଼ିଆ ଓ ଇଂରାଜୀ ଉଭୟରେ ସାମଗ୍ରୀ ବିବରଣୀ ଦେଲେ ସ୍ଥାନୀୟ ଓ ବାହାର ଗ୍ରାହକ ବୁଝିପାରନ୍ତି।\n4. ସମୟାନୁବର୍ତ୍ତୀ ଡେଲିଭରି: ଅର୍ଡରଗୁଡ଼ିକୁ ଶୀଘ୍ର ପ୍ୟାକ୍ କରି ଡେଲିଭରି ପରିଚାଳନାରେ ଅପଡେଟ୍ ରଖନ୍ତୁ।`
-        : `[Demo Prototype Guidance — Business Growth Advisor]\nPractical steps to grow ${shg} (${district}) sustainably:\n1. Standardize Batch Packaging: Print clear net weight, preparation date, shelf life, and your SHG identity cleanly.\n2. Price Confidently: Use the Smart Pricing Calculator tab so artisan hours and packaging costs are never left out.\n3. Bilingual Storytelling: Share both English and Odia titles/descriptions to connect with Odia households everywhere.\n4. Reliable Fulfillment: Pack orders promptly and record genuine courier details in Delivery Management to earn repeat buyers.`,
+        ? `${headerPrefix}\n\n"${shg}" (${district}) ପାଇଁ ବ୍ୟବସାୟିକ ପରାମର୍ଶ:\n1. ପ୍ରତି ସାମଗ୍ରୀର ଓଜନ, ପ୍ରସ୍ତୁତି ତାରିଖ ଓ SHG ନାମ ସ୍ପଷ୍ଟ ରଖନ୍ତୁ।\n2. Smart Pricing Calculator ରେ ସଠିକ୍ ଖର୍ଚ୍ଚ ଓ ମାର୍ଜିନ୍ ହିସାବ କରନ୍ତୁ।\n3. ଡେଲିଭରି ଅପଡେଟ୍ ନିୟମିତ ରଖିଲେ ଗ୍ରାହକ ବିଶ୍ୱାସ ବଢ଼େ।`
+        : `${headerPrefix}\n\nPractical next steps for ${shg} (${district}):\n1. Keep product net weight, preparation date, shelf life, and SHG name clear on packaging.\n2. Use the Smart Pricing Calculator tab to verify batch costs and margins accurately.\n3. Keep Delivery Management statuses updated so repeat buyers stay informed.`,
   }
+}
+
+/**
+ * Business Saathi AI service: invokes secure Supabase Edge Function `business-saathi-chat`
+ * when authenticated & configured, and falls back transparently when Gemini secret is absent.
+ */
+export async function askBusinessSaathi({
+  prompt,
+  language = 'en',
+  mode = 'chat',
+  shgId = null,
+  sellerContext,
+  pricingEstimate = null,
+}) {
+  if (isSupabaseConfigured && supabase && shgId) {
+    try {
+      const { data, error } = await supabase.functions.invoke('business-saathi-chat', {
+        body: { prompt, language, mode, shgId },
+      })
+
+      if (!error && data?.ok && data?.replyText) {
+        return {
+          ok: true,
+          isDemoResponse: false,
+          liveAiConnected: true,
+          model: data.model || 'gemini-2.5-flash',
+          intent: detectIntent(prompt),
+          text: data.replyText,
+        }
+      }
+
+      if (data && data.configured === false) {
+        return buildPrototypeFallbackReply({
+          prompt,
+          language,
+          sellerContext,
+          pricingEstimate,
+          fallbackReason: data.reason || 'GEMINI_API_KEY not configured',
+        })
+      }
+
+      return buildPrototypeFallbackReply({
+        prompt,
+        language,
+        sellerContext,
+        pricingEstimate,
+        fallbackReason: error?.message || data?.reason || 'Edge Function unavailable',
+      })
+    } catch (err) {
+      return buildPrototypeFallbackReply({
+        prompt,
+        language,
+        sellerContext,
+        pricingEstimate,
+        fallbackReason: err instanceof Error ? err.message : 'AI service unreachable',
+      })
+    }
+  }
+
+  return buildPrototypeFallbackReply({
+    prompt,
+    language,
+    sellerContext,
+    pricingEstimate,
+  })
 }

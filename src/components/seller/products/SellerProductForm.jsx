@@ -53,6 +53,7 @@ export function SellerProductForm({ initialData, isEditMode = false, onSave, onD
         type: file.type,
         previewUrl: objectUrl,
         isLocalObjectUrl: true,
+        _rawFile: file,
       })
     }
 

@@ -64,6 +64,7 @@ export function OnboardingFormSection({
       size: file.size,
       type: file.type,
       isLocalPrototypePreview: true,
+      _rawFile: file,
     }
 
     onUpdateDraft({

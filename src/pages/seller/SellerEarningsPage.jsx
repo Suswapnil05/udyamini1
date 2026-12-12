@@ -1,57 +1,108 @@
-import { useMemo, useState } from 'react'
-import { ArrowRight, Building2, Info, UserPlus } from 'lucide-react'
+import { useEffect, useMemo, useState } from 'react'
+import { ArrowRight, Building2, Info, Loader2, UserPlus } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { SellerEarningsOverview } from '../../components/seller/earnings/SellerEarningsOverview'
 import { SellerEarningsStatementCard } from '../../components/seller/earnings/SellerEarningsStatementCard'
 import { SellerOrderWiseEarningsTable } from '../../components/seller/earnings/SellerOrderWiseEarningsTable'
 import { SellerPaymentHistorySection } from '../../components/seller/earnings/SellerPaymentHistorySection'
 import { SellerRevenueAnalyticsSection } from '../../components/seller/earnings/SellerRevenueAnalyticsSection'
-import { readSavedShgApplications } from '../../data/sellerDashboardData'
-import { loadSellerEarningsBundle } from '../../data/sellerEarningsData'
+import { SellerExpensesPanel } from '../../components/seller/finance/SellerExpensesPanel'
+import { readSellerExpensesForApplication } from '../../data/sellerAnalyticsData'
+import { loadSellerEarningsBundle, summarizeSellerEarnings } from '../../data/sellerEarningsData'
+import { useActiveSellerWorkspace } from '../../hooks/useActiveSellerWorkspace'
 import { useLanguage } from '../../hooks/useLanguage'
+import { fetchSellerFinanceBundleFromSupabase } from '../../services/sellerFinanceService'
 
-const ACTIVE_APP_SESSION_KEY = 'udyamini_active_seller_app'
-
-function resolveInitialAppId(applications) {
-  if (!Array.isArray(applications) || applications.length === 0) return ''
-  try {
-    const saved = window.sessionStorage.getItem(ACTIVE_APP_SESSION_KEY)
-    if (saved && applications.some((app) => app.applicationId === saved)) {
-      return saved
-    }
-  } catch {
-    // Ignore storage read issues
-  }
-  return applications[0].applicationId
-}
+const EMPTY_SUMMARY = summarizeSellerEarnings([], [], null)
 
 /**
- * Seller Earnings & Payments module (/seller/earnings) strictly isolated per active SHG
- * application. Never fabricates commission rates, historical figures, or payout confirmations.
+ * Seller Earnings, Settlements & Expenses module (/seller/earnings) strictly isolated per active SHG.
+ * Never fabricates commission rates, historical figures, or payout confirmations.
  */
 export function SellerEarningsPage() {
-  const { t } = useLanguage()
-  const applications = useMemo(() => readSavedShgApplications(), [])
-  const [selectedAppId, setSelectedAppId] = useState(() => resolveInitialAppId(applications))
+  const { language, t } = useLanguage()
+  const isOr = language === 'or'
+  const {
+    useBackend,
+    user,
+    applications,
+    activeApp,
+    activeAppId,
+    activeShgId,
+    selectWorkspace,
+  } = useActiveSellerWorkspace()
+
   const [exportStatus, setExportStatus] = useState(null)
+  const [backendBundle, setBackendBundle] = useState(null)
+  const [loading, setLoading] = useState(Boolean(useBackend && activeShgId))
+  const [localExpenses, setLocalExpenses] = useState(() =>
+    !useBackend ? readSellerExpensesForApplication(activeAppId) : []
+  )
 
-  const activeApp = useMemo(() => {
-    if (applications.length === 0) return null
-    return applications.find((item) => item.applicationId === selectedAppId) || applications[0]
-  }, [applications, selectedAppId])
+  useEffect(() => {
+    let ignore = false
+    if (!useBackend || !activeShgId) {
+      queueMicrotask(() => {
+        if (!ignore) {
+          setBackendBundle(null)
+          setLocalExpenses(readSellerExpensesForApplication(activeAppId))
+          setLoading(false)
+        }
+      })
+      return () => {
+        ignore = true
+      }
+    }
 
-  const activeAppId = activeApp?.applicationId || ''
+    queueMicrotask(() => {
+      if (!ignore) setLoading(true)
+    })
 
-  const bundle = useMemo(() => loadSellerEarningsBundle(activeAppId), [activeAppId])
+    fetchSellerFinanceBundleFromSupabase(activeShgId)
+      .then((res) => {
+        if (!ignore) setBackendBundle(res)
+      })
+      .finally(() => {
+        if (!ignore) setLoading(false)
+      })
+
+    return () => {
+      ignore = true
+    }
+  }, [useBackend, activeShgId, activeAppId])
+
+  const localBundle = useMemo(
+    () => (!useBackend ? loadSellerEarningsBundle(activeAppId) : null),
+    [useBackend, activeAppId]
+  )
+
+  const bundle = useMemo(() => {
+    if (useBackend) {
+      return (
+        backendBundle || {
+          summary: EMPTY_SUMMARY,
+          commissionConfig: null,
+          payments: [],
+          expenses: [],
+        }
+      )
+    }
+    return localBundle
+  }, [useBackend, backendBundle, localBundle])
+
+  const activeExpenses = useBackend ? backendBundle?.expenses || [] : localExpenses
+
+  const handleExpensesChange = (nextExpenses) => {
+    if (useBackend) {
+      setBackendBundle((prev) => (prev ? { ...prev, expenses: nextExpenses } : prev))
+    } else {
+      setLocalExpenses(nextExpenses)
+    }
+  }
 
   const handleSelectApp = (nextAppId) => {
-    setSelectedAppId(nextAppId)
+    selectWorkspace(nextAppId)
     setExportStatus(null)
-    try {
-      window.sessionStorage.setItem(ACTIVE_APP_SESSION_KEY, nextAppId)
-    } catch {
-      // Ignore storage write issues
-    }
   }
 
   return (
@@ -131,14 +182,27 @@ export function SellerEarningsPage() {
         </section>
       )}
 
-      {/* Prototype & Calculation Rules Notice */}
+      {/* Prototype & Backend Calculation Rules Notice */}
       <div
         role="note"
         className="rounded-xl border border-mustard/60 bg-tertiary-container/40 px-4 py-3 flex items-start gap-2.5 text-xs sm:text-sm text-on-tertiary-container"
       >
         <Info className="w-4 h-4 text-tertiary shrink-0 mt-0.5" aria-hidden="true" />
-        <span>{t('se_proto_notice')}</span>
+        <span>
+          {useBackend
+            ? isOr
+              ? 'ଏହି ଆୟ ଓ ସେଟେଲମେଣ୍ଟ୍ ତଥ୍ୟ ଆପଣଙ୍କ Supabase SHG ଅର୍ଡର୍, କମିଶନ୍ ନୀତି ଓ ରେକର୍ଡ୍ ଖର୍ଚ୍ଚ ଉପରେ ଆଧାରିତ।'
+              : 'Live earnings, commission policies, settlements, and business expenses are loaded from Supabase for your verified SHG account. Unconfigured commission or settlements remain clearly separated.'
+            : t('se_proto_notice')}
+        </span>
       </div>
+
+      {loading ? (
+        <div className="rounded-2xl border border-outline-variant bg-surface p-8 flex items-center justify-center gap-3 text-sm text-on-surface-variant">
+          <Loader2 className="w-5 h-5 animate-spin text-primary" aria-hidden="true" />
+          <span>{isOr ? 'ଆୟ ଓ ଖର୍ଚ୍ଚ ତଥ୍ୟ ଲୋଡ୍ ହେଉଛି...' : 'Loading earnings & expenses...'}</span>
+        </div>
+      ) : null}
 
       {exportStatus ? (
         <div
@@ -167,6 +231,15 @@ export function SellerEarningsPage() {
       <SellerOrderWiseEarningsTable rows={bundle.summary.rows} />
 
       <SellerPaymentHistorySection payments={bundle.payments} />
+
+      <SellerExpensesPanel
+        expenses={activeExpenses}
+        useBackend={useBackend}
+        userId={user?.id || ''}
+        shgId={activeShgId || ''}
+        applicationId={activeAppId}
+        onExpensesChange={handleExpensesChange}
+      />
 
       <SellerEarningsStatementCard
         rows={bundle.summary.rows}

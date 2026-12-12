@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import {
   ArrowRight,
   Building2,
@@ -18,13 +18,13 @@ import {
 import { Link } from 'react-router-dom'
 import { SellerSupportFaqAccordion } from '../../components/seller/support/SellerSupportFaqAccordion'
 import { SellerTicketStatusBadge } from '../../components/seller/support/SellerTicketBadges'
-import { readSavedShgApplications } from '../../data/sellerDashboardData'
-import { ACTIVE_APP_SESSION_KEY, resolveActiveSellerAppId } from '../../data/sellerSettingsData'
 import {
   readSupportTicketsForApplication,
   SUPPORT_CATEGORIES,
 } from '../../data/sellerSupportData'
+import { useActiveSellerWorkspace } from '../../hooks/useActiveSellerWorkspace'
 import { useLanguage } from '../../hooks/useLanguage'
+import { fetchSupportTicketsFromSupabase } from '../../services/sellerSupportService'
 import { formatOrderDate } from '../../utils/sellerOrderHelpers'
 
 const CATEGORY_ICONS = {
@@ -43,29 +43,46 @@ const CATEGORY_ICONS = {
  */
 export function SellerSupportPage() {
   const { language, t } = useLanguage()
-  const applications = useMemo(() => readSavedShgApplications(), [])
-  const [selectedAppId, setSelectedAppId] = useState(() => resolveActiveSellerAppId(applications))
+  const {
+    useBackend,
+    applications,
+    activeApp,
+    activeAppId,
+    activeShgId,
+    selectWorkspace,
+  } = useActiveSellerWorkspace()
+
   const [searchQuery, setSearchQuery] = useState('')
   const [selectedCategory, setSelectedCategory] = useState('all')
+  const [backendTickets, setBackendTickets] = useState([])
 
-  const activeApp = useMemo(() => {
-    if (applications.length === 0) return null
-    return applications.find((item) => item.applicationId === selectedAppId) || applications[0]
-  }, [applications, selectedAppId])
+  useEffect(() => {
+    let ignore = false
+    if (!useBackend || !activeShgId) {
+      queueMicrotask(() => {
+        if (!ignore) setBackendTickets([])
+      })
+      return () => {
+        ignore = true
+      }
+    }
+    fetchSupportTicketsFromSupabase(activeShgId).then((list) => {
+      if (!ignore) setBackendTickets(list)
+    })
+    return () => {
+      ignore = true
+    }
+  }, [useBackend, activeShgId])
 
-  const activeAppId = activeApp?.applicationId || ''
-
-  const tickets = useMemo(() => readSupportTicketsForApplication(activeAppId), [activeAppId])
+  const localTickets = useMemo(
+    () => (!useBackend ? readSupportTicketsForApplication(activeAppId) : []),
+    [useBackend, activeAppId]
+  )
+  const tickets = useBackend ? backendTickets : localTickets
   const recentTickets = tickets.slice(0, 3)
 
   const handleSelectApp = (nextAppId) => {
-    setSelectedAppId(nextAppId)
-    try {
-      window.sessionStorage.setItem(ACTIVE_APP_SESSION_KEY, nextAppId)
-      window.dispatchEvent(new Event('udyamini-seller-profile-updated'))
-    } catch {
-      // Ignore storage errors
-    }
+    selectWorkspace(nextAppId)
   }
 
   return (

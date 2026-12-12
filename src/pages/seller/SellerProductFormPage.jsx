@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react'
 import { ArrowLeft, Info } from 'lucide-react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { SellerProductForm } from '../../components/seller/products/SellerProductForm'
@@ -12,7 +13,14 @@ import {
   writeSellerProducts,
 } from '../../data/sellerProductsData'
 import { resolveActiveSellerAppId } from '../../data/sellerSettingsData'
+import { useAuth } from '../../hooks/useAuth'
 import { useLanguage } from '../../hooks/useLanguage'
+import { isSupabaseConfigured } from '../../lib/supabase'
+import {
+  deleteSellerProductFromSupabase,
+  findSellerProductFromSupabase,
+  saveSellerProductToSupabase,
+} from '../../services/sellerBackendService'
 
 /**
  * Shared Seller Add Product (/seller/products/new) and Edit Product (/seller/products/:id/edit) page.
@@ -21,9 +29,45 @@ export function SellerProductFormPage() {
   const { id } = useParams()
   const isEditMode = Boolean(id)
   const { t } = useLanguage()
+  const { isAuthenticated, user, shgs } = useAuth()
+  const activeShg = shgs?.[0] || null
   const navigate = useNavigate()
+  const [saveError, setSaveError] = useState('')
+  const [loadedState, setLoadedState] = useState(() => ({
+    key: isEditMode && !isSupabaseConfigured ? id : null,
+    product: isEditMode && !isSupabaseConfigured ? findSellerProductById(id) : null,
+  }))
 
-  const existingProduct = isEditMode ? findSellerProductById(id) : null
+  useEffect(() => {
+    if (!isEditMode || !isSupabaseConfigured || !isAuthenticated || !activeShg?.id) {
+      return undefined
+    }
+    let active = true
+    findSellerProductFromSupabase(id, activeShg.id).then((prod) => {
+      if (!active) return
+      setLoadedState({ key: `${id}:${activeShg.id}`, product: prod })
+    })
+    return () => {
+      active = false
+    }
+  }, [id, isEditMode, isAuthenticated, activeShg?.id])
+
+  const expectedKey =
+    isEditMode && isSupabaseConfigured && isAuthenticated && activeShg?.id
+      ? `${id}:${activeShg.id}`
+      : id
+  const loadingProduct = Boolean(
+    isEditMode && isSupabaseConfigured && isAuthenticated && activeShg?.id && loadedState.key !== expectedKey
+  )
+  const existingProduct = isEditMode && loadedState.key === expectedKey ? loadedState.product : null
+
+  if (loadingProduct) {
+    return (
+      <div className="bg-surface border border-outline-variant rounded-2xl p-gutter-xl text-center">
+        <p className="text-sm text-on-surface-variant">Loading product...</p>
+      </div>
+    )
+  }
 
   if (isEditMode && !existingProduct) {
     return (
@@ -52,7 +96,29 @@ export function SellerProductFormPage() {
       }
     : DEFAULT_SELLER_PRODUCT_FORM
 
-  const handleSave = (formValues, targetStatus) => {
+  const handleSave = async (formValues, targetStatus) => {
+    setSaveError('')
+    if (isSupabaseConfigured && isAuthenticated) {
+      if (!activeShg?.id || !user?.id) {
+        setSaveError('Your SHG onboarding application must be approved before creating products.')
+        return
+      }
+      const res = await saveSellerProductToSupabase({
+        userId: user.id,
+        shg: activeShg,
+        existingProduct,
+        formValues,
+        targetStatus,
+      })
+      if (!res.ok) {
+        setSaveError(res.error || 'Unable to save product.')
+        return
+      }
+      const noticeKey = targetStatus === 'published' ? 'sp_toast_published' : 'sp_toast_saved_draft'
+      navigate(`/seller/products?notice=${noticeKey}`)
+      return
+    }
+
     const allProducts = readAllSellerProducts()
     const nowIso = new Date().toISOString()
     const savedApps = readSavedShgApplications()
@@ -100,8 +166,20 @@ export function SellerProductFormPage() {
     navigate(`/seller/products?notice=${noticeKey}`)
   }
 
-  const handleDelete = () => {
+  const handleDelete = async () => {
     if (!existingProduct) return
+    if (isSupabaseConfigured && isAuthenticated && activeShg?.id) {
+      const res = await deleteSellerProductFromSupabase({
+        productId: existingProduct.id,
+        shgId: activeShg.id,
+      })
+      if (!res.ok) {
+        setSaveError(res.error || 'Unable to delete product.')
+        return
+      }
+      navigate('/seller/products?notice=sp_toast_deleted')
+      return
+    }
     const nextList = readAllSellerProducts().filter((item) => item.id !== existingProduct.id)
     writeSellerProducts(nextList)
     navigate('/seller/products?notice=sp_toast_deleted')
@@ -125,8 +203,20 @@ export function SellerProductFormPage() {
 
       <div className="rounded-xl border border-mustard/70 bg-tertiary-container/60 px-4 py-2.5 flex items-start gap-2.5 text-xs text-on-tertiary-container">
         <Info className="w-4 h-4 text-tertiary shrink-0 mt-0.5" />
-        <p className="font-medium leading-relaxed">{t('sp_demo_notice')}</p>
+        <p className="font-medium leading-relaxed">
+          {isSupabaseConfigured && isAuthenticated
+            ? activeShg
+              ? `Saving to SHG: ${activeShg.name_en} (${activeShg.verification_status})`
+              : 'Your SHG application must be approved before products can be created or published.'
+            : t('sp_demo_notice')}
+        </p>
       </div>
+
+      {saveError ? (
+        <div role="alert" className="rounded-xl border border-error/40 bg-secondary-container px-4 py-3 text-sm text-error">
+          {saveError}
+        </div>
+      ) : null}
 
       <SellerProductForm
         key={existingProduct?.id || 'new-product'}

@@ -1,11 +1,13 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import {
   Building2,
   Calculator,
   FileText,
   Info,
+  Loader2,
   Megaphone,
   MessageSquare,
+  Sparkles,
   UserPlus,
 } from 'lucide-react'
 import { Link } from 'react-router-dom'
@@ -25,10 +27,21 @@ import {
   readSaathiConversationsForApp,
   saveSaathiConversationMessages,
 } from '../../data/businessSaathiConversations'
-import { readSavedShgApplications } from '../../data/sellerDashboardData'
-import { ACTIVE_APP_SESSION_KEY, resolveActiveSellerAppId } from '../../data/sellerSettingsData'
+import { summarizeSellerShipments } from '../../data/sellerDeliveryData'
+import { summarizeSellerEarnings } from '../../data/sellerEarningsData'
+import { LOW_STOCK_THRESHOLD } from '../../data/sellerProductsData'
+import { useActiveSellerWorkspace } from '../../hooks/useActiveSellerWorkspace'
 import { useLanguage } from '../../hooks/useLanguage'
-import { askBusinessSaathi } from '../../services/businessSaathiService'
+import {
+  appendSaathiMessageInSupabase,
+  askBusinessSaathi,
+  clearSaathiThreadMessagesInSupabase,
+  createSaathiThreadInSupabase,
+  deleteSaathiThreadInSupabase,
+  fetchSaathiThreadsFromSupabase,
+  updateSaathiThreadTitleInSupabase,
+} from '../../services/businessSaathiService'
+import { fetchSellerFinanceBundleFromSupabase } from '../../services/sellerFinanceService'
 
 const WORKSPACE_MODES = [
   { id: 'chat', key: 'bs_tab_chat', icon: MessageSquare },
@@ -37,39 +50,153 @@ const WORKSPACE_MODES = [
   { id: 'description', key: 'bs_tab_writer', icon: FileText },
 ]
 
+function buildContextFromFinanceBundle(activeApp, bundle) {
+  if (!activeApp || !bundle) return null
+  const products = Array.isArray(bundle.catalogProducts) ? bundle.catalogProducts : []
+  const orders = Array.isArray(bundle.orders) ? bundle.orders : []
+  const payments = Array.isArray(bundle.payments) ? bundle.payments : []
+  const published = products.filter((p) => p.status === 'published')
+  const draft = products.filter((p) => p.status !== 'published')
+  const lowStockItems = products
+    .filter((p) => Number.isFinite(Number(p.stockQuantity)) && Number(p.stockQuantity) <= LOW_STOCK_THRESHOLD)
+    .map((p) => ({
+      id: p.id,
+      nameEn: p.nameEn,
+      nameOr: p.nameOr || '',
+      stock: Number(p.stockQuantity) || 0,
+      price: Number(p.price) || 0,
+    }))
+  const shipmentSummary = summarizeSellerShipments(orders)
+  const earningsSummary = bundle.summary || summarizeSellerEarnings(orders, payments, bundle.commissionConfig)
+
+  return {
+    hasActiveApp: true,
+    applicationId: activeApp.applicationId,
+    shgName: activeApp.shgName || '',
+    shgNameOr: activeApp.shgNameOr || '',
+    district: activeApp.district || '',
+    mainCategory: activeApp.mainCategory || '',
+    catalog: {
+      total: products.length,
+      published: published.length,
+      draft: draft.length,
+      lowStockItems,
+      sampleNames: products.slice(0, 5).map((p) => ({
+        nameEn: p.nameEn,
+        nameOr: p.nameOr || '',
+        price: Number(p.price) || 0,
+      })),
+    },
+    orders: {
+      total: orders.length,
+      delivered: orders.filter((o) => o.status === 'delivered' || o.status === 'completed').length,
+      processing: orders.filter((o) => o.status === 'processing').length,
+      shipped: orders.filter((o) => o.status === 'shipped').length,
+      newCount: orders.filter((o) => o.status === 'new').length,
+      hasDemoOnly: false,
+    },
+    delivery: {
+      inTransit: shipmentSummary.inTransit,
+      packed: shipmentSummary.packed,
+      exceptions: shipmentSummary.exceptions,
+    },
+    earnings: {
+      grossSalesRevenue: earningsSummary.grossSalesRevenue,
+      completedPayments: earningsSummary.completedPayments,
+      pendingPayments: earningsSummary.pendingPayments,
+      paymentRecordsCount: payments.length,
+      commissionConfigured: Boolean(bundle.commissionConfig),
+    },
+  }
+}
+
 /**
  * Business Saathi AI (/seller/business-saathi) — Dedicated ChatGPT-style SHG advisor
- * workspace with active SHG isolation, conversation history, Smart Pricing Calculator,
- * Marketing Saathi, Product Description Writer, and transparent Prototype Demo AI abstraction.
+ * workspace backed by Supabase threads/messages + secure Edge Function `business-saathi-chat`
+ * with transparent fallback disclosure when Gemini API key is not configured.
  */
 export function SellerBusinessSaathiPage() {
   const { language, t } = useLanguage()
-  const applications = useMemo(() => readSavedShgApplications(), [])
-  const [selectedAppId, setSelectedAppId] = useState(() => resolveActiveSellerAppId(applications))
-
-  const activeApp = useMemo(() => {
-    if (applications.length === 0) return null
-    return applications.find((item) => item.applicationId === selectedAppId) || applications[0]
-  }, [applications, selectedAppId])
-
-  const activeAppId = activeApp?.applicationId || ''
-
-  const sellerContext = useMemo(
-    () => readBusinessSaathiSellerContext(activeAppId),
-    [activeAppId]
-  )
+  const isOr = language === 'or'
+  const {
+    useBackend,
+    user,
+    applications,
+    activeApp,
+    activeAppId,
+    activeShgId,
+    selectWorkspace,
+  } = useActiveSellerWorkspace()
 
   const [mode, setMode] = useState('chat')
+  const [backendBundle, setBackendBundle] = useState(null)
+  const [loadingThreads, setLoadingThreads] = useState(Boolean(useBackend && activeShgId && user?.id))
+  const [liveAiStatus, setLiveAiStatus] = useState('unknown') // 'unknown' | 'live' | 'fallback'
+
   const [conversations, setConversations] = useState(() =>
-    readSaathiConversationsForApp(activeAppId)
+    !useBackend ? readSaathiConversationsForApp(activeAppId) : []
   )
   const [activeConversationId, setActiveConversationId] = useState(() => {
+    if (useBackend) return ''
     const initial = readSaathiConversationsForApp(activeAppId)
     return initial[0]?.id || ''
   })
   const [isTyping, setIsTyping] = useState(false)
   const [errorText, setErrorText] = useState('')
   const [confirmState, setConfirmState] = useState(null) // { type: 'clear' | 'delete', targetConv }
+
+  useEffect(() => {
+    let ignore = false
+    if (!useBackend || !activeShgId || !user?.id) {
+      queueMicrotask(() => {
+        if (ignore) return
+        const localList = readSaathiConversationsForApp(activeAppId)
+        setBackendBundle(null)
+        setConversations(localList)
+        setActiveConversationId(localList[0]?.id || '')
+        setLoadingThreads(false)
+      })
+      return () => {
+        ignore = true
+      }
+    }
+
+    queueMicrotask(() => {
+      if (!ignore) setLoadingThreads(true)
+    })
+
+    Promise.all([
+      fetchSaathiThreadsFromSupabase({ shgId: activeShgId, userId: user.id }),
+      fetchSellerFinanceBundleFromSupabase(activeShgId),
+    ])
+      .then(([threads, finance]) => {
+        if (ignore) return
+        setConversations(threads)
+        setActiveConversationId((prev) =>
+          threads.some((th) => th.id === prev) ? prev : threads[0]?.id || ''
+        )
+        setBackendBundle(finance)
+      })
+      .finally(() => {
+        if (!ignore) setLoadingThreads(false)
+      })
+
+    return () => {
+      ignore = true
+    }
+  }, [useBackend, activeShgId, activeAppId, user])
+
+  const localContext = useMemo(
+    () => (!useBackend ? readBusinessSaathiSellerContext(activeAppId) : null),
+    [useBackend, activeAppId]
+  )
+
+  const sellerContext = useMemo(() => {
+    if (useBackend) {
+      return buildContextFromFinanceBundle(activeApp, backendBundle) || readBusinessSaathiSellerContext('')
+    }
+    return localContext
+  }, [useBackend, activeApp, backendBundle, localContext])
 
   const activeConversation = useMemo(
     () => conversations.find((c) => c.id === activeConversationId) || null,
@@ -79,24 +206,30 @@ export function SellerBusinessSaathiPage() {
   const messages = activeConversation?.messages || []
 
   const handleSelectApp = (nextAppId) => {
-    setSelectedAppId(nextAppId)
-    try {
-      window.sessionStorage.setItem(ACTIVE_APP_SESSION_KEY, nextAppId)
-      window.dispatchEvent(new Event('udyamini-seller-profile-updated'))
-    } catch {
-      // Ignore storage write errors
-    }
-    const nextList = readSaathiConversationsForApp(nextAppId)
-    setConversations(nextList)
-    setActiveConversationId(nextList[0]?.id || '')
+    selectWorkspace(nextAppId)
     setErrorText('')
     setIsTyping(false)
     setConfirmState(null)
   }
 
-  const handleNewChat = () => {
+  const handleNewChat = async () => {
     setErrorText('')
     setMode('chat')
+    if (useBackend) {
+      if (!activeShgId || !user?.id) return
+      if (activeConversation && activeConversation.messages.length === 0) return
+      const created = await createSaathiThreadInSupabase({
+        shgId: activeShgId,
+        userId: user.id,
+        title: t('bs_new_chat_default_title'),
+      })
+      if (created) {
+        setConversations((prev) => [created, ...prev])
+        setActiveConversationId(created.id)
+      }
+      return
+    }
+
     if (!activeAppId) return
     if (activeConversation && activeConversation.messages.length === 0) {
       return
@@ -124,6 +257,88 @@ export function SellerBusinessSaathiPage() {
     let convId = activeConversationId
     let existingMessages = messages
     let derivedTitle = activeConversation?.title
+
+    if (useBackend && activeShgId && user?.id) {
+      if (!convId) {
+        const created = await createSaathiThreadInSupabase({
+          shgId: activeShgId,
+          userId: user.id,
+          title: deriveConversationTitle(promptText, t('bs_new_chat_default_title')),
+        })
+        if (!created) {
+          setErrorText(t('bs_err_reply_failed'))
+          return
+        }
+        convId = created.id
+        existingMessages = []
+        derivedTitle = created.title
+        setConversations((prev) => [created, ...prev])
+        setActiveConversationId(convId)
+      } else if (existingMessages.length === 0) {
+        derivedTitle = deriveConversationTitle(promptText, t('bs_new_chat_default_title'))
+        updateSaathiThreadTitleInSupabase({ threadId: convId, title: derivedTitle })
+      }
+
+      const withUserMsgs = [...existingMessages, userMsg]
+      setConversations((prev) =>
+        prev.map((c) => (c.id === convId ? { ...c, title: derivedTitle || c.title, messages: withUserMsgs } : c))
+      )
+
+      appendSaathiMessageInSupabase({
+        threadId: convId,
+        role: 'user',
+        content: promptText,
+        language,
+        meta: pricingEstimate ? { pricingEstimate } : {},
+      })
+
+      setIsTyping(true)
+      try {
+        const res = await askBusinessSaathi({
+          prompt: promptText,
+          language,
+          mode,
+          shgId: activeShgId,
+          sellerContext,
+          pricingEstimate,
+        })
+        if (!res?.ok) {
+          setErrorText(t('bs_err_reply_failed'))
+          return
+        }
+        setLiveAiStatus(res.liveAiConnected ? 'live' : 'fallback')
+        const aiMsg = {
+          id: `MSG-${Date.now()}-A`,
+          role: 'assistant',
+          text: res.text,
+          isDemoResponse: Boolean(res.isDemoResponse),
+          liveAiConnected: Boolean(res.liveAiConnected),
+          createdAt: new Date().toISOString(),
+        }
+        const finalMsgs = [...withUserMsgs, aiMsg]
+        setConversations((prev) =>
+          prev.map((c) =>
+            c.id === convId ? { ...c, title: derivedTitle || c.title, messages: finalMsgs } : c
+          )
+        )
+        await appendSaathiMessageInSupabase({
+          threadId: convId,
+          role: 'assistant',
+          content: res.text,
+          language,
+          meta: {
+            isDemoResponse: Boolean(res.isDemoResponse),
+            liveAiConnected: Boolean(res.liveAiConnected),
+            model: res.model || null,
+          },
+        })
+      } catch {
+        setErrorText(t('bs_err_reply_failed'))
+      } finally {
+        setIsTyping(false)
+      }
+      return
+    }
 
     if (activeAppId && !convId) {
       const created = createSaathiConversation(
@@ -167,6 +382,7 @@ export function SellerBusinessSaathiPage() {
       const res = await askBusinessSaathi({
         prompt: promptText,
         language,
+        mode,
         sellerContext,
         pricingEstimate,
       })
@@ -209,8 +425,28 @@ export function SellerBusinessSaathiPage() {
     }
   }
 
-  const handleConfirmModal = () => {
+  const handleConfirmModal = async () => {
     if (!confirmState) return
+    if (useBackend) {
+      if (confirmState.type === 'clear' && confirmState.targetConv) {
+        await clearSaathiThreadMessagesInSupabase(confirmState.targetConv.id)
+        setConversations((prev) =>
+          prev.map((c) => (c.id === confirmState.targetConv.id ? { ...c, messages: [] } : c))
+        )
+      } else if (confirmState.type === 'delete' && confirmState.targetConv) {
+        await deleteSaathiThreadInSupabase(confirmState.targetConv.id)
+        setConversations((prev) => {
+          const remaining = prev.filter((c) => c.id !== confirmState.targetConv.id)
+          if (activeConversationId === confirmState.targetConv.id) {
+            setActiveConversationId(remaining[0]?.id || '')
+          }
+          return remaining
+        })
+      }
+      setConfirmState(null)
+      return
+    }
+
     if (confirmState.type === 'clear' && confirmState.targetConv) {
       if (activeAppId) {
         const updated = clearSaathiConversation(activeAppId, confirmState.targetConv.id)
@@ -244,9 +480,20 @@ export function SellerBusinessSaathiPage() {
             </h1>
             <span
               data-bs-proto-badge
-              className="px-2.5 py-0.5 rounded-full bg-tertiary-container border border-mustard text-[11px] font-bold uppercase tracking-wide text-on-tertiary-container"
+              className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-tertiary-container border border-mustard text-[11px] font-bold uppercase tracking-wide text-on-tertiary-container"
             >
-              {t('bs_proto_badge')}
+              <Sparkles className="w-3 h-3" aria-hidden="true" />
+              <span>
+                {liveAiStatus === 'live'
+                  ? isOr
+                    ? 'ଲାଇଭ୍ Gemini AI'
+                    : 'Live Gemini AI'
+                  : useBackend
+                    ? isOr
+                      ? 'Supabase ସୁରକ୍ଷିତ'
+                      : 'Supabase Edge'
+                    : t('bs_proto_badge')}
+              </span>
             </span>
           </div>
           <p className="text-sm sm:text-base text-on-surface-variant">{t('bs_page_tagline')}</p>
@@ -317,8 +564,25 @@ export function SellerBusinessSaathiPage() {
         className="rounded-xl border border-mustard/60 bg-tertiary-container/40 px-4 py-3 flex items-start gap-2.5 text-xs sm:text-sm text-on-tertiary-container"
       >
         <Info className="w-4 h-4 text-tertiary shrink-0 mt-0.5" aria-hidden="true" />
-        <span>{t('bs_proto_notice')}</span>
+        <span>
+          {useBackend
+            ? liveAiStatus === 'live'
+              ? isOr
+                ? 'ବ୍ୟବସାୟ ସାଥୀ AI ଏବେ ସୁରକ୍ଷିତ Supabase Edge Function (Gemini 2.5 Flash) ଦ୍ୱାରା ସଂଯୁକ୍ତ ଅଛି ଏବଂ ଆପଣଙ୍କ କଥାବାର୍ତ୍ତା Supabase ରେ ସେଭ୍ ହେଉଛି।'
+                : 'Business Saathi AI is connected via the authenticated Supabase Edge Function (`business-saathi-chat` / Gemini 2.5 Flash), and threads are persisted per SHG.'
+              : isOr
+                ? 'କଥାବାର୍ତ୍ତା Supabase ରେ ସେଭ୍ ହେଉଛି। ଯଦି Edge Function ରେ GEMINI_API_KEY ସେଟ୍ ନଥାଏ, ତେବେ ସୁରକ୍ଷିତ ଫଲ୍-ବ୍ୟାକ୍ ଉତ୍ତର ଦେଖାଯିବ।'
+                : 'Threads persist in Supabase per verified SHG. Requests invoke the `business-saathi-chat` Edge Function and fall back cleanly with clear attribution if GEMINI_API_KEY is not yet configured in Supabase secrets.'
+            : t('bs_proto_notice')}
+        </span>
       </div>
+
+      {loadingThreads ? (
+        <div className="rounded-2xl border border-outline-variant bg-surface p-6 flex items-center justify-center gap-2 text-sm text-on-surface-variant">
+          <Loader2 className="w-4 h-4 animate-spin text-primary" aria-hidden="true" />
+          <span>{isOr ? 'ବାର୍ତ୍ତାଳାପ ଲୋଡ୍ ହେଉଛି...' : 'Loading AI conversations...'}</span>
+        </div>
+      ) : null}
 
       {/* Mode Switcher Bar */}
       <div role="tablist" aria-label={t('bs_modes_aria')} className="flex flex-wrap gap-2">

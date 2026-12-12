@@ -1,5 +1,6 @@
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
 import { ProtectedAdminRoute } from './components/auth/ProtectedAdminRoute'
+import { ProtectedSellerRoute } from './components/auth/ProtectedSellerRoute'
 import { ADMIN_ROUTE_MANIFEST } from './data/adminNavigation'
 import { AuthProvider } from './context/AuthContext'
 import { CartProvider } from './context/CartContext'
@@ -34,6 +35,7 @@ import { AdminStorefrontsPage } from './pages/admin/AdminStorefrontsPage'
 import { CustomerPlaceholderPage } from './pages/customer/CustomerPlaceholderPage'
 import { AboutPage } from './pages/customer/AboutPage'
 import { AccountPage } from './pages/customer/AccountPage'
+import { AuthPage } from './pages/customer/AuthPage'
 import { CartPage } from './pages/customer/CartPage'
 import { CheckoutPage } from './pages/customer/CheckoutPage'
 import { ExplorePage } from './pages/customer/ExplorePage'
@@ -82,6 +84,9 @@ function App() {
                   <Route path="/checkout/payment" element={<PaymentMethodPage />} />
                   <Route path="/checkout/confirmation" element={<OrderConfirmationPage />} />
                   <Route path="/account" element={<AccountPage />} />
+                  <Route path="/auth" element={<AuthPage />} />
+                  <Route path="/login" element={<AuthPage defaultMode="signin" />} />
+                  <Route path="/register" element={<AuthPage defaultMode="signup" />} />
                   <Route path="/seller/onboarding" element={<SellerOnboardingPage />} />
                   {CUSTOMER_ROUTE_MANIFEST.filter(
                     (page) =>
@@ -179,7 +184,14 @@ function App() {
                 </Route>
 
                 {/* SHG Seller Portal Layout & Routes */}
-                <Route path="/seller" element={<SellerLayout />}>
+                <Route
+                  path="/seller"
+                  element={
+                    <ProtectedSellerRoute>
+                      <SellerLayout />
+                    </ProtectedSellerRoute>
+                  }
+                >
                   <Route index element={<Navigate to="/seller/dashboard" replace />} />
                   <Route path="dashboard" element={<SellerDashboardPage />} />
                   <Route path="products" element={<SellerProductsPage />} />
