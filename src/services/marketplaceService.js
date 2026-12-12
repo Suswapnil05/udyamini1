@@ -226,8 +226,8 @@ export function mapDbProductToMarketplaceItem(row, storefrontByShgId = null) {
     gallery:
       sortedImages.length > 0
         ? sortedImages.map((img) =>
-            resolvePublicStorageUrl(STORAGE_BUCKETS.PRODUCT_IMAGES, img.storage_path)
-          )
+          resolvePublicStorageUrl(STORAGE_BUCKETS.PRODUCT_IMAGES, img.storage_path)
+        )
         : [image],
     image,
     fallbackImage,
@@ -393,23 +393,23 @@ export async function fetchMarketplaceProductBySlug(slug) {
     const shgRow = data.shgs
     const sellerProfile = shgRow
       ? {
-          id: shgRow.id,
-          name: shgRow.name_en,
-          nameOr: shgRow.name_or || shgRow.name_en,
-          district: shgRow.district,
-          districtSlug: toSlug(shgRow.district),
-          location: [shgRow.block, shgRow.district, 'Odisha'].filter(Boolean).join(', '),
-          locationOr: [shgRow.block, shgRow.district, 'ଓଡ଼ିଶା'].filter(Boolean).join(', '),
-          membersCount: shgRow.member_count || null,
-          experienceYears: shgRow.established_year
-            ? Math.max(1, new Date().getFullYear() - Number(shgRow.established_year))
-            : null,
-          foundedYear: shgRow.established_year || null,
-          intro: shgRow.description_en || staticDetail?.sellerProfile?.intro || '',
-          introOr: shgRow.description_or || shgRow.description_en || staticDetail?.sellerProfile?.introOr || '',
-          image: shgRow.profile_image_path || '/images/hero-women-entrepreneurs.jpg',
-          fallbackImage: '/images/hero-women-entrepreneurs.jpg',
-        }
+        id: shgRow.id,
+        name: shgRow.name_en,
+        nameOr: shgRow.name_or || shgRow.name_en,
+        district: shgRow.district,
+        districtSlug: toSlug(shgRow.district),
+        location: [shgRow.block, shgRow.district, 'Odisha'].filter(Boolean).join(', '),
+        locationOr: [shgRow.block, shgRow.district, 'ଓଡ଼ିଶା'].filter(Boolean).join(', '),
+        membersCount: shgRow.member_count || null,
+        experienceYears: shgRow.established_year
+          ? Math.max(1, new Date().getFullYear() - Number(shgRow.established_year))
+          : null,
+        foundedYear: shgRow.established_year || null,
+        intro: shgRow.description_en || staticDetail?.sellerProfile?.intro || '',
+        introOr: shgRow.description_or || shgRow.description_en || staticDetail?.sellerProfile?.introOr || '',
+        image: shgRow.profile_image_path || '/images/hero-women-entrepreneurs.jpg',
+        fallbackImage: '/images/hero-women-entrepreneurs.jpg',
+      }
       : staticDetail?.sellerProfile || null
 
     return {

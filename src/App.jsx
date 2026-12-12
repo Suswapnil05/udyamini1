@@ -20,6 +20,7 @@ import { AdminCategoryDetailsPage } from './pages/admin/AdminCategoryDetailsPage
 import { AdminCategoryFormPage } from './pages/admin/AdminCategoryFormPage'
 import { AdminCommissionsPage } from './pages/admin/AdminCommissionsPage'
 import { AdminDashboardPage } from './pages/admin/AdminDashboardPage'
+import { AdminDemandAggregationPage } from './pages/admin/AdminDemandAggregationPage'
 import { AdminFinancialReportsPage } from './pages/admin/AdminFinancialReportsPage'
 import { AdminModulePlaceholderPage } from './pages/admin/AdminModulePlaceholderPage'
 import { AdminOrderDetailsPage } from './pages/admin/AdminOrderDetailsPage'
@@ -40,6 +41,7 @@ import { AuthPage } from './pages/customer/AuthPage'
 import { CartPage } from './pages/customer/CartPage'
 import { CheckoutPage } from './pages/customer/CheckoutPage'
 import { ExplorePage } from './pages/customer/ExplorePage'
+import { FindLocalShgsPage } from './pages/customer/FindLocalShgsPage'
 import { HomePage } from './pages/customer/HomePage'
 import { OrderConfirmationPage } from './pages/customer/OrderConfirmationPage'
 import { PaymentMethodPage } from './pages/customer/PaymentMethodPage'
@@ -48,6 +50,9 @@ import { ShgStoriesPage } from './pages/customer/ShgStoriesPage'
 import { SellerAnalyticsPage } from './pages/seller/SellerAnalyticsPage'
 import { SellerBusinessSaathiPage } from './pages/seller/SellerBusinessSaathiPage'
 import { SellerDashboardPage } from './pages/seller/SellerDashboardPage'
+import { SellerDemandForecastPage } from './pages/seller/SellerDemandForecastPage'
+import { SellerInstantStudioPage } from './pages/seller/SellerInstantStudioPage'
+import { SellerSmartLabelPage } from './pages/seller/SellerSmartLabelPage'
 import { SellerDeliveryDetailsPage } from './pages/seller/SellerDeliveryDetailsPage'
 import { SellerDeliveryPage } from './pages/seller/SellerDeliveryPage'
 import { SellerEarningsPage } from './pages/seller/SellerEarningsPage'
@@ -82,6 +87,7 @@ function App() {
                   <Route path="/products/:slug" element={<ProductDetailsPage />} />
                   <Route path="/stories" element={<ShgStoriesPage />} />
                   <Route path="/about" element={<AboutPage />} />
+                  <Route path="/find-shgs" element={<FindLocalShgsPage />} />
                   <Route path="/cart" element={<CartPage />} />
                   <Route path="/checkout" element={<CheckoutPage />} />
                   <Route path="/checkout/payment" element={<PaymentMethodPage />} />
@@ -101,6 +107,7 @@ function App() {
                       page.path !== '/products/:slug' &&
                       page.path !== '/stories' &&
                       page.path !== '/about' &&
+                      page.path !== '/find-shgs' &&
                       page.path !== '/cart' &&
                       page.path !== '/checkout' &&
                       page.path !== '/checkout/payment' &&
@@ -126,6 +133,7 @@ function App() {
                   }
                 >
                   <Route index element={<AdminDashboardPage />} />
+                  <Route path="demand-aggregation" element={<AdminDemandAggregationPage />} />
                   <Route path="shgs" element={<AdminShgsPage />} />
                   <Route path="shgs/:id" element={<AdminShgDetailsPage />} />
                   <Route path="products" element={<AdminProductsPage />} />
@@ -157,6 +165,7 @@ function App() {
                   {ADMIN_ROUTE_MANIFEST.filter(
                     (page) =>
                       page.to !== '/admin' &&
+                      page.to !== '/admin/demand-aggregation' &&
                       page.to !== '/admin/shgs' &&
                       page.to !== '/admin/products' &&
                       page.to !== '/admin/orders' &&
@@ -207,6 +216,9 @@ function App() {
                   <Route path="orders/:id" element={<SellerOrderDetailsPage />} />
                   <Route path="delivery" element={<SellerDeliveryPage />} />
                   <Route path="delivery/:id" element={<SellerDeliveryDetailsPage />} />
+                  <Route path="demand-forecast" element={<SellerDemandForecastPage />} />
+                  <Route path="instant-studio" element={<SellerInstantStudioPage />} />
+                  <Route path="instant-studio/labels" element={<SellerSmartLabelPage />} />
                   <Route path="business-saathi" element={<SellerBusinessSaathiPage />} />
                   <Route path="analytics" element={<SellerAnalyticsPage />} />
                   <Route path="earnings" element={<SellerEarningsPage />} />
@@ -228,6 +240,9 @@ function App() {
                       page.path !== '/seller/orders/:id' &&
                       page.path !== '/seller/delivery' &&
                       page.path !== '/seller/delivery/:id' &&
+                      page.path !== '/seller/demand-forecast' &&
+                      page.path !== '/seller/instant-studio' &&
+                      page.path !== '/seller/instant-studio/labels' &&
                       page.path !== '/seller/business-saathi' &&
                       page.path !== '/seller/analytics' &&
                       page.path !== '/seller/earnings' &&

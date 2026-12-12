@@ -6,6 +6,11 @@ import { SellerBankPlaceholderSection } from '../../components/seller/settings/S
 import { SellerBusinessInfoSection } from '../../components/seller/settings/SellerBusinessInfoSection'
 import { SellerContactAddressSection } from '../../components/seller/settings/SellerContactAddressSection'
 import { SellerProfileAvatarCard } from '../../components/seller/settings/SellerProfileAvatarCard'
+import { SellerPublicLocationSection } from '../../components/seller/settings/SellerPublicLocationSection'
+import {
+  fetchSellerPublicLocation,
+  saveSellerPublicLocation,
+} from '../../services/storeLocatorService'
 import {
   DEFAULT_SELLER_PREFERENCES,
   readResolvedSellerApplications,
@@ -112,6 +117,44 @@ export function SellerSettingsPage() {
   const [errors, setErrors] = useState({})
   const [imageError, setImageError] = useState('')
   const [feedback, setFeedback] = useState(null)
+  const [publicLoc, setPublicLoc] = useState({
+    district: activeApp?.district || 'Khordha',
+    block: activeApp?.block || '',
+    villageLocality: activeApp?.villageTown || '',
+    pinCode: activeApp?.pinCode || '',
+    publicBusinessAddress: '',
+    publicPickupPoint: '',
+    latitude: '',
+    longitude: '',
+    visibilityMode: 'district_only',
+    publicLocationConsented: false,
+    openingHours: '',
+  })
+  const [savingLoc, setSavingLoc] = useState(false)
+  const [locFeedback, setLocFeedback] = useState('')
+
+  useEffect(() => {
+    let active = true
+    const scopeId = activeShgId || activeAppId
+    if (!scopeId) return undefined
+    fetchSellerPublicLocation(scopeId).then((loaded) => {
+      if (active && loaded) setPublicLoc(loaded)
+    })
+    return () => {
+      active = false
+    }
+  }, [activeShgId, activeAppId])
+
+  const handleSavePublicLocation = async () => {
+    setSavingLoc(true)
+    setLocFeedback('')
+    const res = await saveSellerPublicLocation({
+      shgId: activeShgId || activeAppId,
+      location: publicLoc,
+    })
+    setSavingLoc(false)
+    setLocFeedback(res.ok ? t('ss_loc_saved') : res.error || 'Unable to save public location.')
+  }
 
   useEffect(() => {
     if (!useBackend || !activeShgId) return undefined
@@ -475,6 +518,14 @@ export function SellerSettingsPage() {
         errors={errors}
         isEditing={isEditing}
         onFieldChange={handleFieldChange}
+      />
+
+      <SellerPublicLocationSection
+        location={publicLoc}
+        onChange={setPublicLoc}
+        onSave={handleSavePublicLocation}
+        saving={savingLoc}
+        feedback={locFeedback}
       />
 
       <SellerBankPlaceholderSection />

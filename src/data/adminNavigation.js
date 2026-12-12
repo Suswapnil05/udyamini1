@@ -10,6 +10,7 @@ export const ADMIN_NAV_GROUPS = [
     items: [
       { to: '/admin', end: true, labelKey: 'adm_nav_dashboard', icon: 'LayoutDashboard' },
       { to: '/admin/analytics', labelKey: 'adm_nav_analytics', icon: 'BarChart3' },
+      { to: '/admin/demand-aggregation', labelKey: 'adm_nav_demand_aggregation', icon: 'TrendingUp' },
     ],
   },
   {

@@ -54,11 +54,11 @@ export function ExplorePage({ defaultCollection = '' }) {
 
   const hasActiveSelection = Boolean(
     activeCollection ||
-      selectedCategory !== 'all' ||
-      selectedDistrict !== 'all' ||
-      fulfillmentFilter !== 'all' ||
-      perishableFilter !== 'all' ||
-      searchQuery.trim()
+    selectedCategory !== 'all' ||
+    selectedDistrict !== 'all' ||
+    fulfillmentFilter !== 'all' ||
+    perishableFilter !== 'all' ||
+    searchQuery.trim()
   )
 
   const [priceRange, setPriceRange] = useState('all')
@@ -674,11 +674,10 @@ export function ExplorePage({ defaultCollection = '' }) {
                   type="button"
                   onClick={pill.onClick}
                   aria-pressed={pill.active}
-                  className={`px-gutter-sm py-gutter-xs rounded-full font-label text-label-sm border transition-colors duration-state-change ${
-                    pill.active
-                      ? 'bg-primary text-on-primary border-primary'
-                      : 'bg-surface text-on-surface border-outline-variant hover:border-primary'
-                  }`}
+                  className={`px-gutter-sm py-gutter-xs rounded-full font-label text-label-sm border transition-colors duration-state-change ${pill.active
+                    ? 'bg-primary text-on-primary border-primary'
+                    : 'bg-surface text-on-surface border-outline-variant hover:border-primary'
+                    }`}
                 >
                   {pill.label}
                 </button>

@@ -42,6 +42,9 @@ import {
   updateSaathiThreadTitleInSupabase,
 } from '../../services/businessSaathiService'
 import { fetchSellerFinanceBundleFromSupabase } from '../../services/sellerFinanceService'
+import { loadSellerDemandWorkspace } from '../../services/predictiveDemandService'
+import { readSellerOrders } from '../../data/sellerDashboardData'
+import { readAllSellerProducts } from '../../data/sellerProductsData'
 
 const WORKSPACE_MODES = [
   { id: 'chat', key: 'bs_tab_chat', icon: MessageSquare },
@@ -130,6 +133,7 @@ export function SellerBusinessSaathiPage() {
 
   const [mode, setMode] = useState('chat')
   const [backendBundle, setBackendBundle] = useState(null)
+  const [demandWorkspace, setDemandWorkspace] = useState(null)
   const [loadingThreads, setLoadingThreads] = useState(Boolean(useBackend && activeShgId && user?.id))
   const [liveAiStatus, setLiveAiStatus] = useState('unknown') // 'unknown' | 'live' | 'fallback'
 
@@ -156,6 +160,13 @@ export function SellerBusinessSaathiPage() {
         setActiveConversationId(localList[0]?.id || '')
         setLoadingThreads(false)
       })
+      loadSellerDemandWorkspace({
+        shgId: activeAppId || 'local',
+        localProducts: readAllSellerProducts(),
+        localOrders: readSellerOrders(activeAppId),
+      }).then((dw) => {
+        if (!ignore) setDemandWorkspace(dw)
+      })
       return () => {
         ignore = true
       }
@@ -168,14 +179,16 @@ export function SellerBusinessSaathiPage() {
     Promise.all([
       fetchSaathiThreadsFromSupabase({ shgId: activeShgId, userId: user.id }),
       fetchSellerFinanceBundleFromSupabase(activeShgId),
+      loadSellerDemandWorkspace({ shgId: activeShgId }),
     ])
-      .then(([threads, finance]) => {
+      .then(([threads, finance, dw]) => {
         if (ignore) return
         setConversations(threads)
         setActiveConversationId((prev) =>
           threads.some((th) => th.id === prev) ? prev : threads[0]?.id || ''
         )
         setBackendBundle(finance)
+        setDemandWorkspace(dw)
       })
       .finally(() => {
         if (!ignore) setLoadingThreads(false)
@@ -192,11 +205,22 @@ export function SellerBusinessSaathiPage() {
   )
 
   const sellerContext = useMemo(() => {
-    if (useBackend) {
-      return buildContextFromFinanceBundle(activeApp, backendBundle) || readBusinessSaathiSellerContext('')
-    }
-    return localContext
-  }, [useBackend, activeApp, backendBundle, localContext])
+    const base = useBackend
+      ? buildContextFromFinanceBundle(activeApp, backendBundle) || readBusinessSaathiSellerContext('')
+      : localContext
+    const demandSummary = demandWorkspace
+      ? {
+          festival: demandWorkspace.selectedFestival,
+          topForecasts: (demandWorkspace.forecasts || []).slice(0, 6),
+          materialRequirements: demandWorkspace.materialRequirements || [],
+          alerts: demandWorkspace.alerts || [],
+          peakWindow: demandWorkspace.forecasts?.[0]
+            ? `${demandWorkspace.forecasts[0].peakDemandStart} to ${demandWorkspace.forecasts[0].peakDemandEnd}`
+            : '',
+        }
+      : null
+    return { ...(base || {}), demandSummary }
+  }, [useBackend, activeApp, backendBundle, localContext, demandWorkspace])
 
   const activeConversation = useMemo(
     () => conversations.find((c) => c.id === activeConversationId) || null,

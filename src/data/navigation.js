@@ -2,6 +2,7 @@ export const CUSTOMER_NAV_LINKS = [
   { to: '/', key: 'nav_home', end: true },
   { to: '/odia-kitchen', key: 'nav_kitchen' },
   { to: '/explore', key: 'nav_shop' },
+  { to: '/find-shgs', key: 'nav_find_shgs' },
   { to: '/stories', key: 'nav_stories' },
   { to: '/about', key: 'nav_about' },
 ]
@@ -13,6 +14,9 @@ export const SELLER_SIDEBAR_LINKS = [
   { to: '/seller/products/new', key: 'sb_add_product', icon: 'PlusCircle' },
   { to: '/seller/orders', key: 'sb_orders', icon: 'ReceiptText', badge: '7' },
   { to: '/seller/delivery', key: 'sb_delivery', icon: 'Truck' },
+  { to: '/seller/demand-forecast', key: 'sb_demand_forecast', icon: 'TrendingUp', accent: true },
+  { to: '/seller/instant-studio', key: 'sb_instant_studio', icon: 'Wand2', accent: true },
+  { to: '/seller/instant-studio/labels', key: 'sb_smart_labels', icon: 'Tag' },
   { to: '/seller/business-saathi', key: 'sb_ai', icon: 'Sparkles', accent: true },
   { to: '/seller/earnings', key: 'sb_earnings', icon: 'Wallet' },
   { to: '/seller/analytics', key: 'sb_analytics', icon: 'BarChart3' },
@@ -106,6 +110,13 @@ export const CUSTOMER_ROUTE_MANIFEST = [
     description: 'Mission, Odisha district network, and how UDYAMINI connects SHGs directly with buyers.',
     stitchRefs: ['udyamini_design_system.md (editorial mission layout)'],
   },
+  {
+    path: '/find-shgs',
+    title: 'Find Local SHGs',
+    titleOr: 'ସ୍ଥାନୀୟ SHG ଖୋଜନ୍ତୁ',
+    description: 'Interactive Odisha map and AI Store Locator to discover verified women-led SHGs and nearby pickup storefronts.',
+    stitchRefs: ['udyamini_main_marketplace_desktop'],
+  },
 ]
 
 export const SELLER_ROUTE_MANIFEST = [
@@ -171,6 +182,28 @@ export const SELLER_ROUTE_MANIFEST = [
     titleOr: 'ସିପ୍‌ମେଣ୍ଟ ବିବରଣୀ',
     description: 'Order info, delivery details, shipment timeline, and packing/dispatch controls.',
     stitchRefs: ['udyamini_delivery_management_desktop'],
+  },
+  {
+    path: '/seller/demand-forecast',
+    title: 'Predictive Demand Engine',
+    titleOr: 'ପର୍ବ ଚାହିଦା ପୂର୍ବାନୁମାନ',
+    description:
+      'Festival-based product demand forecasting, recipe BOM raw material planning, price trend monitoring, and procurement planner.',
+    stitchRefs: ['udyamini_understand_your_business_desktop'],
+  },
+  {
+    path: '/seller/instant-studio',
+    title: 'Instant Studio AI',
+    titleOr: 'ଇନଷ୍ଟାଣ୍ଟ ଷ୍ଟୁଡିଓ AI',
+    description: 'Mobile product photography studio, catalog image formatting, and AI product copy workspace.',
+    stitchRefs: ['udyamini_add_new_product_desktop'],
+  },
+  {
+    path: '/seller/instant-studio/labels',
+    title: 'Smart Label Generator',
+    titleOr: 'ସ୍ମାର୍ଟ ଲେବଲ୍ ଜେନେରେଟର୍',
+    description: 'Printable food & handicraft packaging labels with verified nutrition tables, QR codes, and A4 PDF sheets.',
+    stitchRefs: ['udyamini_my_products_desktop'],
   },
   {
     path: '/seller/business-saathi',

@@ -91,11 +91,10 @@ export function ProductCard({
               onClick={() => toggleWishlist(product)}
               aria-label={wishlisted ? t('wishlist_remove') : t('wishlist_add')}
               aria-pressed={wishlisted}
-              className={`absolute top-gutter-xs right-gutter-xs inline-flex items-center justify-center w-9 h-9 rounded-full border transition-colors duration-state-change ${
-                wishlisted
-                  ? 'bg-secondary-container border-secondary text-secondary'
-                  : 'bg-surface border-outline-variant text-on-surface hover:text-secondary'
-              }`}
+              className={`absolute top-gutter-xs right-gutter-xs inline-flex items-center justify-center w-9 h-9 rounded-full border transition-colors duration-state-change ${wishlisted
+                ? 'bg-secondary-container border-secondary text-secondary'
+                : 'bg-surface border-outline-variant text-on-surface hover:text-secondary'
+                }`}
             >
               <Heart
                 className={`w-4 h-4 ${wishlisted ? 'fill-secondary' : ''}`}
@@ -172,13 +171,12 @@ export function ProductCard({
           type="button"
           onClick={handleAdd}
           disabled={isOutOfStock}
-          className={`min-h-[40px] inline-flex items-center justify-center gap-gutter-xs px-gutter-xs sm:px-gutter-sm py-gutter-xs rounded font-label text-label-sm xl:text-label-lg whitespace-nowrap transition-all duration-state-change ${
-            isOutOfStock
-              ? 'bg-surface-container text-on-surface-variant border border-outline-variant cursor-not-allowed'
-              : recentlyAdded
-                ? 'bg-success text-on-success'
-                : 'bg-primary text-on-primary hover:opacity-90'
-          }`}
+          className={`min-h-[40px] inline-flex items-center justify-center gap-gutter-xs px-gutter-xs sm:px-gutter-sm py-gutter-xs rounded font-label text-label-sm xl:text-label-lg whitespace-nowrap transition-all duration-state-change ${isOutOfStock
+            ? 'bg-surface-container text-on-surface-variant border border-outline-variant cursor-not-allowed'
+            : recentlyAdded
+              ? 'bg-success text-on-success'
+              : 'bg-primary text-on-primary hover:opacity-90'
+            }`}
         >
           {isOutOfStock ? (
             <span>{isOr ? 'ଷ୍ଟକ୍ ନାହିଁ' : 'Out of Stock'}</span>
