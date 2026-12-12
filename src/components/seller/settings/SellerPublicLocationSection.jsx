@@ -114,6 +114,61 @@ export function SellerPublicLocationSection({ location, onChange, onSave, saving
         />
       </div>
 
+      {/* MTO Service Coverage & Perishable Fulfilment Radius */}
+      <div className="rounded-xl border border-outline-variant bg-surface-container-low p-3 space-y-2.5">
+        <p className="font-label text-xs font-semibold text-on-surface">
+          {isOr
+            ? 'ତାଜା Made-to-Order ଡେଲିଭରି କ୍ଷେତ୍ର ଓ ଶୁଳ୍କ'
+            : 'Made-to-Order Perishable Service Coverage & Fees'}
+        </p>
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
+          <input
+            type="text"
+            value={location.servicePinCodesCsv || ''}
+            onChange={(e) => onChange({ ...location, servicePinCodesCsv: e.target.value })}
+            placeholder="Service PINs (751001, 751007)"
+            className="min-h-[38px] rounded-lg border border-outline-variant bg-surface px-3 text-xs sm:col-span-2"
+          />
+          <input
+            type="number"
+            min="1"
+            max="500"
+            value={location.serviceRadiusKm ?? '30'}
+            onChange={(e) => onChange({ ...location, serviceRadiusKm: e.target.value })}
+            placeholder="Radius (km)"
+            className="min-h-[38px] rounded-lg border border-outline-variant bg-surface px-3 text-xs tabular-nums"
+          />
+          <input
+            type="number"
+            min="0"
+            value={location.baseDeliveryFee ?? '50'}
+            onChange={(e) => onChange({ ...location, baseDeliveryFee: e.target.value })}
+            placeholder="Base fee (₹)"
+            className="min-h-[38px] rounded-lg border border-outline-variant bg-surface px-3 text-xs tabular-nums"
+          />
+        </div>
+        <div className="flex flex-wrap gap-5 text-xs">
+          <label className="inline-flex items-center gap-1.5 cursor-pointer">
+            <input
+              type="checkbox"
+              checked={location.supportsDelivery !== false}
+              onChange={(e) => onChange({ ...location, supportsDelivery: e.target.checked })}
+              className="accent-primary"
+            />
+            <span>{isOr ? 'ଡେଲିଭରି ସେବା ଉପଲବ୍ଧ' : 'Local Delivery Supported'}</span>
+          </label>
+          <label className="inline-flex items-center gap-1.5 cursor-pointer">
+            <input
+              type="checkbox"
+              checked={location.supportsPickup !== false}
+              onChange={(e) => onChange({ ...location, supportsPickup: e.target.checked })}
+              className="accent-primary"
+            />
+            <span>{isOr ? 'ପିକଅପ୍ କେନ୍ଦ୍ର ଉପଲବ୍ଧ' : 'Customer Pickup Supported'}</span>
+          </label>
+        </div>
+      </div>
+
       {location.visibilityMode === 'public_business_location' ? (
         <div className="space-y-3 pt-2 border-t border-outline-variant">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">

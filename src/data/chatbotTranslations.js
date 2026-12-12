@@ -10,6 +10,7 @@ export const CHATBOT_TRANSLATIONS = {
     cb_header_sub_customer: 'Personal Shopping & Order Helper',
     cb_header_sub_seller: 'SHG Seller & Platform Guide',
     cb_live_badge: 'Live Gemini AI',
+    cb_db_assistant_badge: 'Live Catalog & Platform Guide',
     cb_unconfigured_badge: 'DB Connected • Gemini Key Pending',
     cb_welcome_title: 'Namaskar! Welcome to UDYAMINI.',
     cb_welcome_desc:
@@ -73,6 +74,7 @@ export const CHATBOT_TRANSLATIONS = {
     cb_header_sub_customer: 'ବ୍ୟକ୍ତିଗତ ସପିଂ ଓ ଅର୍ଡର ସହାୟକ',
     cb_header_sub_seller: 'SHG ବିକ୍ରେତା ଓ ପ୍ଲାଟଫର୍ମ ଗାଇଡ୍',
     cb_live_badge: 'ଲାଇଭ୍ Gemini AI',
+    cb_db_assistant_badge: 'ଲାଇଭ୍ କ୍ୟାଟାଲଗ୍ ଓ ଗାଇଡ୍',
     cb_unconfigured_badge: 'DB ସଂଯୁକ୍ତ • Gemini Key ବାକି ଅଛି',
     cb_welcome_title: 'ନମସ୍କାର! ଉଦ୍ୟମିନୀ କୁ ସ୍ୱାଗତ।',
     cb_welcome_desc:

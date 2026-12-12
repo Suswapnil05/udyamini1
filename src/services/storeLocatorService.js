@@ -370,6 +370,12 @@ export async function fetchSellerPublicLocation(shgId) {
     visibilityMode: data.visibility_mode || 'district_only',
     publicLocationConsented: Boolean(data.public_location_consented),
     openingHours: data.opening_hours || '',
+    servicePinCodesCsv: Array.isArray(data.service_pin_codes) ? data.service_pin_codes.join(', ') : '',
+    serviceRadiusKm: data.service_radius_km !== undefined ? String(data.service_radius_km) : '30',
+    baseDeliveryFee: data.base_delivery_fee !== undefined ? String(data.base_delivery_fee) : '50',
+    perKmFee: data.per_km_fee !== undefined ? String(data.per_km_fee) : '5',
+    supportsDelivery: data.supports_delivery !== false,
+    supportsPickup: data.supports_pickup !== false,
   }
 }
 
@@ -380,7 +386,12 @@ export async function saveSellerPublicLocation({ shgId, location }) {
       ? 'district_only'
       : location.visibilityMode || 'district_only'
 
-  const payload = {
+  const parsedPins = String(location.servicePinCodesCsv || '')
+    .split(/[\s,;]+/)
+    .map((p) => p.trim())
+    .filter((p) => /^[1-9]\d{5}$/.test(p))
+
+  const basePayload = {
     shg_id: shgId,
     district: String(location.district || '').trim(),
     block: String(location.block || '').trim(),
@@ -402,6 +413,17 @@ export async function saveSellerPublicLocation({ shgId, location }) {
     updated_at: new Date().toISOString(),
   }
 
+  const payload = {
+    ...basePayload,
+    service_pin_codes: parsedPins,
+    service_districts: basePayload.district ? [basePayload.district] : [],
+    service_radius_km: Math.max(1, Math.min(500, Number(location.serviceRadiusKm) || 30)),
+    base_delivery_fee: Math.max(0, Number(location.baseDeliveryFee) || 50),
+    per_km_fee: Math.max(0, Number(location.perKmFee) || 5),
+    supports_delivery: location.supportsDelivery !== false,
+    supports_pickup: location.supportsPickup !== false,
+  }
+
   if (!isSupabaseConfigured || !supabase || !shgId) {
     try {
       window.localStorage.setItem(`${SHG_LOC_LOCAL_KEY}__${shgId || 'local'}`, JSON.stringify(location))
@@ -411,9 +433,16 @@ export async function saveSellerPublicLocation({ shgId, location }) {
     }
   }
 
-  const { error } = await supabase
+  let { error } = await supabase
     .from('shg_public_locations')
     .upsert(payload, { onConflict: 'shg_id' })
+
+  if (error && /column .* does not exist|schema cache/i.test(error.message || '')) {
+    const retry = await supabase
+      .from('shg_public_locations')
+      .upsert(basePayload, { onConflict: 'shg_id' })
+    error = retry.error
+  }
 
   if (error) {
     if (isSchemaMissing(error)) {

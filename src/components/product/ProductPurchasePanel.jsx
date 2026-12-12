@@ -15,6 +15,8 @@ import {
 import { useCart } from '../../hooks/useCart'
 import { useLanguage } from '../../hooks/useLanguage'
 import { useWishlist } from '../../hooks/useWishlist'
+import { formatDurationLabel } from '../../services/mtoFulfilmentService'
+import { MtoFulfilmentModal } from './MtoFulfilmentModal'
 
 /**
  * Right-hand purchase column: bilingual product title, SHG attribution, availability mode,
@@ -31,14 +33,21 @@ export function ProductPurchasePanel({ product }) {
     product.fulfillmentType === 'made_to_order' || product.availability === 'mto'
   const isOutOfStock = product.availability === 'out_of_stock'
   const prepDays = Number(product.preparationTimeDays) || 1
+  const prepMinutes = Number(product.preparationTimeMinutes) || prepDays * 180
   const dispatchDays = Number(product.dispatchTimeDays) || (isMadeToOrder ? 1 : 2)
   const shelfDays = product.shelfLifeDays ? Number(product.shelfLifeDays) : null
-  const minOrderQty = Math.max(1, Number(product.minOrderQuantity) || 1)
+  const shelfHours = product.shelfLifeHours ? Number(product.shelfLifeHours) : null
+  const minOrderQty = Math.max(1, Number(product.minimumOrderQuantity ?? product.minOrderQuantity) || 1)
+  const maxOrderQty = Math.max(minOrderQty, Number(product.maximumOrderQuantity) || 25)
+  const quantityUnit = product.quantityUnit || product.unit || 'pack'
+  const dailyCapacity = Number(product.dailyProductionCapacity ?? product.stockQuantity ?? 25)
+  const isPerishableMto = isMadeToOrder && Boolean(product.isPerishable)
   const [selectedPackIndex, setSelectedPackIndex] = useState(
     product.packs.length > 1 && product.packs[1].price === product.price ? 1 : 0
   )
   const [quantity, setQuantity] = useState(minOrderQty)
   const [feedback, setFeedback] = useState('')
+  const [showMtoModal, setShowMtoModal] = useState(false)
 
   const activePack = product.packs[selectedPackIndex] || product.packs[0]
   const activePrice = activePack?.price ?? product.price
@@ -63,6 +72,10 @@ export function ProductPurchasePanel({ product }) {
   }
 
   const handleBuyNow = () => {
+    if (isPerishableMto) {
+      setShowMtoModal(true)
+      return
+    }
     addToCart(
       {
         ...product,
@@ -187,23 +200,40 @@ export function ProductPurchasePanel({ product }) {
 
           {isMadeToOrder ? (
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-gutter-xs pt-gutter-xs font-label text-label-sm">
-              <span className="text-on-surface">{t('pd_mto_title')}</span>
+              <span className="text-on-surface font-semibold sm:col-span-2">
+                {isOr
+                  ? 'ଅର୍ଡର ନିଶ୍ଚିତ ହେବା ପରେ SHG ଦ୍ୱାରା ତାଜା ପ୍ରସ୍ତୁତ ହେବ।'
+                  : `${t('pd_mto_title')} — Prepared freshly after order confirmation.`}
+              </span>
               <span className="text-on-surface-variant">
-                {isOr ? `ପ୍ରସ୍ତୁତି ସମୟ: ${prepDays} ଦିନ` : `Preparation time: ${prepDays} day(s)`}
+                {isOr
+                  ? `ପ୍ରସ୍ତୁତି ସମୟ: ${formatDurationLabel(prepMinutes, 'or')}`
+                  : `Prep time: ${formatDurationLabel(prepMinutes, 'en')}`}
               </span>
               <span className="text-primary">
-                {isOr ? `ଆନୁମାନିକ ପ୍ରେରଣ: ${dispatchDays} ଦିନ` : `Expected dispatch: ${dispatchDays} day(s)`}
+                {isOr
+                  ? `ଉପଲବ୍ଧ ଦୈନିକ କ୍ଷମତା: ${dailyCapacity} ${quantityUnit}`
+                  : `Daily capacity: ${dailyCapacity} ${quantityUnit}`}
               </span>
-              {minOrderQty > 1 ? (
-                <span className="text-on-surface-variant">
-                  {isOr ? `ସର୍ବନିମ୍ନ ଅର୍ଡର: ${minOrderQty}` : `Minimum order qty: ${minOrderQty}`}
-                </span>
-              ) : null}
-              {product.isPerishable && shelfDays ? (
+              <span className="text-on-surface-variant">
+                {isOr
+                  ? `ସର୍ବନିମ୍ନ / ସର୍ବାଧିକ: ${minOrderQty} – ${maxOrderQty} ${quantityUnit}`
+                  : `Order qty: ${minOrderQty}–${maxOrderQty} ${quantityUnit}`}
+              </span>
+              <span className="text-on-surface-variant">
+                {[
+                  product.supportsDelivery !== false ? (isOr ? 'ଡେଲିଭରି' : 'Delivery') : '',
+                  product.supportsPickup !== false ? (isOr ? 'ପିକଅପ୍' : 'Pickup') : '',
+                ]
+                  .filter(Boolean)
+                  .join(' & ')}{' '}
+                • Cutoff {String(product.orderCutoffTime || '18:00').slice(0, 5)}
+              </span>
+              {product.isPerishable && (shelfHours || shelfDays) ? (
                 <span className="text-secondary sm:col-span-2">
                   {isOr
-                    ? `ତାଜା ଗୁଣବତ୍ତା • ସେଲ୍ଫ ଲାଇଫ୍: ${shelfDays} ଦିନ`
-                    : `Fresh batch • Shelf life: ${shelfDays} days`}
+                    ? `ତାଜା ଗୁଣବତ୍ତା • ସେଲ୍ଫ ଲାଇଫ୍: ${shelfDays || Math.round((shelfHours || 24) / 24)} ଦିନ`
+                    : `Freshness window • Shelf life: ${shelfDays ? `${shelfDays} day(s)` : `${shelfHours} hrs`}`}
                 </span>
               ) : null}
             </div>
@@ -332,6 +362,16 @@ export function ProductPurchasePanel({ product }) {
           </p>
         )}
       </div>
+
+      {showMtoModal ? (
+        <MtoFulfilmentModal
+          product={product}
+          activePrice={activePrice}
+          activePackLabel={activePackLabel}
+          initialQty={quantity}
+          onClose={() => setShowMtoModal(false)}
+        />
+      ) : null}
     </div>
   )
 }

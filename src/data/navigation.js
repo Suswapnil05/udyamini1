@@ -13,6 +13,7 @@ export const SELLER_SIDEBAR_LINKS = [
   { to: '/seller/products', key: 'sb_products', icon: 'Package' },
   { to: '/seller/products/new', key: 'sb_add_product', icon: 'PlusCircle' },
   { to: '/seller/orders', key: 'sb_orders', icon: 'ReceiptText', badge: '7' },
+  { to: '/seller/mto-orders', key: 'sb_mto_orders', icon: 'ChefHat', accent: true },
   { to: '/seller/delivery', key: 'sb_delivery', icon: 'Truck' },
   { to: '/seller/demand-forecast', key: 'sb_demand_forecast', icon: 'TrendingUp', accent: true },
   { to: '/seller/instant-studio', key: 'sb_instant_studio', icon: 'Wand2', accent: true },
@@ -168,6 +169,13 @@ export const SELLER_ROUTE_MANIFEST = [
     titleOr: 'ଅର୍ଡର ବିବରଣୀ',
     description: 'Individual order breakdown, buyer shipping details, and status updates.',
     stitchRefs: ['udyamini_order_details_desktop', 'udyamini_order_details_mobile'],
+  },
+  {
+    path: '/seller/mto-orders',
+    title: 'Made-to-Order Perishables',
+    titleOr: 'ତାଜା Made-to-Order ପ୍ରସ୍ତୁତି',
+    description: 'Perishable Made-to-Order request queue, preparation timing, and daily batch capacity.',
+    stitchRefs: ['udyamini_manage_your_orders_desktop'],
   },
   {
     path: '/seller/delivery',

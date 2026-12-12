@@ -1,18 +1,39 @@
-import { useState } from 'react'
-import { ArrowRight, ChevronDown, ChevronUp, Info, MapPin, ReceiptText } from 'lucide-react'
+import { useEffect, useState } from 'react'
+import { ArrowRight, Bell, ChevronDown, ChevronUp, Info, MapPin, ReceiptText } from 'lucide-react'
+import { useAuth } from '../../hooks/useAuth'
 import { useLanguage } from '../../hooks/useLanguage'
+import { fetchCustomerNotifications, markCustomerNotificationsRead } from '../../services/mtoFulfilmentService'
 import { Button } from '../ui/Button'
 import { SmartImage } from '../ui/SmartImage'
 
 /**
- * Customer My Orders view rendering locally confirmed demo orders from CheckoutContext.
+ * Customer My Orders view rendering orders + live Made-to-Order status notifications.
  */
 export function AccountOrdersSection({ demoOrders }) {
   const { language, t } = useLanguage()
+  const { isAuthenticated, user } = useAuth()
   const [expandedIds, setExpandedIds] = useState(() =>
     demoOrders?.[0]?.orderId ? { [demoOrders[0].orderId]: true } : {}
   )
+  const [notifications, setNotifications] = useState([])
   const isOr = language === 'or'
+
+  useEffect(() => {
+    if (!isAuthenticated || !user?.id) return
+    let active = true
+    fetchCustomerNotifications(user.id).then((rows) => {
+      if (active) setNotifications(rows)
+    })
+    return () => {
+      active = false
+    }
+  }, [isAuthenticated, user?.id])
+
+  const handleMarkRead = async () => {
+    if (!user?.id) return
+    await markCustomerNotificationsRead(user.id)
+    setNotifications((prev) => prev.map((n) => ({ ...n, is_read: true })))
+  }
 
   const toggleExpand = (orderId) => {
     setExpandedIds((prev) => ({ ...prev, [orderId]: !prev[orderId] }))
@@ -30,6 +51,41 @@ export function AccountOrdersSection({ demoOrders }) {
         <h1 className="font-display font-bold text-4xl text-on-surface">{t('acct_orders_title')}</h1>
         <p className="font-body text-base text-on-surface-variant">{t('acct_orders_sub')}</p>
       </div>
+
+      {notifications.length > 0 ? (
+        <div className="bg-surface border border-outline-variant rounded-2xl p-4 space-y-2.5">
+          <div className="flex items-center justify-between gap-2">
+            <h2 className="font-title font-semibold text-sm flex items-center gap-1.5 text-on-surface">
+              <Bell className="w-4 h-4 text-primary" />
+              <span>{isOr ? 'ଅର୍ଡର ଓ ତାଜା ପ୍ରସ୍ତୁତି ସୂଚନା' : 'Order & Fresh Preparation Alerts'}</span>
+            </h2>
+            {notifications.some((n) => !n.is_read) ? (
+              <button
+                type="button"
+                onClick={handleMarkRead}
+                className="text-xs font-semibold text-primary hover:underline cursor-pointer"
+              >
+                {isOr ? 'ସବୁ ପଢ଼ାଯାଇଛି' : 'Mark all read'}
+              </button>
+            ) : null}
+          </div>
+          <div className="space-y-1.5">
+            {notifications.slice(0, 5).map((n) => (
+              <div
+                key={n.id}
+                className={`rounded-xl px-3 py-2 text-xs border ${
+                  n.is_read
+                    ? 'border-outline-variant bg-surface-container-low text-on-surface-variant'
+                    : 'border-primary/40 bg-primary-container/25 text-on-surface'
+                }`}
+              >
+                <p className="font-semibold">{isOr && n.title_or ? n.title_or : n.title_en}</p>
+                <p className="opacity-90">{isOr && n.body_or ? n.body_or : n.body_en}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      ) : null}
 
       {demoOrders.length === 0 ? (
         <div className="bg-surface border border-outline-variant rounded-2xl p-gutter-xl text-center space-y-3">

@@ -186,9 +186,45 @@ function mapDbProductToSellerProduct(row) {
         ? String(row.shelf_life_days)
         : '',
     minOrderQuantity:
-      row.min_order_quantity !== null && row.min_order_quantity !== undefined
-        ? String(row.min_order_quantity)
-        : '1',
+      row.minimum_order_quantity !== null && row.minimum_order_quantity !== undefined
+        ? String(row.minimum_order_quantity)
+        : row.min_order_quantity !== null && row.min_order_quantity !== undefined
+          ? String(row.min_order_quantity)
+          : '1',
+    maximumOrderQuantity:
+      row.maximum_order_quantity !== null && row.maximum_order_quantity !== undefined
+        ? String(row.maximum_order_quantity)
+        : '25',
+    quantityUnit: row.quantity_unit || row.unit_en || 'pack',
+    preparationTimeMinutes:
+      row.preparation_time_minutes !== null && row.preparation_time_minutes !== undefined
+        ? String(row.preparation_time_minutes)
+        : '180',
+    additionalPrepMinutesPerUnit:
+      row.additional_prep_minutes_per_unit !== null &&
+      row.additional_prep_minutes_per_unit !== undefined
+        ? String(row.additional_prep_minutes_per_unit)
+        : '15',
+    dailyProductionCapacity:
+      row.daily_production_capacity !== null && row.daily_production_capacity !== undefined
+        ? String(row.daily_production_capacity)
+        : String(row.stock_quantity ?? 25),
+    minimumAdvanceOrderMinutes:
+      row.minimum_advance_order_minutes !== null &&
+      row.minimum_advance_order_minutes !== undefined
+        ? String(row.minimum_advance_order_minutes)
+        : '60',
+    shelfLifeHours:
+      row.shelf_life_hours !== null && row.shelf_life_hours !== undefined
+        ? String(row.shelf_life_hours)
+        : row.shelf_life_days
+          ? String(Number(row.shelf_life_days) * 24)
+          : '',
+    supportsDelivery: row.supports_delivery !== false,
+    supportsPickup: row.supports_pickup !== false,
+    orderCutoffTime: row.order_cutoff_time ? String(row.order_cutoff_time).slice(0, 5) : '18:00',
+    seasonalAvailability: row.seasonal_availability || 'year_round',
+    specialInstructionsHint: row.special_instructions_hint || '',
     ingredients: Array.isArray(row.ingredients) ? row.ingredients.join(', ') : '',
     weightSize: row.weight_size || row.unit_en || '',
     craftDetails: row.craft_details || '',
@@ -365,6 +401,41 @@ export async function saveSellerProductToSupabase({
     min_order_quantity: Math.max(1, Number(formValues.minOrderQuantity) || 1),
   }
 
+  const mtoExtendedPayload = {
+    ...extendedPayload,
+    minimum_order_quantity: Math.max(1, Number(formValues.minOrderQuantity) || 1),
+    maximum_order_quantity: Math.max(
+      Math.max(1, Number(formValues.minOrderQuantity) || 1),
+      Number(formValues.maximumOrderQuantity) || 25
+    ),
+    quantity_unit: String(formValues.quantityUnit || 'pack').trim() || 'pack',
+    preparation_time_minutes: isMadeToOrder
+      ? Math.max(15, Number(formValues.preparationTimeMinutes) || 180)
+      : null,
+    additional_prep_minutes_per_unit: isMadeToOrder
+      ? Math.max(0, Number(formValues.additionalPrepMinutesPerUnit) || 15)
+      : null,
+    daily_production_capacity: isMadeToOrder
+      ? Math.max(1, Number(formValues.dailyProductionCapacity || stockQty) || 25)
+      : stockQty,
+    minimum_advance_order_minutes: isMadeToOrder
+      ? Math.max(0, Number(formValues.minimumAdvanceOrderMinutes) || 60)
+      : 0,
+    shelf_life_hours:
+      isPerishable && (formValues.shelfLifeHours || formValues.shelfLifeDays)
+        ? Math.max(
+            1,
+            Number(formValues.shelfLifeHours) ||
+              (Number(formValues.shelfLifeDays) || 1) * 24
+          )
+        : null,
+    supports_delivery: Boolean(formValues.supportsDelivery ?? true),
+    supports_pickup: Boolean(formValues.supportsPickup ?? true),
+    order_cutoff_time: String(formValues.orderCutoffTime || '18:00').slice(0, 5) + ':00',
+    seasonal_availability: String(formValues.seasonalAvailability || 'year_round'),
+    special_instructions_hint: String(formValues.specialInstructionsHint || '').trim(),
+  }
+
   const runPersist = async (payloadToSave) => {
     if (existingProduct?.id) {
       return supabase
@@ -385,12 +456,17 @@ export async function saveSellerProductToSupabase({
       .single()
   }
 
-  let { data: savedRow, error: saveError } = await runPersist(extendedPayload)
-  // Graceful fallback if DB migration for new columns has not yet been applied
+  let { data: savedRow, error: saveError } = await runPersist(mtoExtendedPayload)
+  // Graceful fallback if DB migration for new MTO columns has not yet been applied
   if (saveError && /column .* does not exist|schema cache/i.test(saveError.message || '')) {
-    const retry = await runPersist(basePayload)
-    savedRow = retry.data
-    saveError = retry.error
+    const extRetry = await runPersist(extendedPayload)
+    savedRow = extRetry.data
+    saveError = extRetry.error
+    if (saveError && /column .* does not exist|schema cache/i.test(saveError.message || '')) {
+      const retry = await runPersist(basePayload)
+      savedRow = retry.data
+      saveError = retry.error
+    }
   }
 
   if (saveError) return { ok: false, error: saveError.message }
