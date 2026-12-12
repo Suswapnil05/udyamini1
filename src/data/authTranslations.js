@@ -205,6 +205,8 @@ export const AUTH_TRANSLATIONS = {
     auth_err_generic: 'Authentication could not be completed. Please check your details and try again.',
     auth_unconfigured_banner:
       'Supabase environment variables are not configured in this runtime.',
+    auth_unconfigured_action:
+      'Set VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY in .env / .env.local (local) or Vercel Project Settings → Environment Variables and trigger a rebuild/redeploy. Missing:',
     theme_light: 'Light',
     theme_dark: 'Dark',
     theme_aria_label: 'Color theme switcher',
@@ -413,6 +415,8 @@ export const AUTH_TRANSLATIONS = {
     auth_err_generic: 'ପ୍ରମାଣୀକରଣ ସମ୍ପୂର୍ଣ୍ଣ ହୋଇପାରିଲା ନାହିଁ। ଦୟାକରି ତଥ୍ୟ ଯାଞ୍ଚ କରନ୍ତୁ।',
     auth_unconfigured_banner:
       'ଏହି ପରିବେଶରେ Supabase କନଫିଗରେସନ୍ ଉପଲବ୍ଧ ନାହିଁ।',
+    auth_unconfigured_action:
+      'ସ୍ଥାନୀୟ .env / .env.local କିମ୍ବା Vercel Project Settings → Environment Variables ରେ VITE_SUPABASE_URL ଓ VITE_SUPABASE_ANON_KEY ସେଟ୍ କରି ପୁନଃ ବିଲ୍ଡ କରନ୍ତୁ। ଅନୁପସ୍ଥିତ:',
     theme_light: 'ଆଲୋକ',
     theme_dark: 'ଅନ୍ଧାର',
     theme_aria_label: 'ରଙ୍ଗ ଥିମ୍ ପରିବର୍ତ୍ତନ',

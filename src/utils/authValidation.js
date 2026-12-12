@@ -53,7 +53,12 @@ export function mapSupabaseAuthErrorKey(rawMessage, rawCode = '') {
   ) {
     return 'auth_err_duplicate_email'
   }
-  if (code === 'signup_disabled' || msg.includes('signups not allowed') || msg.includes('signup is disabled')) {
+  if (
+    code === 'signup_disabled' ||
+    msg.includes('signups not allowed') ||
+    msg.includes('signup is disabled') ||
+    msg.includes('signups are disabled')
+  ) {
     return 'auth_err_signup_disabled'
   }
   if (code === 'over_email_send_rate_limit' || msg.includes('email rate limit')) {

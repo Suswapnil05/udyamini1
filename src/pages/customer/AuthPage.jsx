@@ -13,7 +13,7 @@ import { SellerStatusCard } from '../../components/auth/SellerStatusCard'
 import { ThemeSwitcher } from '../../components/navigation/ThemeSwitcher'
 import { useAuth } from '../../hooks/useAuth'
 import { useLanguage } from '../../hooks/useLanguage'
-import { isSupabaseConfigured } from '../../lib/supabase'
+import { isSupabaseConfigured, supabaseConfigStatus } from '../../lib/supabase'
 import {
   validateCustomerSignUpForm,
   validateLoginForm,
@@ -658,9 +658,13 @@ export function AuthPage({ initialView = 'auth', defaultMode = 'signin' }) {
                 {!isSupabaseConfigured ? (
                   <div
                     role="alert"
-                    className="rounded-xl border border-error/40 bg-secondary-container px-4 py-3 text-sm text-error"
+                    data-auth-unconfigured-alert
+                    className="rounded-xl border border-error/40 bg-secondary-container px-4 py-3 text-sm text-error space-y-1"
                   >
-                    {t('auth_unconfigured_banner')}
+                    <p className="font-semibold">{t('auth_unconfigured_banner')}</p>
+                    <p className="text-xs text-on-secondary-container">
+                      {t('auth_unconfigured_action')} ({supabaseConfigStatus.missingVariables.join(', ')})
+                    </p>
                   </div>
                 ) : null}
 
