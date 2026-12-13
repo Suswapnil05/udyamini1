@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useCallback, useMemo, useState } from 'react'
 import {
   AlertCircle,
   ArrowLeft,
@@ -24,12 +24,18 @@ import { useAuth } from '../../hooks/useAuth'
 import { useCheckout } from '../../hooks/useCheckout'
 import { useLanguage } from '../../hooks/useLanguage'
 import {
+  DEFAULT_EXTENDED_RADIUS_KM,
+  DEFAULT_PREFERRED_RADIUS_KM,
   formatDurationLabel,
+  inferOdishaDistrictFromCoords,
   matchShgsForMadeToOrder,
   placeMadeToOrderRequest,
+  validateCoordinates,
   validateMtoQuantity,
 } from '../../services/mtoFulfilmentService'
+import { formatIstDateTime, utcMsToIstParts } from '../../utils/istCalendarUtils'
 import { SmartImage } from '../ui/SmartImage'
+import { MtoScheduleCalendar } from './MtoScheduleCalendar'
 
 const REASON_LABELS = {
   en: {
@@ -64,17 +70,14 @@ export function MtoFulfilmentModal({ product, activePrice, activePackLabel, init
   const minQty = Math.max(1, Number(product.minimumOrderQuantity ?? product.minOrderQuantity) || 1)
   const maxQty = Math.max(minQty, Number(product.maximumOrderQuantity) || 25)
   const qtyUnit = product.quantityUnit || activePackLabel || 'pack'
-  const [{ todayStr, tomorrowStr }] = useState(() => {
-    const now = Date.now()
-    return {
-      todayStr: new Date(now).toISOString().slice(0, 10),
-      tomorrowStr: new Date(now + 86400000).toISOString().slice(0, 10),
-    }
-  })
+  const [{ todayStr }] = useState(() => ({
+    todayStr: utcMsToIstParts(Date.now()).dateStr,
+  }))
 
-  const [step, setStep] = useState(1) // 1: Quantity, 2: Location, 3: SHG Match, 4: Summary, 5: Confirmed
+  const [step, setStep] = useState(1) // 1: Quantity, 2: Location, 3: SHG Match + Calendar, 4: Summary, 5: Confirmed
   const [quantity, setQuantity] = useState(Math.max(minQty, Math.min(maxQty, Number(initialQty) || minQty)))
   const [capacityDate, setCapacityDate] = useState(todayStr)
+  const [selectedSlot, setSelectedSlot] = useState(null)
   const [fulfillmentMethod, setFulfillmentMethod] = useState(
     product.supportsDelivery !== false ? 'delivery' : 'pickup'
   )
@@ -91,7 +94,11 @@ export function MtoFulfilmentModal({ product, activePrice, activePackLabel, init
     pinCode: draft?.pinCode || '751001',
   })
   const [buyerCoords, setBuyerCoords] = useState(null)
+  const [locationStatus, setLocationStatus] = useState('idle') // 'idle' | 'requesting' | 'granted' | 'denied' | 'timeout' | 'unavailable'
+  const [locationHint, setLocationHint] = useState(null)
   const [geoMessage, setGeoMessage] = useState('')
+  const [preferredRadiusKm] = useState(DEFAULT_PREFERRED_RADIUS_KM)
+  const [extendedRadiusKm] = useState(DEFAULT_EXTENDED_RADIUS_KM)
 
   const [matching, setMatching] = useState(false)
   const [matchResult, setMatchResult] = useState({ matches: [], reasons: [] })
@@ -122,6 +129,20 @@ export function MtoFulfilmentModal({ product, activePrice, activePackLabel, init
         }
       }
     }
+    if (addressMode === 'live' && buyerCoords) {
+      const liveDistrict = locationHint?.district || manualAddress.district || 'Khordha'
+      return {
+        fullName: manualAddress.fullName || profile?.full_name || 'UDYAMINI Customer',
+        mobile: manualAddress.mobile || profile?.mobile || '9000000000',
+        email: manualAddress.email || user?.email || '',
+        addressLine:
+          manualAddress.addressLine ||
+          `Live Location (${locationHint?.hubName || liveDistrict}, Odisha)`,
+        district: liveDistrict,
+        state: 'Odisha',
+        pinCode: '',
+      }
+    }
     return {
       fullName: manualAddress.fullName || profile?.full_name || 'UDYAMINI Customer',
       mobile: manualAddress.mobile || profile?.mobile || '9000000000',
@@ -131,7 +152,7 @@ export function MtoFulfilmentModal({ product, activePrice, activePackLabel, init
       state: 'Odisha',
       pinCode: manualAddress.pinCode || '',
     }
-  }, [addressMode, selectedAddressId, savedAddresses, manualAddress, profile, user])
+  }, [addressMode, selectedAddressId, savedAddresses, manualAddress, profile, user, buyerCoords, locationHint])
 
   const hasVerifiedRatings = useMemo(
     () => (matchResult.matches || []).some((m) => m.rating !== null && m.reviewCount > 0),
@@ -160,33 +181,63 @@ export function MtoFulfilmentModal({ product, activePrice, activePackLabel, init
   const handleRequestLocation = () => {
     setGeoMessage('')
     if (typeof navigator === 'undefined' || !navigator.geolocation) {
+      setLocationStatus('unavailable')
       setGeoMessage(
         isOr
           ? 'ବ୍ରାଉଜର୍ ଲୋକେସନ୍ ସମର୍ଥିତ ନୁହେଁ — PIN କୋଡ୍ ଓ ଜିଲ୍ଲା ବ୍ୟବହାର କରନ୍ତୁ।'
-          : 'Browser geolocation is unavailable — please use PIN code & district.'
+          : 'Browser geolocation is unavailable — please use saved address or manual PIN/district.'
       )
       return
     }
+    setLocationStatus('requesting')
     navigator.geolocation.getCurrentPosition(
       (pos) => {
-        setBuyerCoords({
-          lat: Number(pos.coords.latitude.toFixed(6)),
-          lng: Number(pos.coords.longitude.toFixed(6)),
-        })
+        const checked = validateCoordinates(pos.coords?.latitude, pos.coords?.longitude)
+        if (!checked.valid) {
+          setLocationStatus('unavailable')
+          setGeoMessage('Received invalid coordinates from device. Please retry or select manually.')
+          return
+        }
+        const hubHint = inferOdishaDistrictFromCoords(checked.lat, checked.lng)
+        setBuyerCoords({ lat: checked.lat, lng: checked.lng })
+        setLocationHint(hubHint)
+        setLocationStatus('granted')
+        setAddressMode('live')
         setGeoMessage(
-          isOr
-            ? `ଲୋକେସନ୍ ସଂଯୁକ୍ତ (${pos.coords.latitude.toFixed(3)}, ${pos.coords.longitude.toFixed(3)})`
-            : `Coordinates attached (${pos.coords.latitude.toFixed(3)}, ${pos.coords.longitude.toFixed(3)})`
+          hubHint
+            ? isOr
+              ? `ଲୋକେସନ୍ ମିଳିଲା: ${hubHint.district} (${checked.lat.toFixed(4)}, ${checked.lng.toFixed(4)})`
+              : `Live location active near ${hubHint.hubName}, ${hubHint.district} (${checked.lat.toFixed(4)}, ${checked.lng.toFixed(4)})`
+            : isOr
+              ? `ଲୋକେସନ୍ ସଂଯୁକ୍ତ (${checked.lat.toFixed(4)}, ${checked.lng.toFixed(4)})`
+              : `Live location attached (${checked.lat.toFixed(4)}, ${checked.lng.toFixed(4)})`
         )
       },
-      () => {
-        setGeoMessage(
-          isOr
-            ? 'ଲୋକେସନ୍ ଅନୁମତି ମିଳିଲା ନାହିଁ — ଆପଣ PIN କୋଡ୍ ଓ ଜିଲ୍ଲା ମାଧ୍ୟମରେ ଅର୍ଡର କରିପାରିବେ।'
-            : 'Location permission declined — you can continue smoothly with PIN code & district.'
-        )
+      (err) => {
+        if (err?.code === 1) {
+          setLocationStatus('denied')
+          setGeoMessage(
+            isOr
+              ? 'ଲୋକେସନ୍ ଅନୁମତି ଅସ୍ୱୀକୃତ — ଆପଣ PIN କୋଡ୍ ଓ ଜିଲ୍ଲା ଦ୍ୱାରା ଜାରି ରଖିପାରିବେ।'
+              : 'Location permission denied — continue freely using a saved address or PIN/district.'
+          )
+        } else if (err?.code === 3) {
+          setLocationStatus('timeout')
+          setGeoMessage(
+            isOr
+              ? 'ଲୋକେସନ୍ ସମୟ ସୀମା ଶେଷ ହୋଇଛି — ପୁଣି ଚେଷ୍ଟା କରନ୍ତୁ କିମ୍ବା PIN ଦିଅନ୍ତୁ।'
+              : 'Location request timed out — click Retry or enter your PIN/district.'
+          )
+        } else {
+          setLocationStatus('unavailable')
+          setGeoMessage(
+            isOr
+              ? 'ଡିଭାଇସ୍ ଲୋକେସନ୍ ଉପଲବ୍ଧ ନାହିଁ — PIN କୋଡ୍ ବ୍ୟବହାର କରନ୍ତୁ।'
+              : 'Device position unavailable — please use your saved address or PIN/district.'
+          )
+        }
       },
-      { enableHighAccuracy: false, timeout: 7000 }
+      { enableHighAccuracy: true, timeout: 10000, maximumAge: 60000 }
     )
   }
 
@@ -200,10 +251,13 @@ export function MtoFulfilmentModal({ product, activePrice, activePackLabel, init
         quantity,
         capacityDate,
         fulfillmentMethod,
-        pinCode: effectiveAddress.pinCode,
+        pinCode: addressMode === 'live' ? '' : effectiveAddress.pinCode,
         district: effectiveAddress.district,
         buyerLat: buyerCoords?.lat ?? null,
         buyerLng: buyerCoords?.lng ?? null,
+        preferredRadiusKm,
+        extendedRadiusKm,
+        permissionStatus: locationStatus,
       })
       setMatchResult(res)
       setSelectedShg(res.matches?.[0] || null)
@@ -212,6 +266,11 @@ export function MtoFulfilmentModal({ product, activePrice, activePackLabel, init
       setMatching(false)
     }
   }
+
+  const handleScheduleSelect = useCallback(({ date, slot }) => {
+    if (date) setCapacityDate(date)
+    setSelectedSlot(slot || null)
+  }, [])
 
   const handleConfirmOrder = async () => {
     if (!selectedShg || submitting) return
@@ -233,6 +292,9 @@ export function MtoFulfilmentModal({ product, activePrice, activePackLabel, init
         productId: selectedShg.productId || product.dbId || product.id,
         quantity,
         capacityDate,
+        deliveryDate: capacityDate,
+        slotId: selectedSlot?.slotId || null,
+        slotLabel: selectedSlot?.slotLabel || '',
         fulfillmentMethod,
         customer: {
           fullName: effectiveAddress.fullName,
@@ -377,20 +439,14 @@ export function MtoFulfilmentModal({ product, activePrice, activePackLabel, init
                       ₹{subtotal.toLocaleString('en-IN')}
                     </span>
                   </div>
-                  <label className="block space-y-1 text-xs">
-                    <span className="font-semibold text-on-surface flex items-center gap-1.5">
-                      <Calendar className="w-3.5 h-3.5 text-primary" />
-                      <span>{isOr ? 'ପ୍ରସ୍ତୁତି ତାରିଖ' : 'Production / Order Date'}</span>
+                  <div className="rounded-lg border border-outline-variant bg-surface px-3 py-2 text-xs text-on-surface-variant flex items-start gap-2">
+                    <Calendar className="w-4 h-4 text-primary shrink-0 mt-0.5" />
+                    <span>
+                      {isOr
+                        ? 'ସଠିକ୍ IST ତାରିଖ ଓ ସମୟ ସ୍ଲଟ୍ ପରବର୍ତ୍ତୀ ପର୍ଯ୍ୟାୟରେ SHG କ୍ଷମତା ଅନୁଯାୟୀ ଦେଖାଯିବ।'
+                        : 'Exact IST (Asia/Kolkata) delivery dates & open production slots load dynamically after SHG matching.'}
                     </span>
-                    <select
-                      value={capacityDate}
-                      onChange={(e) => setCapacityDate(e.target.value)}
-                      className="w-full h-10 px-3 rounded-lg border border-outline-variant bg-surface text-sm"
-                    >
-                      <option value={todayStr}>Today ({todayStr})</option>
-                      <option value={tomorrowStr}>Tomorrow ({tomorrowStr})</option>
-                    </select>
-                  </label>
+                  </div>
                 </div>
               </div>
 
@@ -458,6 +514,55 @@ export function MtoFulfilmentModal({ product, activePrice, activePackLabel, init
           {/* STEP 2: DELIVERY LOCATION */}
           {step === 2 ? (
             <div className="space-y-4">
+              <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-primary/35 bg-primary-container/15 px-4 py-3">
+                <div className="text-xs text-on-surface-variant space-y-0.5 flex-1 min-w-[220px]">
+                  <p className="font-semibold text-on-surface flex items-center gap-1.5">
+                    <LocateFixed className="w-3.5 h-3.5 text-primary" />
+                    <span>
+                      {isOr ? 'ଲାଇଭ୍ GPS ଲୋକେସନ୍ (ଇଚ୍ଛାଧୀନ)' : 'Live GPS Location (Optional)'}
+                    </span>
+                  </p>
+                  <p>
+                    {locationStatus === 'requesting'
+                      ? isOr
+                        ? 'ଆପଣଙ୍କ ବର୍ତ୍ତମାନର ଲୋକେସନ୍ ଚିହ୍ନଟ କରାଯାଉଛି...'
+                        : 'Detecting your current location (waiting for browser permission/GPS)...'
+                      : geoMessage ||
+                        'Grant location permission to sort nearby SHGs by distance, or continue with saved/manual address.'}
+                  </p>
+                </div>
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    disabled={locationStatus === 'requesting'}
+                    onClick={handleRequestLocation}
+                    className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-primary bg-surface text-primary text-xs font-semibold hover:bg-primary-container/25 disabled:opacity-60 cursor-pointer"
+                  >
+                    <LocateFixed className={`w-3.5 h-3.5 ${locationStatus === 'requesting' ? 'animate-pulse' : ''}`} />
+                    <span>
+                      {locationStatus === 'requesting'
+                        ? 'Detecting...'
+                        : locationStatus === 'timeout' || locationStatus === 'unavailable' || locationStatus === 'denied'
+                          ? 'Retry Location'
+                          : locationStatus === 'granted'
+                            ? 'Refresh GPS'
+                            : isOr
+                              ? 'ମୋ ଲୋକେସନ୍ ବ୍ୟବହାର କରନ୍ତୁ'
+                              : 'Use Current Location'}
+                    </span>
+                  </button>
+                  {addressMode === 'live' ? (
+                    <button
+                      type="button"
+                      onClick={() => setAddressMode(savedAddresses?.length ? 'saved' : 'manual')}
+                      className="text-xs font-semibold underline text-on-surface-variant cursor-pointer"
+                    >
+                      Enter PIN instead
+                    </button>
+                  ) : null}
+                </div>
+              </div>
+
               {savedAddresses?.length > 0 ? (
                 <div className="space-y-2">
                   <div className="flex items-center justify-between">
@@ -504,7 +609,7 @@ export function MtoFulfilmentModal({ product, activePrice, activePackLabel, init
                 </div>
               ) : null}
 
-              {addressMode === 'manual' || !savedAddresses?.length ? (
+              {addressMode === 'manual' || (!savedAddresses?.length && addressMode !== 'live') ? (
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 rounded-xl border border-outline-variant p-4 bg-surface-container-low">
                   <input
                     type="text"
@@ -551,23 +656,6 @@ export function MtoFulfilmentModal({ product, activePrice, activePackLabel, init
                 </div>
               ) : null}
 
-              <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-outline-variant px-4 py-3">
-                <div className="text-xs text-on-surface-variant">
-                  <p className="font-semibold text-on-surface">
-                    {isOr ? 'ଇଚ୍ଛାଧୀନ GPS ଦୂରତା ମାପ' : 'Optional GPS Distance Calculation'}
-                  </p>
-                  <p>{geoMessage || 'Location permission is optional. PIN/district matching always works.'}</p>
-                </div>
-                <button
-                  type="button"
-                  onClick={handleRequestLocation}
-                  className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-primary text-primary text-xs font-semibold hover:bg-primary-container/25 cursor-pointer"
-                >
-                  <LocateFixed className="w-3.5 h-3.5" />
-                  <span>{isOr ? 'ମୋ ଲୋକେସନ୍ ବ୍ୟବହାର କରନ୍ତୁ' : 'Use Current Location'}</span>
-                </button>
-              </div>
-
               <div className="flex items-center justify-between pt-2">
                 <button
                   type="button"
@@ -604,7 +692,7 @@ export function MtoFulfilmentModal({ product, activePrice, activePackLabel, init
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <p className="text-xs text-on-surface-variant">
                   {sortedMatches.length > 0
-                    ? `${sortedMatches.length} eligible SHG(s) for ${quantity} ${qtyUnit} in ${effectiveAddress.district}`
+                    ? `${sortedMatches.length} eligible SHG(s) for ${quantity} ${qtyUnit} (${effectiveAddress.district})`
                     : isOr
                       ? 'କୌଣସି ଯୋଗ୍ୟ SHG ମିଳିଲା ନାହିଁ'
                       : 'No qualifying SHGs found for these criteria'}
@@ -625,6 +713,18 @@ export function MtoFulfilmentModal({ product, activePrice, activePackLabel, init
                 ) : null}
               </div>
 
+              {sortedMatches.length > 0 && matchResult.matchTierUsed ? (
+                <div className="rounded-xl border border-outline-variant bg-surface-container-low px-3.5 py-2 text-xs text-on-surface-variant">
+                  {matchResult.matchTierUsed === 'preferred_radius'
+                    ? `Matched within ${preferredRadiusKm} km preferred radius using verified public SHG coordinates.`
+                    : matchResult.matchTierUsed === 'extended_radius'
+                      ? `Extended radius match: No SHGs inside ${preferredRadiusKm} km; showing eligible SHGs within ${extendedRadiusKm} km.`
+                      : matchResult.matchTierUsed === 'service_area_pin_district'
+                        ? `Matched via ${effectiveAddress.district} / PIN service coverage (exact GPS distance unavailable until SHG registers public workshop coordinates).`
+                        : `No nearby SHG with registered coordinates in ${effectiveAddress.district}. Showing verified regional Odisha SHG(s) offering this item (${fulfillmentMethod === 'pickup' ? 'pickup' : 'regional dispatch'}).`}
+                </div>
+              ) : null}
+
               {sortedMatches.length === 0 ? (
                 <div className="rounded-2xl border border-secondary/40 bg-secondary-container/35 p-5 space-y-2.5">
                   <div className="flex items-center gap-2 text-secondary font-title font-semibold text-sm">
@@ -641,6 +741,9 @@ export function MtoFulfilmentModal({ product, activePrice, activePackLabel, init
                       </li>
                     ))}
                   </ul>
+                  <p className="text-xs text-on-surface-variant pt-1">
+                    Suggestion: Try changing the delivery PIN/district, lowering requested quantity, or switching between Delivery and SHG Pickup.
+                  </p>
                 </div>
               ) : (
                 <div className="space-y-3">
@@ -673,19 +776,31 @@ export function MtoFulfilmentModal({ product, activePrice, activePackLabel, init
                                   <BadgeCheck className="w-3 h-3" />
                                   Verified SHG
                                 </span>
+                                {m.matchTier === 'extended_radius' ? (
+                                  <span className="px-2 py-0.5 rounded-full bg-tertiary-container text-on-tertiary-container text-[10px] font-semibold">
+                                    Extended Radius (10–25 km)
+                                  </span>
+                                ) : m.matchTier === 'pickup_or_regional_fallback' ? (
+                                  <span className="px-2 py-0.5 rounded-full bg-secondary-container text-on-secondary-container text-[10px] font-semibold">
+                                    Regional SHG • {m.district}
+                                  </span>
+                                ) : null}
                               </div>
                               <p className="text-xs text-on-surface-variant flex items-center gap-1">
-                                <MapPin className="w-3.5 h-3.5 text-secondary" />
+                                <MapPin className="w-3.5 h-3.5 text-secondary shrink-0" />
                                 <span>
                                   {m.publicLocality}, {m.district} •{' '}
                                   {m.distanceKm !== null
                                     ? `${m.distanceKm} km away`
-                                    : 'Distance unavailable (PIN/district match)'}
+                                    : m.hasPublicCoords
+                                      ? 'District service match'
+                                      : 'Distance unavailable (public GPS coords pending)'}
                                 </span>
                               </p>
                               <div className="flex flex-wrap gap-2 text-[11px] text-on-surface-variant">
                                 <span>Available capacity: {m.availableCapacity} {m.quantityUnit}</span>
                                 <span>• Slot: {m.earliestSlot}</span>
+                                {m.supportsPickup ? <span>• Pickup supported</span> : null}
                                 {m.rating !== null && m.reviewCount > 0 ? (
                                   <span className="inline-flex items-center gap-0.5 text-on-surface font-semibold">
                                     • <Star className="w-3 h-3 text-tertiary fill-tertiary" /> {m.rating.toFixed(1)} ({m.reviewCount})
@@ -713,7 +828,9 @@ export function MtoFulfilmentModal({ product, activePrice, activePackLabel, init
                             <strong>{fulfillmentMethod === 'pickup' ? 'Pickup:' : 'Travel:'}</strong>{' '}
                             {fulfillmentMethod === 'pickup'
                               ? '0 mins (Self-pickup)'
-                              : `${formatDurationLabel(m.travelMinutes + m.handlingMinutes, language)} (approx.)`}
+                              : m.travelMinutes !== null
+                                ? `${formatDurationLabel(m.travelMinutes + m.handlingMinutes, language)} (approx.)`
+                                : 'Travel est. pending SHG coords'}
                           </span>
                           <span className="text-primary font-semibold">
                             Total Est.: ~{formatDurationLabel(m.totalMinutes, language)}
@@ -724,6 +841,18 @@ export function MtoFulfilmentModal({ product, activePrice, activePackLabel, init
                   })}
                 </div>
               )}
+
+              {selectedShg ? (
+                <MtoScheduleCalendar
+                  shg={selectedShg}
+                  product={product}
+                  quantity={quantity}
+                  fulfillmentMethod={fulfillmentMethod}
+                  selectedDate={capacityDate}
+                  selectedSlot={selectedSlot}
+                  onSelectSchedule={handleScheduleSelect}
+                />
+              ) : null}
 
               <div className="flex items-center justify-between pt-2">
                 <button
@@ -736,7 +865,7 @@ export function MtoFulfilmentModal({ product, activePrice, activePackLabel, init
                 </button>
                 <button
                   type="button"
-                  disabled={!selectedShg}
+                  disabled={!selectedShg || !selectedSlot}
                   onClick={() => setStep(4)}
                   className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-primary text-on-primary font-semibold text-sm disabled:opacity-50 cursor-pointer"
                 >
@@ -775,13 +904,14 @@ export function MtoFulfilmentModal({ product, activePrice, activePackLabel, init
                     <strong>Item:</strong> {quantity} × {product.name} ({qtyUnit})
                   </p>
                   <p>
-                    <strong>Date & Slot:</strong> {capacityDate} • {selectedShg.earliestSlot}
+                    <strong>Scheduled Date & Slot:</strong> {capacityDate} • {selectedSlot?.slotLabel || selectedShg.earliestSlot} (Asia/Kolkata IST)
                   </p>
                   <p>
-                    <strong>Preparation Estimate:</strong> {formatDurationLabel(selectedShg.prepMinutes, language)}
+                    <strong>Preparation Completion:</strong> ~{selectedSlot?.prepCompleteAt ? formatIstDateTime(selectedSlot.prepCompleteAt, language) : formatDurationLabel(selectedShg.prepMinutes, language)}
                   </p>
                   <p>
-                    <strong>Total Fulfilment Est.:</strong> ~{formatDurationLabel(selectedShg.totalMinutes, language)} (approximate)
+                    <strong>{fulfillmentMethod === 'pickup' ? 'Ready for Pickup:' : 'Estimated Delivery:'}</strong>{' '}
+                    ~{selectedSlot?.estimatedArrivalAt ? formatIstDateTime(selectedSlot.estimatedArrivalAt, language) : formatDurationLabel(selectedShg.totalMinutes, language)} (approx.)
                   </p>
                   <p className="sm:col-span-2">
                     <strong>{fulfillmentMethod === 'pickup' ? 'Pickup Locality:' : 'Delivery To:'}</strong>{' '}
@@ -874,6 +1004,8 @@ export function MtoFulfilmentModal({ product, activePrice, activePackLabel, init
                 Order Reference: <strong className="tabular-nums">#{placedOrder.orderNumber}</strong>
               </p>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs text-on-surface-variant">
+                <span>Scheduled Date: <strong>{placedOrder.deliveryDate || capacityDate}</strong> (IST)</span>
+                <span>Selected Time Slot: <strong>{placedOrder.slotLabel || selectedSlot?.slotLabel || 'Standard Batch'}</strong></span>
                 <span>Total Verified Server-Side: ₹{Number(placedOrder.totalPayable || 0).toLocaleString('en-IN')}</span>
                 <span>Estimated Total Time: ~{formatDurationLabel(placedOrder.totalMinutes, language)}</span>
               </div>

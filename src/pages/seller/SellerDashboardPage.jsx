@@ -1,4 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
+import { AlertTriangle, MapPin } from 'lucide-react'
+import { Link } from 'react-router-dom'
 import { SellerDashboardHeader } from '../../components/seller/dashboard/SellerDashboardHeader'
 import { SellerOrdersAndProductsSection } from '../../components/seller/dashboard/SellerOrdersAndProductsSection'
 import { SellerOverviewKpis } from '../../components/seller/dashboard/SellerOverviewKpis'
@@ -14,6 +16,7 @@ import {
 } from '../../data/sellerDashboardData'
 import { useAuth } from '../../hooks/useAuth'
 import { isSupabaseConfigured } from '../../lib/supabase'
+import { fetchShgPublicLocationStatus } from '../../services/mtoFulfilmentService'
 import {
   fetchSellerOrdersFromSupabase,
   fetchSellerProductsForShg,
@@ -64,7 +67,7 @@ export function SellerDashboardPage() {
   }, [isAuthenticated, dbApps, dbShgs])
 
   const [selectedAppId, setSelectedAppId] = useState(() => readInitialAppId(applications))
-  const [liveData, setLiveData] = useState({ shgId: null, products: [], orders: [] })
+  const [liveData, setLiveData] = useState({ shgId: null, products: [], orders: [], locStatus: null })
 
   const handleSelectAppId = (nextId) => {
     setSelectedAppId(nextId)
@@ -90,9 +93,10 @@ export function SellerDashboardPage() {
     Promise.all([
       fetchSellerProductsForShg(activeShgId),
       fetchSellerOrdersFromSupabase(activeShgId),
-    ]).then(([prods, ords]) => {
+      fetchShgPublicLocationStatus(activeShgId),
+    ]).then(([prods, ords, locStatus]) => {
       if (!active) return
-      setLiveData({ shgId: activeShgId, products: prods, orders: ords })
+      setLiveData({ shgId: activeShgId, products: prods, orders: ords, locStatus })
     })
     return () => {
       active = false
@@ -125,6 +129,37 @@ export function SellerDashboardPage() {
         activeApp={activeApp}
         onSelectAppId={handleSelectAppId}
       />
+
+      {isSupabaseConfigured &&
+      isAuthenticated &&
+      activeShgId &&
+      liveData.shgId === activeShgId &&
+      liveData.locStatus &&
+      !liveData.locStatus.hasPublicCoords ? (
+        <div
+          role="status"
+          className="rounded-2xl border border-mustard/60 bg-tertiary-container/45 px-4 py-3 flex flex-wrap items-center justify-between gap-3 text-xs text-on-tertiary-container"
+        >
+          <div className="flex items-start gap-2.5">
+            <AlertTriangle className="w-4 h-4 text-secondary shrink-0 mt-0.5" />
+            <div>
+              <p className="font-semibold text-on-surface">
+                Public Workshop / Pickup Coordinates Not Set
+              </p>
+              <p>
+                Buyers searching by Live GPS cannot calculate distance to your SHG yet. Register an authorized public business/pickup location (never your private home) in Settings.
+              </p>
+            </div>
+          </div>
+          <Link
+            to="/seller/settings"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-primary text-on-primary font-semibold shrink-0"
+          >
+            <MapPin className="w-3.5 h-3.5" />
+            <span>Register Public Location</span>
+          </Link>
+        </div>
+      ) : null}
 
       <SellerOverviewKpis products={sellerProducts} orders={sellerOrders} />
 

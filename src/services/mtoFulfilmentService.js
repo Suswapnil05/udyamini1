@@ -1,5 +1,66 @@
+import { ODISHA_LOCATION_COORDS } from '../data/odishaGeoData'
 import { isSupabaseConfigured, supabase } from '../lib/supabase'
 import { resolvePublicStorageUrl, STORAGE_BUCKETS } from './storageService'
+
+export const DEFAULT_PREFERRED_RADIUS_KM = 10
+export const DEFAULT_EXTENDED_RADIUS_KM = 25
+
+const DISTRICT_ALIAS_MAP = {
+  bhubaneswar: 'khordha',
+  bbsr: 'khordha',
+  khurda: 'khordha',
+  berhampur: 'ganjam',
+  brahmapur: 'ganjam',
+  rourkela: 'sundargarh',
+  baripada: 'mayurbhanj',
+  phulbani: 'kandhamal',
+  balangir: 'bolangir',
+}
+
+export function normalizeDistrictAlias(val) {
+  const key = String(val || '').trim().toLowerCase()
+  return DISTRICT_ALIAS_MAP[key] || key
+}
+
+export function validateCoordinates(lat, lng) {
+  if (lat === null || lat === undefined || lng === null || lng === undefined || lat === '' || lng === '') {
+    return { valid: false, lat: null, lng: null }
+  }
+  const nLat = Number(lat)
+  const nLng = Number(lng)
+  if (!Number.isFinite(nLat) || !Number.isFinite(nLng)) {
+    return { valid: false, lat: null, lng: null }
+  }
+  if (nLat < -90 || nLat > 90 || nLng < -180 || nLng > 180) {
+    return { valid: false, lat: null, lng: null }
+  }
+  return { valid: true, lat: Number(nLat.toFixed(6)), lng: Number(nLng.toFixed(6)) }
+}
+
+/**
+ * Finds the nearest civic Odisha hub name for a buyer GPS point strictly as a UI district hint.
+ * Never alters exact buyer lat/lng or invents SHG coordinates.
+ */
+export function inferOdishaDistrictFromCoords(lat, lng) {
+  const checked = validateCoordinates(lat, lng)
+  if (!checked.valid) return null
+  let best = null
+  let bestDist = Infinity
+  for (const hub of Object.values(ODISHA_LOCATION_COORDS)) {
+    const d = haversineDistanceKm(checked.lat, checked.lng, hub.lat, hub.lng)
+    if (d !== null && d < bestDist) {
+      bestDist = d
+      best = { district: hub.district, hubName: hub.name, distanceKm: d }
+    }
+  }
+  return best && bestDist <= 120 ? best : null
+}
+
+function logMtoDebug(event, payload) {
+  if (typeof import.meta !== 'undefined' && import.meta.env?.DEV) {
+    console.debug(`[UDYAMINI MTO Match] ${event}`, payload)
+  }
+}
 
 export const QUANTITY_UNITS = [
   { value: 'pack', labelEn: 'pack', labelOr: 'ପ୍ୟାକ୍' },
@@ -72,7 +133,7 @@ export function computeFulfilmentEstimate({
     ? 0
     : distanceKm !== null && distanceKm !== undefined
       ? Math.max(20, Math.round(Number(distanceKm) * 3))
-      : 45
+      : null
 
   const deliveryFee = isPickup
     ? 0
@@ -84,7 +145,7 @@ export function computeFulfilmentEstimate({
     prepMinutes,
     handlingMinutes: safeHandling,
     travelMinutes,
-    totalMinutes: prepMinutes + safeHandling + travelMinutes,
+    totalMinutes: prepMinutes + safeHandling + (travelMinutes ?? 0),
     deliveryFee,
     distanceKm: distanceKm !== null && distanceKm !== undefined ? Number(distanceKm) : null,
     isApproximate: true,
@@ -143,6 +204,7 @@ function normalizeMatchRow(row) {
     publicPickupPoint: row.public_pickup_point || '',
     latitude: row.latitude !== null && row.latitude !== undefined ? Number(row.latitude) : null,
     longitude: row.longitude !== null && row.longitude !== undefined ? Number(row.longitude) : null,
+    hasPublicCoords: Boolean(row.has_public_coords ?? (row.latitude !== null && row.longitude !== null)),
     imageUrl: resolvePublicStorageUrl(
       STORAGE_BUCKETS.PRODUCT_IMAGES,
       row.image_path || '/images/traditional-pitha-platter.jpg'
@@ -153,10 +215,12 @@ function normalizeMatchRow(row) {
     availableCapacity: Number(row.available_capacity ?? 0),
     prepMinutes: Number(row.prep_minutes) || 120,
     handlingMinutes: Number(row.handling_minutes) || 20,
-    travelMinutes: Number(row.travel_minutes) || 0,
+    travelMinutes:
+      row.travel_minutes !== null && row.travel_minutes !== undefined ? Number(row.travel_minutes) : null,
     totalMinutes: Number(row.total_minutes) || 140,
     distanceKm: row.distance_km !== null && row.distance_km !== undefined ? Number(row.distance_km) : null,
     distanceSource: row.distance_source || 'district_pin_match',
+    matchTier: row.match_tier || 'service_area_pin_district',
     deliveryFee: Number(row.delivery_fee) || 0,
     totalEstimatedPrice: Number(row.total_estimated_price) || 0,
     earliestSlot: row.earliest_slot || 'Morning Fresh Batch (09:00 AM - 01:00 PM)',
@@ -169,9 +233,9 @@ function normalizeMatchRow(row) {
 }
 
 /**
- * Queries the Supabase Nearby SHG Matching Engine RPC (`find_matching_shgs_for_mto`),
- * or falls back cleanly to querying live published Supabase `products` + `shgs` + `shg_public_locations`
- * without ever fabricating SHGs, ratings, or coordinates.
+ * Queries the Supabase 4-tier Nearby SHG Matching Engine RPC (`find_matching_shgs_for_mto`),
+ * or executes the mirrored database-backed fallback against approved active SHGs, active storefronts,
+ * and `get_public_shg_store_directory()` without ever fabricating SHGs or coordinates.
  */
 export async function matchShgsForMadeToOrder({
   productId = null,
@@ -183,40 +247,86 @@ export async function matchShgsForMadeToOrder({
   district = '',
   buyerLat = null,
   buyerLng = null,
+  preferredRadiusKm = DEFAULT_PREFERRED_RADIUS_KM,
+  extendedRadiusKm = DEFAULT_EXTENDED_RADIUS_KM,
+  permissionStatus = 'unknown',
 }) {
   const safeDate = capacityDate || new Date().toISOString().slice(0, 10)
   if (!isSupabaseConfigured || !supabase) {
-    return { ok: false, matches: [], reasons: ['supabase_unavailable'], source: 'none' }
+    return {
+      ok: false,
+      matches: [],
+      matchTierUsed: 'none',
+      reasons: ['supabase_unavailable'],
+      filterDiagnostics: {},
+      source: 'none',
+    }
   }
+
+  const coordCheck = validateCoordinates(buyerLat, buyerLng)
+  const validLat = coordCheck.valid ? coordCheck.lat : null
+  const validLng = coordCheck.valid ? coordCheck.lng : null
+
+  const rpcParams = {
+    p_product_id: productId || null,
+    p_product_slug: productSlug || null,
+    p_quantity: Math.max(1, Number(quantity) || 1),
+    p_capacity_date: safeDate,
+    p_fulfillment_method: fulfillmentMethod === 'pickup' ? 'pickup' : 'delivery',
+    p_pin_code: String(pinCode || '').trim(),
+    p_district: String(district || '').trim(),
+    p_buyer_lat: validLat,
+    p_buyer_lng: validLng,
+    p_preferred_radius_km: Number(preferredRadiusKm) || DEFAULT_PREFERRED_RADIUS_KM,
+    p_extended_radius_km: Number(extendedRadiusKm) || DEFAULT_EXTENDED_RADIUS_KM,
+  }
+
+  logMtoDebug('request', {
+    permissionStatus,
+    buyerCoords: validLat !== null ? { lat: validLat, lng: validLng } : null,
+    rpcParams: {
+      productSlug: rpcParams.p_product_slug,
+      quantity: rpcParams.p_quantity,
+      method: rpcParams.p_fulfillment_method,
+      district: rpcParams.p_district,
+      pinPrefix: rpcParams.p_pin_code ? rpcParams.p_pin_code.slice(0, 3) : '',
+      preferredRadiusKm: rpcParams.p_preferred_radius_km,
+      extendedRadiusKm: rpcParams.p_extended_radius_km,
+    },
+  })
 
   // Primary: Server-side Postgres Haversine & Capacity RPC
   try {
-    const { data, error } = await supabase.rpc('find_matching_shgs_for_mto', {
-      p_product_id: productId || null,
-      p_product_slug: productSlug || null,
-      p_quantity: Math.max(1, Number(quantity) || 1),
-      p_capacity_date: safeDate,
-      p_fulfillment_method: fulfillmentMethod === 'pickup' ? 'pickup' : 'delivery',
-      p_pin_code: String(pinCode || '').trim(),
-      p_district: String(district || '').trim(),
-      p_buyer_lat: buyerLat !== null && buyerLat !== undefined ? Number(buyerLat) : null,
-      p_buyer_lng: buyerLng !== null && buyerLng !== undefined ? Number(buyerLng) : null,
-    })
+    const { data, error } = await supabase.rpc('find_matching_shgs_for_mto', rpcParams)
 
     if (!error && data && Array.isArray(data.matches)) {
+      const normalized = data.matches.map(normalizeMatchRow)
+      logMtoDebug('rpc_response', {
+        returnedCount: normalized.length,
+        matchTierUsed: data.match_tier_used,
+        filterDiagnostics: data.filter_diagnostics,
+        reasons: data.reasons,
+      })
       return {
         ok: true,
         source: 'supabase_rpc',
-        matches: data.matches.map(normalizeMatchRow),
+        matches: normalized,
+        matchTierUsed: data.match_tier_used || (normalized[0]?.matchTier ?? 'none'),
         candidateCount: Number(data.candidate_count) || 0,
+        filterDiagnostics: data.filter_diagnostics || {},
         reasons: Array.isArray(data.reasons) ? data.reasons : [],
       }
     }
-  } catch {
-    // Fall through if RPC is not yet deployed on Supabase project
+    if (error) {
+      logMtoDebug('rpc_unavailable_falling_back', { rpcError: error.message })
+    }
+  } catch (err) {
+    logMtoDebug('rpc_exception_falling_back', {
+      rpcError: err instanceof Error ? err.message : 'RPC error',
+    })
   }
 
-  // Fallback: Query live approved Supabase tables directly while enforcing exact privacy & capacity rules
+  // Fallback: Query live approved SHGs, active storefronts, published products & public locations
   try {
     let prodQuery = supabase
       .from('products')
@@ -235,37 +345,82 @@ export async function matchShgsForMadeToOrder({
       prodQuery = prodQuery.eq('id', productId)
     }
 
-    const [{ data: prodRows, error: prodErr }, { data: dirRows }] = await Promise.all([
-      prodQuery,
-      supabase.rpc('get_public_shg_store_directory'),
-    ])
+    const [{ data: prodRows, error: prodErr }, { data: sfRows }, { data: dirRows }] =
+      await Promise.all([
+        prodQuery,
+        supabase.from('storefronts').select('shg_id, visibility_status').eq('visibility_status', 'active'),
+        supabase.rpc('get_public_shg_store_directory'),
+      ])
 
     if (prodErr || !Array.isArray(prodRows)) {
-      return { ok: false, matches: [], reasons: ['product_or_seller_unavailable'], source: 'supabase_fallback' }
+      return {
+        ok: false,
+        matches: [],
+        matchTierUsed: 'none',
+        reasons: ['product_or_seller_unavailable'],
+        filterDiagnostics: {},
+        source: 'supabase_fallback',
+      }
     }
 
+    const activeStorefrontIds = new Set(
+      (Array.isArray(sfRows) ? sfRows : []).map((sf) => sf.shg_id)
+    )
     const dirByShgId = new Map(
       (Array.isArray(dirRows) ? dirRows : []).map((row) => [row.shg_id, row])
     )
 
     const safeQty = Math.max(1, Number(quantity) || 1)
     const cleanPin = String(pinCode || '').trim()
-    const cleanDist = String(district || '').trim().toLowerCase()
+    const normBuyerDist = normalizeDistrictAlias(district)
     const method = fulfillmentMethod === 'pickup' ? 'pickup' : 'delivery'
+    const prefKm = Number(preferredRadiusKm) || DEFAULT_PREFERRED_RADIUS_KM
+    const extKm = Math.max(prefKm, Number(extendedRadiusKm) || DEFAULT_EXTENDED_RADIUS_KM)
 
-    const matches = []
+    const diagnostics = {
+      total_candidates: prodRows.length,
+      unapproved_or_inactive_shg: 0,
+      inactive_storefront: 0,
+      capacity_insufficient: 0,
+      holiday_closed: 0,
+      method_unsupported: 0,
+      missing_public_coords: 0,
+      outside_service_radius: 0,
+    }
+
+    const tierBuckets = {
+      preferred_radius: [],
+      extended_radius: [],
+      service_area_pin_district: [],
+      pickup_or_regional_fallback: [],
+    }
     const reasonSet = new Set()
 
     for (const row of prodRows) {
       const shg = row.shgs
       if (!shg || shg.verification_status !== 'approved' || shg.account_status !== 'active') {
+        diagnostics.unapproved_or_inactive_shg += 1
+        reasonSet.add('product_or_seller_unavailable')
+        continue
+      }
+
+      if (activeStorefrontIds.size > 0 && !activeStorefrontIds.has(shg.id)) {
+        diagnostics.inactive_storefront += 1
         reasonSet.add('product_or_seller_unavailable')
         continue
       }
 
       const publicDir = dirByShgId.get(shg.id)
+      if (publicDir?.visibility_mode === 'hidden') {
+        diagnostics.inactive_storefront += 1
+        continue
+      }
+
+      const minQ = Math.max(1, Number(row.minimum_order_quantity ?? row.min_order_quantity) || 1)
+      const maxQ = Math.max(minQ, Number(row.maximum_order_quantity) || 100)
       const capTotal = Number(row.daily_production_capacity ?? row.stock_quantity ?? 25)
-      if (capTotal < safeQty) {
+      if (safeQty < minQ || safeQty > maxQ || capTotal < safeQty) {
+        diagnostics.capacity_insufficient += 1
         reasonSet.add('quantity_exceeds_capacity')
         continue
       }
@@ -273,33 +428,54 @@ export async function matchShgsForMadeToOrder({
       const canDeliv = row.supports_delivery !== false
       const canPickup = row.supports_pickup !== false
       if ((method === 'delivery' && !canDeliv) || (method === 'pickup' && !canPickup)) {
+        diagnostics.method_unsupported += 1
         reasonSet.add('fulfilment_method_unavailable')
         continue
       }
 
+      const shgCoordCheck = validateCoordinates(publicDir?.latitude, publicDir?.longitude)
       const hasPublicCoords =
-        publicDir?.public_location_consented &&
+        Boolean(publicDir?.public_location_consented) &&
         publicDir?.visibility_mode === 'public_business_location' &&
-        publicDir?.latitude !== null &&
-        publicDir?.longitude !== null
+        shgCoordCheck.valid
+
+      if (!hasPublicCoords) {
+        diagnostics.missing_public_coords += 1
+      }
 
       const distKm =
-        hasPublicCoords && buyerLat !== null && buyerLng !== null
-          ? haversineDistanceKm(buyerLat, buyerLng, publicDir.latitude, publicDir.longitude)
+        hasPublicCoords && validLat !== null && validLng !== null
+          ? haversineDistanceKm(validLat, validLng, shgCoordCheck.lat, shgCoordCheck.lng)
           : null
 
-      const shgDistrict = String(shg.district || '').toLowerCase()
+      const shgDistNorm = normalizeDistrictAlias(shg.district)
       const shgPin = String(publicDir?.pin_code || shg.pin_code || '')
-      const areaOk =
-        (distKm !== null && distKm <= 35) ||
-        (cleanPin && cleanPin.slice(0, 3) === shgPin.slice(0, 3)) ||
-        (cleanDist && shgDistrict === cleanDist) ||
-        (!cleanPin && !cleanDist && buyerLat === null)
+      const areaPinDistMatch =
+        (cleanPin && shgPin && cleanPin.slice(0, 3) === shgPin.slice(0, 3)) ||
+        (normBuyerDist && shgDistNorm === normBuyerDist)
 
-      if (!areaOk) {
+      let matchTier = null
+      if (distKm !== null && distKm <= prefKm) {
+        matchTier = 'preferred_radius'
+      } else if (distKm !== null && distKm <= extKm) {
+        matchTier = 'extended_radius'
+      } else if (areaPinDistMatch) {
+        matchTier = 'service_area_pin_district'
+      } else if (distKm !== null && distKm > extKm) {
+        diagnostics.outside_service_radius += 1
+        if (canPickup) {
+          matchTier = 'pickup_or_regional_fallback'
+        } else {
+          reasonSet.add('delivery_area_not_supported')
+        }
+      } else if (!hasPublicCoords && (canPickup || canDeliv)) {
+        matchTier = 'pickup_or_regional_fallback'
+      } else {
+        diagnostics.outside_service_radius += 1
         reasonSet.add('delivery_area_not_supported')
-        continue
       }
+
+      if (!matchTier) continue
 
       const prepBase =
         Number(row.preparation_time_minutes) ||
@@ -313,7 +489,7 @@ export async function matchShgsForMadeToOrder({
         fulfillmentMethod: method,
       })
 
-      matches.push(
+      tierBuckets[matchTier].push(
         normalizeMatchRow({
           shg_id: shg.id,
           product_id: row.id,
@@ -322,11 +498,12 @@ export async function matchShgsForMadeToOrder({
           shg_name_or: publicDir?.storefront_name_or || shg.name_or || shg.name_en,
           verified: true,
           district: shg.district,
-          public_locality: publicDir?.locality || shg.village_town || shg.district,
+          public_locality: publicDir?.locality || shg.block || shg.district,
           public_business_address: hasPublicCoords ? publicDir.public_business_address : '',
           public_pickup_point: hasPublicCoords ? publicDir.public_pickup_point : '',
-          latitude: hasPublicCoords ? publicDir.latitude : null,
-          longitude: hasPublicCoords ? publicDir.longitude : null,
+          latitude: hasPublicCoords ? shgCoordCheck.lat : null,
+          longitude: hasPublicCoords ? shgCoordCheck.lng : null,
+          has_public_coords: hasPublicCoords,
           image_path: row.primary_image_path,
           unit_price: row.price,
           quantity: safeQty,
@@ -337,7 +514,13 @@ export async function matchShgsForMadeToOrder({
           travel_minutes: est.travelMinutes,
           total_minutes: est.totalMinutes,
           distance_km: distKm,
-          distance_source: distKm !== null ? 'haversine_public_coords' : 'district_pin_match',
+          distance_source:
+            distKm !== null
+              ? 'haversine_public_coords'
+              : hasPublicCoords
+                ? 'district_pin_match'
+                : 'missing_public_coords',
+          match_tier: matchTier,
           delivery_fee: est.deliveryFee,
           total_estimated_price: Math.round(Number(row.price) * safeQty + est.deliveryFee),
           supports_delivery: canDeliv,
@@ -349,18 +532,49 @@ export async function matchShgsForMadeToOrder({
       )
     }
 
+    let matchTierUsed = 'none'
+    let matches = []
+    for (const tierKey of [
+      'preferred_radius',
+      'extended_radius',
+      'service_area_pin_district',
+      'pickup_or_regional_fallback',
+    ]) {
+      if (tierBuckets[tierKey].length > 0) {
+        matchTierUsed = tierKey
+        matches = tierBuckets[tierKey].sort((a, b) => {
+          if (a.distanceKm !== null && b.distanceKm !== null) return a.distanceKm - b.distanceKm
+          if (a.distanceKm !== null) return -1
+          if (b.distanceKm !== null) return 1
+          return a.totalMinutes - b.totalMinutes
+        })
+        break
+      }
+    }
+
+    logMtoDebug('fallback_result', {
+      returnedCount: matches.length,
+      matchTierUsed,
+      filterDiagnostics: diagnostics,
+      reasons: matches.length === 0 ? Array.from(reasonSet) : [],
+    })
+
     return {
       ok: true,
       source: 'supabase_fallback',
       matches,
+      matchTierUsed,
       candidateCount: prodRows.length,
+      filterDiagnostics: diagnostics,
       reasons: matches.length === 0 ? Array.from(reasonSet) : [],
     }
   } catch (err) {
     return {
       ok: false,
       matches: [],
+      matchTierUsed: 'none',
       reasons: ['network_error'],
+      filterDiagnostics: {},
       error: err instanceof Error ? err.message : 'Unable to find SHGs',
       source: 'none',
     }
@@ -419,6 +633,9 @@ export async function placeMadeToOrderRequest({
   productId,
   quantity,
   capacityDate,
+  deliveryDate = null,
+  slotId = null,
+  slotLabel = '',
   fulfillmentMethod = 'delivery',
   customer,
   shippingAddress,
@@ -431,7 +648,7 @@ export async function placeMadeToOrderRequest({
     return { ok: false, error: 'Supabase backend connection required.' }
   }
 
-  const { data, error } = await supabase.rpc('reserve_mto_capacity_and_place_order', {
+  const baseParams = {
     p_shg_id: shgId,
     p_product_id: productId,
     p_quantity: Math.max(1, Number(quantity) || 1),
@@ -443,23 +660,37 @@ export async function placeMadeToOrderRequest({
     p_buyer_instructions: String(buyerInstructions || '').trim(),
     p_buyer_lat: buyerLat !== null && buyerLat !== undefined ? Number(buyerLat) : null,
     p_buyer_lng: buyerLng !== null && buyerLng !== undefined ? Number(buyerLng) : null,
+  }
+
+  let { data, error } = await supabase.rpc('reserve_mto_capacity_and_place_order', {
+    ...baseParams,
+    p_slot_id: slotId || null,
+    p_slot_label: String(slotLabel || '').trim(),
+    p_delivery_date: deliveryDate || capacityDate || null,
   })
+
+  if (error && /could not find the function/i.test(error.message || '')) {
+    const retry = await supabase.rpc('reserve_mto_capacity_and_place_order', baseParams)
+    data = retry.data
+    error = retry.error
+  }
 
   if (error || !data?.ok) {
     return {
       ok: false,
       error:
         error?.message ||
-        'Unable to confirm Made-to-Order request. Please verify capacity and address coverage.',
+        'Unable to confirm Made-to-Order request. Please verify slot availability, capacity, and address coverage.',
     }
   }
 
-  // Send email confirmation strictly AFTER DB transaction commits
+  // Send email confirmation with IST schedule strictly AFTER DB transaction commits
   if (customer?.email) {
+    const schedText = `${data.deliveryDate || deliveryDate || capacityDate} (${data.slotLabel || slotLabel || 'Standard Batch'} IST)`
     dispatchMtoEmailNotification({
       toEmail: customer.email,
-      subject: `UDYAMINI Made-to-Order Request Placed #${data.orderNumber}`,
-      htmlBody: `<p>Namaskar ${customer.fullName || ''},</p><p>Your fresh Made-to-Order request <strong>#${data.orderNumber}</strong> (${quantity} unit(s), ₹${data.totalPayable}) has been received and assigned to the verified SHG. Preparation starts after SHG acceptance.</p>`,
+      subject: `UDYAMINI Made-to-Order Confirmed #${data.orderNumber} (${schedText})`,
+      htmlBody: `<p>Namaskar ${customer.fullName || ''},</p><p>Your fresh Made-to-Order request <strong>#${data.orderNumber}</strong> (${quantity} unit(s), ₹${data.totalPayable}) has been scheduled for <strong>${schedText}</strong> (${fulfillmentMethod === 'pickup' ? 'SHG Pickup' : 'Delivery'}).</p><p>Estimated ready time: ${data.expectedReadyAt ? new Date(data.expectedReadyAt).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' }) + ' IST' : 'Confirmed on SHG acceptance'}.</p>`,
     })
   }
 
@@ -664,24 +895,133 @@ export async function markCustomerNotificationsRead(userId) {
   return !error
 }
 
-export async function fetchAdminMtoMonitoring() {
-  if (!isSupabaseConfigured || !supabase) {
-    return { ok: false, summary: null, orders: [], capacity: [] }
+export async function fetchShgPublicLocationStatus(shgId) {
+  if (!isSupabaseConfigured || !supabase || !shgId) {
+    return { configured: false, hasPublicCoords: false, missingReason: 'no_shg' }
   }
-  const { data, error } = await supabase.rpc('get_admin_mto_monitoring')
+  const { data, error } = await supabase
+    .from('shg_public_locations')
+    .select('shg_id, visibility_mode, public_location_consented, latitude, longitude, verified_by_admin, district')
+    .eq('shg_id', shgId)
+    .maybeSingle()
+
   if (error || !data) {
     return {
-      ok: false,
-      error: error?.message || 'Unable to fetch Admin MTO operational data.',
-      summary: null,
-      orders: [],
-      capacity: [],
+      configured: false,
+      hasPublicCoords: false,
+      missingReason: error ? 'table_unavailable' : 'missing_row',
     }
   }
+  const hasPublicCoords =
+    Boolean(data.public_location_consented) &&
+    data.visibility_mode === 'public_business_location' &&
+    validateCoordinates(data.latitude, data.longitude).valid
   return {
-    ok: true,
-    summary: data.summary || {},
-    orders: Array.isArray(data.orders) ? data.orders : [],
-    capacity: Array.isArray(data.capacity) ? data.capacity : [],
+    configured: true,
+    hasPublicCoords,
+    verifiedByAdmin: Boolean(data.verified_by_admin),
+    visibilityMode: data.visibility_mode,
+    district: data.district || '',
+    missingReason: hasPublicCoords ? '' : 'missing_consented_coords',
+  }
+}
+
+export async function adminRegisterShgPublicLocation({
+  shgId,
+  district,
+  block = '',
+  locality = '',
+  pinCode = '',
+  publicBusinessAddress = '',
+  publicPickupPoint = '',
+  latitude,
+  longitude,
+  servicePinCodesCsv = '',
+  serviceRadiusKm = 25,
+  supportsDelivery = true,
+  supportsPickup = true,
+}) {
+  if (!isSupabaseConfigured || !supabase || !shgId) {
+    return { ok: false, error: 'Supabase & SHG ID required.' }
+  }
+  const check = validateCoordinates(latitude, longitude)
+  if (!check.valid) {
+    return { ok: false, error: 'Valid latitude (-90..90) and longitude (-180..180) are required.' }
+  }
+  const pins = String(servicePinCodesCsv || '')
+    .split(/[\s,;]+/)
+    .map((p) => p.trim())
+    .filter((p) => /^[1-9]\d{5}$/.test(p))
+
+  const { data, error } = await supabase.rpc('admin_register_shg_public_location', {
+    p_shg_id: shgId,
+    p_district: String(district || '').trim() || 'Odisha',
+    p_block: String(block || '').trim(),
+    p_locality: String(locality || '').trim(),
+    p_pin_code: String(pinCode || '').trim(),
+    p_public_business_address: String(publicBusinessAddress || '').trim(),
+    p_public_pickup_point: String(publicPickupPoint || '').trim(),
+    p_latitude: check.lat,
+    p_longitude: check.lng,
+    p_service_pin_codes: pins,
+    p_service_radius_km: Math.max(1, Number(serviceRadiusKm) || 25),
+    p_supports_delivery: Boolean(supportsDelivery),
+    p_supports_pickup: Boolean(supportsPickup),
+  })
+  if (error || !data?.ok) {
+    return { ok: false, error: error?.message || 'Unable to register SHG public fulfilment location.' }
+  }
+  return { ok: true }
+}
+
+export async function fetchAdminMtoMonitoring() {
+  if (!isSupabaseConfigured || !supabase) {
+    return { ok: false, summary: null, orders: [], capacity: [], missingLocations: [] }
+  }
+  const { data, error } = await supabase.rpc('get_admin_mto_monitoring')
+  if (!error && data) {
+    return {
+      ok: true,
+      summary: data.summary || {},
+      orders: Array.isArray(data.orders) ? data.orders : [],
+      capacity: Array.isArray(data.capacity) ? data.capacity : [],
+      missingLocations: Array.isArray(data.missing_locations) ? data.missing_locations : [],
+    }
+  }
+
+  // Fallback audit query if new monitoring RPC isn't deployed yet
+  const [{ data: shgRows }, { data: dirRows }] = await Promise.all([
+    supabase
+      .from('shgs')
+      .select('id, name_en, district, block, verification_status, account_status')
+      .eq('verification_status', 'approved')
+      .eq('account_status', 'active')
+      .order('name_en'),
+    supabase.rpc('get_public_shg_store_directory'),
+  ])
+  const dirMap = new Map((Array.isArray(dirRows) ? dirRows : []).map((d) => [d.shg_id, d]))
+  const missingLocations = (Array.isArray(shgRows) ? shgRows : [])
+    .filter((s) => {
+      const d = dirMap.get(s.id)
+      return !d || !d.public_location_consented || d.latitude === null || d.longitude === null
+    })
+    .map((s) => ({
+      shg_id: s.id,
+      shg_name: s.name_en,
+      district: s.district,
+      block: s.block,
+      visibility_mode: dirMap.get(s.id)?.visibility_mode || 'missing',
+      public_location_consented: Boolean(dirMap.get(s.id)?.public_location_consented),
+      latitude: dirMap.get(s.id)?.latitude ?? null,
+      longitude: dirMap.get(s.id)?.longitude ?? null,
+    }))
+
+  return {
+    ok: false,
+    error: error?.message || 'Run MTO SQL migration to enable full monitoring telemetry.',
+    summary: { shgs_missing_public_coords: missingLocations.length },
+    orders: [],
+    capacity: [],
+    missingLocations,
   }
 }

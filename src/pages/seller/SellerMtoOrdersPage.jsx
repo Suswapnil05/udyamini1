@@ -6,6 +6,7 @@ import {
   ChefHat,
   Clock,
   Flame,
+  MapPin,
   PackageCheck,
   Plus,
   RefreshCw,
@@ -13,11 +14,14 @@ import {
   Truck,
   XCircle,
 } from 'lucide-react'
+import { Link } from 'react-router-dom'
+import { SellerMtoCalendarTab } from '../../components/seller/mto/SellerMtoCalendarTab'
 import { useActiveSellerWorkspace } from '../../hooks/useActiveSellerWorkspace'
 import { useLanguage } from '../../hooks/useLanguage'
 import {
   fetchMtoSellerOrders,
   fetchShgCapacitySchedule,
+  fetchShgPublicLocationStatus,
   MTO_STATUS_META,
   transitionMtoSellerOrder,
   upsertShgCapacityDay,
@@ -49,6 +53,7 @@ export function SellerMtoOrdersPage() {
   const [statusFilter, setStatusFilter] = useState('all')
   const [orders, setOrders] = useState([])
   const [capacityData, setCapacityData] = useState({ products: [], schedule: [], slots: [] })
+  const [locStatus, setLocStatus] = useState(null)
   const [loading, setLoading] = useState(false)
   const [feedback, setFeedback] = useState('')
   const [errorMsg, setErrorMsg] = useState('')
@@ -78,12 +83,14 @@ export function SellerMtoOrdersPage() {
     if (!activeShgId) return
     setLoading(true)
     try {
-      const [mtoOrders, capSchedule] = await Promise.all([
+      const [mtoOrders, capSchedule, locationRes] = await Promise.all([
         fetchMtoSellerOrders(activeShgId),
         fetchShgCapacitySchedule(activeShgId),
+        fetchShgPublicLocationStatus(activeShgId),
       ])
       setOrders(mtoOrders)
       setCapacityData(capSchedule)
+      setLocStatus(locationRes)
       setCapForm((prev) => ({
         ...prev,
         productId: prev.productId || capSchedule.products?.[0]?.id || '',
@@ -99,10 +106,12 @@ export function SellerMtoOrdersPage() {
     Promise.all([
       fetchMtoSellerOrders(activeShgId),
       fetchShgCapacitySchedule(activeShgId),
-    ]).then(([mtoOrders, capSchedule]) => {
+      fetchShgPublicLocationStatus(activeShgId),
+    ]).then(([mtoOrders, capSchedule, locationRes]) => {
       if (!active) return
       setOrders(mtoOrders)
       setCapacityData(capSchedule)
+      setLocStatus(locationRes)
       setCapForm((prev) => ({
         ...prev,
         productId: prev.productId || capSchedule.products?.[0]?.id || '',
@@ -199,7 +208,7 @@ export function SellerMtoOrdersPage() {
           </p>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <button
             type="button"
             onClick={() => setTab('orders')}
@@ -210,6 +219,17 @@ export function SellerMtoOrdersPage() {
             }`}
           >
             MTO Orders ({orders.length})
+          </button>
+          <button
+            type="button"
+            onClick={() => setTab('calendar')}
+            className={`px-4 py-2 rounded-xl text-xs font-semibold cursor-pointer ${
+              tab === 'calendar'
+                ? 'bg-primary text-on-primary'
+                : 'border border-outline-variant bg-surface text-on-surface'
+            }`}
+          >
+            MTO Calendar & Hours
           </button>
           <button
             type="button"
@@ -232,6 +252,21 @@ export function SellerMtoOrdersPage() {
           </button>
         </div>
       </section>
+
+      {locStatus && !locStatus.hasPublicCoords ? (
+        <div className="rounded-xl border border-mustard/60 bg-tertiary-container/45 px-4 py-3 flex flex-wrap items-center justify-between gap-2 text-xs text-on-tertiary-container">
+          <span>
+            Your SHG has no consented public workshop/pickup coordinates yet — live GPS buyers cannot see distance to your kitchen.
+          </span>
+          <Link
+            to="/seller/settings"
+            className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-primary text-on-primary font-semibold"
+          >
+            <MapPin className="w-3.5 h-3.5" />
+            <span>Complete Location in Settings</span>
+          </Link>
+        </div>
+      ) : null}
 
       {feedback ? (
         <div className="rounded-xl border border-primary/40 bg-primary-container/30 px-4 py-2.5 text-xs text-primary font-semibold">
@@ -304,6 +339,11 @@ export function SellerMtoOrdersPage() {
                           {item?.quantity || 1} × {item?.product_name_en || 'Made-to-Order Item'} — ₹
                           {Number(ord.items_subtotal || 0).toLocaleString('en-IN')}
                         </p>
+                        {ord.delivery_date || ord.slot_label ? (
+                          <p className="text-xs text-primary font-semibold">
+                            Scheduled: {ord.delivery_date || ord.preparation_date} • {ord.slot_label || 'Standard Batch'} ({ord.schedule_timezone || 'Asia/Kolkata'})
+                          </p>
+                        ) : null}
                       </div>
 
                       <div className="text-xs text-right text-on-surface-variant space-y-0.5">
@@ -485,6 +525,15 @@ export function SellerMtoOrdersPage() {
             </div>
           )}
         </section>
+      ) : tab === 'calendar' ? (
+        <SellerMtoCalendarTab
+          shgId={activeShgId}
+          orders={orders}
+          capacitySchedule={capacityData.schedule}
+          onDataChanged={loadWorkspaceData}
+          onFeedback={setFeedback}
+          onError={setErrorMsg}
+        />
       ) : (
         <section className="space-y-6">
           {/* Daily Capacity Planner Form */}
