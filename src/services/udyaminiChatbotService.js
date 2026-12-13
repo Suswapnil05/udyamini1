@@ -19,10 +19,9 @@ function mapRecommendedProduct(item) {
     shgName: item.shgName || 'UDYAMINI SHG',
     shgNameOr: item.shgNameOr || item.shgName || 'ଉଦ୍ୟମିନୀ SHG',
     categorySlug: item.categorySlug || '',
-    imageUrl: resolvePublicStorageUrl(
-      STORAGE_BUCKETS.PRODUCT_IMAGES,
-      item.imagePath || '/images/traditional-pitha-platter.jpg'
-    ),
+    imageUrl: item.imagePath
+      ? resolvePublicStorageUrl(STORAGE_BUCKETS.PRODUCT_IMAGES, item.imagePath)
+      : '',
   }
 }
 

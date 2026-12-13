@@ -282,7 +282,7 @@ export const EXPLORE_PRODUCTS = [
     newestOrder: 11,
     featuredOrder: 1,
     image: '/images/arisa-pitha.jpg',
-    fallbackImage: '/images/traditional-pitha-platter.jpg',
+    fallbackImage: '',
     isIllustrative: true,
   },
   {
@@ -308,7 +308,7 @@ export const EXPLORE_PRODUCTS = [
     newestOrder: 12,
     featuredOrder: 2,
     image: '/images/sambalpuri-saree.jpg',
-    fallbackImage: '/images/pattachitra-art.jpg',
+    fallbackImage: '',
     isIllustrative: true,
   },
   {
@@ -334,7 +334,7 @@ export const EXPLORE_PRODUCTS = [
     newestOrder: 8,
     featuredOrder: 3,
     image: '/images/mango-pickle.jpg',
-    fallbackImage: '/images/traditional-pitha-platter.jpg',
+    fallbackImage: '',
     isIllustrative: true,
   },
   {
@@ -360,7 +360,7 @@ export const EXPLORE_PRODUCTS = [
     newestOrder: 10,
     featuredOrder: 4,
     image: '/images/organic-products.jpg',
-    fallbackImage: '/images/traditional-pitha-platter.jpg',
+    fallbackImage: '',
     isIllustrative: true,
   },
   {
@@ -386,7 +386,7 @@ export const EXPLORE_PRODUCTS = [
     newestOrder: 7,
     featuredOrder: 5,
     image: '/images/manda-pitha.jpg',
-    fallbackImage: '/images/traditional-pitha-platter.jpg',
+    fallbackImage: '',
     isIllustrative: true,
   },
   {
@@ -412,7 +412,7 @@ export const EXPLORE_PRODUCTS = [
     newestOrder: 9,
     featuredOrder: 6,
     image: '/images/kakara-pitha.jpg',
-    fallbackImage: '/images/traditional-pitha-platter.jpg',
+    fallbackImage: '',
     isIllustrative: true,
   },
   {
@@ -438,7 +438,7 @@ export const EXPLORE_PRODUCTS = [
     newestOrder: 5,
     featuredOrder: 7,
     image: '/images/odia-badi.jpg',
-    fallbackImage: '/images/traditional-pitha-platter.jpg',
+    fallbackImage: '',
     isIllustrative: true,
   },
   {
@@ -464,7 +464,7 @@ export const EXPLORE_PRODUCTS = [
     newestOrder: 6,
     featuredOrder: 8,
     image: '/images/chhena-poda.jpg',
-    fallbackImage: '/images/traditional-pitha-platter.jpg',
+    fallbackImage: '',
     isIllustrative: true,
   },
   {
@@ -498,7 +498,7 @@ export const EXPLORE_PRODUCTS = [
     newestOrder: 4,
     featuredOrder: 9,
     image: '/images/pattachitra-art.jpg',
-    fallbackImage: '/images/sambalpuri-saree.jpg',
+    fallbackImage: '',
     isIllustrative: true,
   },
   {
@@ -524,7 +524,7 @@ export const EXPLORE_PRODUCTS = [
     newestOrder: 14,
     featuredOrder: 10,
     image: '/images/traditional-pitha-platter.jpg',
-    fallbackImage: '/images/arisa-pitha.jpg',
+    fallbackImage: '',
     isIllustrative: true,
   },
   {
@@ -550,7 +550,7 @@ export const EXPLORE_PRODUCTS = [
     newestOrder: 3,
     featuredOrder: 11,
     image: '/images/sambalpuri-saree.jpg',
-    fallbackImage: '/images/pattachitra-art.jpg',
+    fallbackImage: '',
     isIllustrative: true,
   },
   {
@@ -576,7 +576,7 @@ export const EXPLORE_PRODUCTS = [
     newestOrder: 13,
     featuredOrder: 12,
     image: '/images/mango-pickle.jpg',
-    fallbackImage: '/images/odia-badi.jpg',
+    fallbackImage: '',
     isIllustrative: true,
   },
   {
@@ -602,7 +602,7 @@ export const EXPLORE_PRODUCTS = [
     newestOrder: 2,
     featuredOrder: 13,
     image: '/images/kakara-pitha.jpg',
-    fallbackImage: '/images/odia-badi.jpg',
+    fallbackImage: '',
     isIllustrative: true,
   },
   {
@@ -628,7 +628,7 @@ export const EXPLORE_PRODUCTS = [
     newestOrder: 15,
     featuredOrder: 14,
     image: '/images/chhena-poda.jpg',
-    fallbackImage: '/images/traditional-pitha-platter.jpg',
+    fallbackImage: '',
     isIllustrative: true,
   },
   {
@@ -654,7 +654,7 @@ export const EXPLORE_PRODUCTS = [
     newestOrder: 1,
     featuredOrder: 15,
     image: '/images/organic-products.jpg',
-    fallbackImage: '/images/odia-badi.jpg',
+    fallbackImage: '',
     isIllustrative: true,
   },
   {
@@ -688,7 +688,7 @@ export const EXPLORE_PRODUCTS = [
     newestOrder: 16,
     featuredOrder: 16,
     image: '/images/pattachitra-art.jpg',
-    fallbackImage: '/images/sambalpuri-saree.jpg',
+    fallbackImage: '',
     isIllustrative: true,
   },
   {
@@ -722,7 +722,7 @@ export const EXPLORE_PRODUCTS = [
     newestOrder: 17,
     featuredOrder: 17,
     image: '/images/pattachitra-art.jpg',
-    fallbackImage: '/images/sambalpuri-saree.jpg',
+    fallbackImage: '',
     isIllustrative: true,
   },
 ]

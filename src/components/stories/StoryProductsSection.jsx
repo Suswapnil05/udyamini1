@@ -1,6 +1,8 @@
+import { useEffect, useState } from 'react'
 import { ArrowRight, ShoppingBag } from 'lucide-react'
 import { EXPLORE_PRODUCTS } from '../../data/productsData'
 import { useLanguage } from '../../hooks/useLanguage'
+import { fetchMarketplaceProducts } from '../../services/marketplaceService'
 import { Button } from '../ui/Button'
 import { ProductCard } from '../ui/ProductCard'
 
@@ -9,22 +11,35 @@ import { ProductCard } from '../ui/ProductCard'
  */
 export function StoryProductsSection({ activeStory }) {
   const { language, t } = useLanguage()
+  const [catalogProducts, setCatalogProducts] = useState(EXPLORE_PRODUCTS)
   const isOr = language === 'or'
 
+  useEffect(() => {
+    let active = true
+    fetchMarketplaceProducts().then((res) => {
+      if (active && Array.isArray(res?.products) && res.products.length > 0) {
+        setCatalogProducts(res.products)
+      }
+    })
+    return () => {
+      active = false
+    }
+  }, [])
+
   const storyProducts = (activeStory?.productSlugs || [])
-    .map((slug) => EXPLORE_PRODUCTS.find((item) => item.slug === slug))
+    .map((slug) => catalogProducts.find((item) => item.slug === slug))
     .filter(Boolean)
 
   const seenIds = new Set(storyProducts.map((item) => item.id))
 
-  const districtProducts = EXPLORE_PRODUCTS.filter(
+  const districtProducts = catalogProducts.filter(
     (item) => item.districtSlug === activeStory?.districtSlug && !seenIds.has(item.id)
   )
   districtProducts.forEach((item) => seenIds.add(item.id))
 
-  const remainingFeatured = EXPLORE_PRODUCTS.filter((item) => !seenIds.has(item.id)).sort(
-    (a, b) => a.featuredOrder - b.featuredOrder
-  )
+  const remainingFeatured = catalogProducts
+    .filter((item) => !seenIds.has(item.id))
+    .sort((a, b) => a.featuredOrder - b.featuredOrder)
 
   const showcaseProducts = [...storyProducts, ...districtProducts, ...remainingFeatured].slice(0, 4)
 

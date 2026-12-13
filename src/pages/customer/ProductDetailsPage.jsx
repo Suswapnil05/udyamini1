@@ -10,6 +10,7 @@ import { Card } from '../../components/ui/Card'
 import { ProductCard } from '../../components/ui/ProductCard'
 import { getProductDetailBySlug } from '../../data/productDetailsData'
 import { useLanguage } from '../../hooks/useLanguage'
+import { isSupabaseConfigured } from '../../lib/supabase'
 import { fetchMarketplaceProductBySlug } from '../../services/marketplaceService'
 
 /**
@@ -20,23 +21,62 @@ export function ProductDetailsPage() {
   const { language, t } = useLanguage()
   const isOr = language === 'or'
 
-  const [liveResult, setLiveResult] = useState(null)
+  const [liveResult, setLiveResult] = useState(() =>
+    isSupabaseConfigured
+      ? { slug: null, loading: true, product: null }
+      : { slug, loading: false, product: getProductDetailBySlug(slug) }
+  )
 
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'auto' })
     let active = true
-    fetchMarketplaceProductBySlug(slug).then((res) => {
-      if (active && res?.product) {
-        setLiveResult({ slug, product: res.product })
-      }
-    })
+    fetchMarketplaceProductBySlug(slug)
+      .then((res) => {
+        if (active) {
+          setLiveResult({
+            slug,
+            loading: false,
+            product: res?.product || null,
+          })
+        }
+      })
+      .catch(() => {
+        if (active) {
+          setLiveResult({
+            slug,
+            loading: false,
+            product: getProductDetailBySlug(slug),
+          })
+        }
+      })
     return () => {
       active = false
     }
   }, [slug])
 
+  const isLoadingProduct = isSupabaseConfigured && (liveResult.slug !== slug || liveResult.loading)
   const product =
-    liveResult?.slug === slug ? liveResult.product : getProductDetailBySlug(slug)
+    liveResult.slug === slug ? liveResult.product : isSupabaseConfigured ? null : getProductDetailBySlug(slug)
+
+  if (isLoadingProduct) {
+    return (
+      <section
+        aria-busy="true"
+        aria-label="Loading product details"
+        className="max-w-7xl w-full mx-auto px-gutter-md sm:px-gutter-lg py-gutter-xl lg:py-section"
+      >
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-start animate-pulse">
+          <div className="lg:col-span-6 aspect-[4/3] lg:h-[460px] rounded-xl bg-surface-container-low border border-outline-variant" />
+          <div className="lg:col-span-6 flex flex-col gap-gutter-md">
+            <div className="h-6 w-36 rounded bg-surface-container-low" />
+            <div className="h-10 w-3/4 rounded bg-surface-container-low" />
+            <div className="h-5 w-1/2 rounded bg-surface-container-low" />
+            <div className="h-24 w-full rounded bg-surface-container-low" />
+          </div>
+        </div>
+      </section>
+    )
+  }
 
   if (!product) {
     return (
@@ -113,21 +153,22 @@ export function ProductDetailsPage() {
       <section className="max-w-7xl w-full mx-auto px-gutter-md sm:px-gutter-lg pb-gutter-xl lg:pb-section pt-gutter-sm">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-start">
           <ProductGallery
-            key={`${product.slug}-gallery`}
+            key={`${product.id || product.slug}-gallery`}
             gallery={product.gallery}
+            primaryImage={product.image}
             heritageTag={heritageTag}
             productName={productTitle}
             fallbackImage={product.fallbackImage}
           />
-          <ProductPurchasePanel key={`${product.slug}-purchase`} product={product} />
+          <ProductPurchasePanel key={`${product.id || product.slug}-purchase`} product={product} />
         </div>
       </section>
 
       {/* 3. Tabbed Info + Specifications */}
-      <ProductInfoTabs key={`${product.slug}-tabs`} product={product} />
+      <ProductInfoTabs key={`${product.id || product.slug}-tabs`} product={product} />
 
       {/* 4. About the Maker + Customer Reviews */}
-      <ProductMakerReviews product={product} />
+      <ProductMakerReviews key={`${product.id || product.slug}-maker`} product={product} />
 
       {/* 5. More Products from This SHG / District */}
       {product.sameSellerProducts.length > 0 && (

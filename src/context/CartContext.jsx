@@ -201,8 +201,8 @@ export function CartProvider({ children }) {
             shgId: product.shgId || null,
             shgName: product.shgName,
             district: product.district,
-            image: product.image,
-            fallbackImage: product.fallbackImage,
+            image: product.image || '',
+            fallbackImage: '',
             quantity: qtyToAdd,
           },
         ]

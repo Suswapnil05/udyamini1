@@ -147,8 +147,8 @@ export function ChatbotMessageContent({
                   className="rounded-xl border border-outline-variant bg-surface p-2.5 flex items-center gap-2.5 shadow-2xs"
                 >
                   <SmartImage
-                    src={prod.imageUrl}
-                    fallbackSrc="/images/traditional-pitha-platter.jpg"
+                    src={prod.imageUrl || ''}
+                    fallbackSrc=""
                     alt={displayName}
                     className="w-14 h-14 rounded-lg object-cover border border-outline-variant shrink-0"
                   />

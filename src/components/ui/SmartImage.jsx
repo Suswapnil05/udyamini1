@@ -1,49 +1,55 @@
+import { ImageOff } from 'lucide-react'
 import { useState } from 'react'
 
-const DEFAULT_PHOTO_FALLBACK = '/images/traditional-pitha-platter.jpg'
-
 /**
- * Resilient photorealistic image component using local optimized photographs
- * with graceful fallback to a verified local photo (never rendering broken icons).
+ * Resilient image component with loading skeleton, error fallback, and neutral placeholder
+ * when no valid product image exists (never silently substituting a different product's photo).
  */
 export function SmartImage({
   src,
-  fallbackSrc = DEFAULT_PHOTO_FALLBACK,
+  fallbackSrc = '',
   alt,
   className = '',
   loading = 'lazy',
   ...props
 }) {
-  const [errorState, setErrorState] = useState({ key: src, step: 0 })
-  const activeStep = errorState.key === src ? errorState.step : 0
+  const cleanSrc = typeof src === 'string' ? src.trim() : ''
+  const cleanFallback = typeof fallbackSrc === 'string' ? fallbackSrc.trim() : ''
+  const stateKey = `${cleanSrc}::${cleanFallback}`
 
-  let resolvedSrc = src || fallbackSrc || DEFAULT_PHOTO_FALLBACK
+  const [state, setState] = useState({ key: stateKey, step: 0, loaded: false })
+  const activeStep = state.key === stateKey ? state.step : 0
+  const isLoaded = state.key === stateKey ? state.loaded : false
+
+  let resolvedSrc = cleanSrc || cleanFallback
   if (activeStep === 1) {
-    resolvedSrc = fallbackSrc || DEFAULT_PHOTO_FALLBACK
-  } else if (activeStep === 2) {
-    resolvedSrc = DEFAULT_PHOTO_FALLBACK
+    resolvedSrc = cleanFallback
+  } else if (activeStep >= 2) {
+    resolvedSrc = ''
+  }
+
+  const handleLoad = () => {
+    setState({ key: stateKey, step: activeStep, loaded: true })
   }
 
   const handleError = () => {
-    if (activeStep === 0 && fallbackSrc && resolvedSrc !== fallbackSrc) {
-      setErrorState({ key: src, step: 1 })
+    if (activeStep === 0 && cleanFallback && resolvedSrc !== cleanFallback) {
+      setState({ key: stateKey, step: 1, loaded: false })
       return
     }
-    if (activeStep < 2 && resolvedSrc !== DEFAULT_PHOTO_FALLBACK) {
-      setErrorState({ key: src, step: 2 })
-      return
-    }
-    setErrorState({ key: src, step: 3 })
+    setState({ key: stateKey, step: 2, loaded: false })
   }
 
-  if (activeStep >= 3) {
+  if (!resolvedSrc || activeStep >= 2) {
     return (
       <div
         role="img"
-        aria-label={alt}
-        className={`bg-surface-container-low flex items-center justify-center p-gutter-sm text-center font-label text-label-sm text-on-surface-variant ${className}`.trim()}
+        aria-label={alt || 'Product image unavailable'}
+        data-neutral-image-placeholder
+        className={`bg-surface-container-low flex flex-col items-center justify-center gap-1.5 p-gutter-sm text-center font-label text-label-sm text-on-surface-variant ${className}`.trim()}
       >
-        {alt}
+        <ImageOff className="w-5 h-5 text-outline shrink-0" aria-hidden="true" />
+        <span className="line-clamp-2 text-[11px]">{alt || 'Image pending'}</span>
       </div>
     )
   }
@@ -53,8 +59,9 @@ export function SmartImage({
       src={resolvedSrc}
       alt={alt}
       loading={loading}
+      onLoad={handleLoad}
       onError={handleError}
-      className={className}
+      className={`${!isLoaded ? 'bg-surface-container-low' : ''} ${className}`.trim()}
       {...props}
     />
   )

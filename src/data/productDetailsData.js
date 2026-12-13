@@ -117,8 +117,6 @@ const PRODUCT_EXTRAS_BY_SLUG = {
       'ଏକ ଏୟାରଟାଇଟ୍ ଡବାରେ ସାଧାରଣ ତାପମାତ୍ରାରେ ୧୫ ଦିନ ପର୍ଯ୍ୟନ୍ତ ତାଜା ରହେ। ଖାଇବା ପୂର୍ବରୁ ତାୱାରେ ୨୦ ସେକେଣ୍ଡ ଗରମ କଲେ ଅଧିକ ସ୍ୱାଦ ଲାଗେ।',
     gallery: [
       { src: '/images/arisa-pitha.jpg', alt: 'Sesame Arisa Pitha plated on terracotta dish and banana leaf' },
-      { src: '/images/traditional-pitha-platter.jpg', alt: 'Traditional Odia Pitha festival platter view' },
-      { src: '/images/hero-women-entrepreneurs.jpg', alt: 'Maa Tarini SHG kitchen team preparing fresh pithas' },
     ],
     packs: [
       { label: '250g (6 pcs)', labelOr: '୨୫୦ ଗ୍ରାମ୍ (୬ଟି)', price: 150 },
@@ -168,7 +166,6 @@ const PRODUCT_EXTRAS_BY_SLUG = {
       'ଥଣ୍ଡା ପାଣିରେ ହାଲୁକା ଡିଟରଜେଣ୍ଟରେ ହାତରେ ଧୁଅନ୍ତୁ ଏବଂ ଛାଇରେ ଶୁଖାନ୍ତୁ।',
     gallery: [
       { src: '/images/sambalpuri-saree.jpg', alt: 'Folded Sambalpuri Ikat sarees in forest green, terracotta, and mustard' },
-      { src: '/images/hero-women-entrepreneurs.jpg', alt: 'Odisha women weavers and SHG artisans' },
     ],
     packs: [
       { label: '5.5m Saree + 0.8m Blouse', labelOr: '୫.୫ ମିଟର ଶାଢ଼ୀ + ବ୍ଲାଉଜ୍', price: 3450 },
@@ -217,8 +214,6 @@ const PRODUCT_EXTRAS_BY_SLUG = {
       'ଶୁଖିଲା କାଚ ବୋତଲରେ ୧୨ ମାସ ପର୍ଯ୍ୟନ୍ତ ଭଲ ରହେ। ସର୍ବଦା ଶୁଖିଲା ଚାମଚ ବ୍ୟବହାର କରନ୍ତୁ।',
     gallery: [
       { src: '/images/mango-pickle.jpg', alt: 'Glass jars of homemade Odia mango kasundi and Ambula pickle' },
-      { src: '/images/shg-pratima-devi.jpg', alt: 'Pratima Devi sealing homemade mango pickle jars' },
-      { src: '/images/odia-badi.jpg', alt: 'Complementary sun-dried Odisha pantry staples' },
     ],
     packs: [
       { label: '350g Glass Jar', labelOr: '୩୫୦ ଗ୍ରାମ୍ କାଚ ଜାର୍', price: 240 },
@@ -503,11 +498,9 @@ export function getProductDetailBySlug(slug) {
   const catDefaults = CATEGORY_DEFAULTS[base.category] || CATEGORY_DEFAULTS.pitha
   const seller = resolveSellerProfile(base)
 
-  const gallery = extra.gallery || [
-    { src: base.image, alt: `${base.name} — primary photograph` },
-    { src: seller.image, alt: `${base.shgName} workshop in ${base.district}` },
-    { src: base.fallbackImage || '/images/hero-women-entrepreneurs.jpg', alt: `${base.name} craft showcase` },
-  ]
+  const gallery =
+    extra.gallery ||
+    (base.image ? [{ src: base.image, alt: `${base.name} — primary photograph` }] : [])
 
   const packs = extra.packs || [
     { label: base.unit, labelOr: base.unitOr, price: base.price },

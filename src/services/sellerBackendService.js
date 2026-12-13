@@ -302,8 +302,7 @@ export async function saveSellerProductToSupabase({
     }
   }
 
-  const primaryPath =
-    uploadedPaths[0]?.storage_path || '/images/traditional-pitha-platter.jpg'
+  const primaryPath = uploadedPaths[0]?.storage_path || ''
   const ingredientsList = String(formValues.ingredients || '')
     .split(',')
     .map((s) => s.trim())
@@ -516,10 +515,9 @@ function mapDbShgOrderToSellerOrder(row) {
           price: Number(it.unit_price) || 0,
           quantity: Number(it.quantity) || 1,
           subtotal: Number(it.line_subtotal) || 0,
-          image: resolvePublicStorageUrl(
-            STORAGE_BUCKETS.PRODUCT_IMAGES,
-            it.image_path || '/images/traditional-pitha-platter.jpg'
-          ),
+          image: it.image_path
+            ? resolvePublicStorageUrl(STORAGE_BUCKETS.PRODUCT_IMAGES, it.image_path)
+            : '',
         }))
       : [],
     isDemoData: false,

@@ -116,7 +116,7 @@ export function ProductPurchasePanel({ product }) {
         <div className="flex flex-wrap items-center gap-gutter-md text-on-surface-variant">
           <span className="inline-flex items-center gap-gutter-xs font-label text-label-lg text-on-surface">
             <Store className="w-4 h-4 text-primary shrink-0" aria-hidden="true" />
-            <span>{isOr ? product.seller.nameOr : product.shgName}</span>
+            <span>{isOr ? product.seller?.nameOr || product.shgNameOr || product.shgName : product.shgName}</span>
           </span>
           <span aria-hidden="true">•</span>
           <span className="inline-flex items-center gap-gutter-xs font-body text-body-md">

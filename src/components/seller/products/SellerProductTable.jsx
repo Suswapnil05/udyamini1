@@ -2,7 +2,6 @@ import { useState } from 'react'
 import { Edit3, Eye, Minus, Plus, Trash2 } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import {
-  getCategoryFallbackImage,
   LOW_STOCK_THRESHOLD,
   SELLER_PRODUCT_CATEGORIES,
 } from '../../../data/sellerProductsData'
@@ -43,8 +42,7 @@ export function SellerProductTable({
             {products.map((product) => {
               const catObj = SELLER_PRODUCT_CATEGORIES.find((c) => c.value === product.category)
               const catLabel = catObj ? (isOr ? catObj.labelOr : catObj.label) : product.category
-              const fallbackImg = getCategoryFallbackImage(product.category)
-              const primaryImg = product.images?.[0]?.previewUrl || fallbackImg
+              const primaryImg = product.images?.[0]?.previewUrl || ''
               const isPublished = product.status === 'published'
               const stockNum = Number(product.stockQuantity) || 0
               const isLowStock = stockNum <= LOW_STOCK_THRESHOLD
@@ -66,7 +64,7 @@ export function SellerProductTable({
                     <div className="flex items-center gap-2.5 min-w-0">
                       <SmartImage
                         src={primaryImg}
-                        fallbackSrc={fallbackImg}
+                        fallbackSrc=""
                         alt={product.nameEn}
                         loading="eager"
                         className="w-11 h-11 rounded-lg object-cover border border-outline-variant shrink-0"

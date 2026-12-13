@@ -74,11 +74,10 @@ function mapDbOrderRowToUiOrder(row) {
         unit: it.unit_en || 'pack',
         shgName: it.shgs?.name_en || 'UDYAMINI SHG',
         district: it.shgs?.district || row.shipping_district,
-        image: resolvePublicStorageUrl(
-          STORAGE_BUCKETS.PRODUCT_IMAGES,
-          it.image_path || '/images/traditional-pitha-platter.jpg'
-        ),
-        fallbackImage: '/images/traditional-pitha-platter.jpg',
+        image: it.image_path
+          ? resolvePublicStorageUrl(STORAGE_BUCKETS.PRODUCT_IMAGES, it.image_path)
+          : '',
+        fallbackImage: '',
       }))
     : []
 

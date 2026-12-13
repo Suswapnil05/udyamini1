@@ -344,8 +344,8 @@ export function CheckoutPage() {
                     >
                       <div className="flex items-center gap-3">
                         <SmartImage
-                          src={item.image}
-                          fallbackSrc={item.fallbackImage || '/images/traditional-pitha-platter.jpg'}
+                          src={item.image || ''}
+                          fallbackSrc={item.fallbackImage || ''}
                           alt={item.name}
                           loading="eager"
                           className="w-14 h-14 rounded-lg object-cover border border-outline-variant shrink-0"

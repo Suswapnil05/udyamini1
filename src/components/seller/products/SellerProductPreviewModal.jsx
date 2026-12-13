@@ -1,5 +1,5 @@
 import { X } from 'lucide-react'
-import { getCategoryFallbackImage, SELLER_PRODUCT_CATEGORIES } from '../../../data/sellerProductsData'
+import { SELLER_PRODUCT_CATEGORIES } from '../../../data/sellerProductsData'
 import { useLanguage } from '../../../hooks/useLanguage'
 import { Button } from '../../ui/Button'
 import { SmartImage } from '../../ui/SmartImage'
@@ -15,11 +15,10 @@ export function SellerProductPreviewModal({ product, onClose }) {
 
   const catObj = SELLER_PRODUCT_CATEGORIES.find((c) => c.value === product.category)
   const catLabel = catObj ? (isOr ? catObj.labelOr : catObj.label) : product.category
-  const fallbackImg = getCategoryFallbackImage(product.category)
   const images =
     Array.isArray(product.images) && product.images.length > 0
       ? product.images
-      : [{ id: 'fallback', name: product.nameEn, previewUrl: fallbackImg }]
+      : [{ id: 'empty', name: product.nameEn, previewUrl: '' }]
 
   return (
     <div
@@ -69,8 +68,8 @@ export function SellerProductPreviewModal({ product, onClose }) {
               className="aspect-square rounded-xl overflow-hidden border border-outline-variant bg-surface-container-low"
             >
               <SmartImage
-                src={img.previewUrl || fallbackImg}
-                fallbackSrc={fallbackImg}
+                src={img.previewUrl || ''}
+                fallbackSrc=""
                 alt={img.name || product.nameEn}
                 loading="eager"
                 className="w-full h-full object-cover"

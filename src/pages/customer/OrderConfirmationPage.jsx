@@ -52,7 +52,7 @@ export function OrderConfirmationPage() {
       ? confirmedOrder.shgNames.join(', ')
       : 'Odisha SHG Collectives'
 
-  const heroImage = confirmedOrder.items?.[0]?.image || '/images/traditional-pitha-platter.jpg'
+  const heroImage = confirmedOrder.items?.[0]?.image || ''
 
   return (
     <div className="bg-surface text-on-surface">
@@ -76,7 +76,7 @@ export function OrderConfirmationPage() {
             <div className="aspect-[4/3] rounded-xl overflow-hidden border border-outline-variant bg-surface">
               <SmartImage
                 src={heroImage}
-                fallbackSrc="/images/traditional-pitha-platter.jpg"
+                fallbackSrc=""
                 alt="Odisha SHG handcrafted order confirmation showcase"
                 loading="eager"
                 className="w-full h-full object-cover"
@@ -224,8 +224,8 @@ export function OrderConfirmationPage() {
                 >
                   <div className="flex items-center gap-3">
                     <SmartImage
-                      src={item.image}
-                      fallbackSrc={item.fallbackImage || '/images/traditional-pitha-platter.jpg'}
+                      src={item.image || ''}
+                      fallbackSrc={item.fallbackImage || ''}
                       alt={item.name}
                       loading="eager"
                       className="w-16 h-16 rounded-lg object-cover border border-outline-variant shrink-0"

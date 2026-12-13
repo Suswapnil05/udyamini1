@@ -1,18 +1,36 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { BadgeCheck, X, ZoomIn } from 'lucide-react'
 import { useLanguage } from '../../hooks/useLanguage'
+import { normalizeGalleryList } from '../../utils/productImageUtils'
 import { SmartImage } from '../ui/SmartImage'
 
 /**
  * Interactive product image gallery with thumbnail switching and zoom lightbox modal.
+ * Strictly displays images belonging to the active product, always selecting the primary image first.
  */
-export function ProductGallery({ gallery = [], heritageTag, productName, fallbackImage }) {
+export function ProductGallery({
+  gallery = [],
+  primaryImage = '',
+  heritageTag,
+  productName,
+  fallbackImage = '',
+}) {
   const { t } = useLanguage()
-  const [activeIndex, setActiveIndex] = useState(0)
+  const normalizedGallery = useMemo(
+    () => normalizeGalleryList(gallery, productName, primaryImage),
+    [gallery, productName, primaryImage]
+  )
+  const galleryKey = normalizedGallery.map((item) => item.src).join('|')
+
+  const [selection, setSelection] = useState({ key: galleryKey, index: 0 })
   const [zoomOpen, setZoomOpen] = useState(false)
 
-  const safeIndex = activeIndex < gallery.length ? activeIndex : 0
-  const activeImage = gallery[safeIndex] || { src: fallbackImage, alt: productName }
+  const activeIndex = selection.key === galleryKey ? selection.index : 0
+  const safeIndex = activeIndex < normalizedGallery.length ? activeIndex : 0
+  const activeImage = normalizedGallery[safeIndex] || {
+    src: primaryImage || '',
+    alt: productName,
+  }
 
   useEffect(() => {
     if (!zoomOpen) return undefined
@@ -28,6 +46,7 @@ export function ProductGallery({ gallery = [], heritageTag, productName, fallbac
       <div className="relative bg-surface-container-low border border-outline-variant rounded-xl overflow-hidden shadow-[var(--shadow-tactile)]">
         <div className="w-full aspect-[4/3] lg:h-[460px] lg:aspect-auto bg-surface-container-low">
           <SmartImage
+            key={activeImage.src || 'empty-hero'}
             src={activeImage.src}
             fallbackSrc={fallbackImage}
             alt={activeImage.alt || productName}
@@ -43,26 +62,28 @@ export function ProductGallery({ gallery = [], heritageTag, productName, fallbac
           </span>
         )}
 
-        <button
-          type="button"
-          onClick={() => setZoomOpen(true)}
-          aria-label={t('pd_zoom_aria')}
-          className="absolute bottom-gutter-md right-gutter-md inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-surface border border-outline-variant text-on-surface hover:bg-surface-container font-label text-label-sm transition-colors duration-state-change"
-        >
-          <ZoomIn className="w-4 h-4 text-primary" aria-hidden="true" />
-          <span>{t('pd_click_zoom')}</span>
-        </button>
+        {activeImage.src ? (
+          <button
+            type="button"
+            onClick={() => setZoomOpen(true)}
+            aria-label={t('pd_zoom_aria')}
+            className="absolute bottom-gutter-md right-gutter-md inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-surface border border-outline-variant text-on-surface hover:bg-surface-container font-label text-label-sm transition-colors duration-state-change"
+          >
+            <ZoomIn className="w-4 h-4 text-primary" aria-hidden="true" />
+            <span>{t('pd_click_zoom')}</span>
+          </button>
+        ) : null}
       </div>
 
-      {gallery.length > 1 && (
+      {normalizedGallery.length > 1 && (
         <div className="grid grid-cols-4 gap-gutter-sm">
-          {gallery.map((item, idx) => {
+          {normalizedGallery.map((item, idx) => {
             const isSelected = idx === safeIndex
             return (
               <button
                 key={`${item.src}-${idx}`}
                 type="button"
-                onClick={() => setActiveIndex(idx)}
+                onClick={() => setSelection({ key: galleryKey, index: idx })}
                 aria-label={`${productName} view ${idx + 1}`}
                 aria-pressed={isSelected}
                 className={`rounded-lg overflow-hidden bg-surface-container-low transition-colors duration-state-change focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary ${
@@ -86,7 +107,7 @@ export function ProductGallery({ gallery = [], heritageTag, productName, fallbac
         </div>
       )}
 
-      {zoomOpen && (
+      {zoomOpen && activeImage.src && (
         <div
           role="dialog"
           aria-modal="true"

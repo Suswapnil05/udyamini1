@@ -17,7 +17,19 @@ const RATING_BARS = [
 export function ProductMakerReviews({ product }) {
   const { language, t } = useLanguage()
   const isOr = language === 'or'
-  const { seller, reviews } = product
+  const { seller, reviews = [] } = product
+  const maker = seller || {
+    name: product.shgName || 'UDYAMINI SHG',
+    nameOr: product.shgNameOr || product.shgName || 'UDYAMINI SHG',
+    location: `${product.district || 'Odisha'} District, Odisha`,
+    locationOr: `${product.district || 'ଓଡ଼ିଶା'} ଜିଲ୍ଲା, ଓଡ଼ିଶା`,
+    districtSlug: product.districtSlug || '',
+    membersCount: null,
+    intro: '',
+    introOr: '',
+    image: '',
+    fallbackImage: '',
+  }
 
   return (
     <>
@@ -27,9 +39,9 @@ export function ProductMakerReviews({ product }) {
           <div className="lg:col-span-4">
             <div className="w-full h-72 overflow-hidden rounded-xl border border-outline-variant bg-surface">
               <SmartImage
-                src={seller.image}
-                fallbackSrc={seller.fallbackImage}
-                alt={seller.name}
+                src={maker.image}
+                fallbackSrc={maker.fallbackImage}
+                alt={maker.name}
                 loading="eager"
                 className="w-full h-full object-cover object-top"
               />
@@ -42,29 +54,30 @@ export function ProductMakerReviews({ product }) {
                 {t('pd_about_maker')}
               </span>
               <span className="font-label text-label-sm text-secondary">
-                {isOr ? seller.locationOr : seller.location} • {seller.membersCount} {t('pd_women_makers')}
+                {isOr ? maker.locationOr : maker.location}
+                {maker.membersCount ? ` • ${maker.membersCount} ${t('pd_women_makers')}` : ''}
               </span>
-              {seller.experienceYears && (
+              {maker.experienceYears && (
                 <span className="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-tertiary-container text-on-tertiary-container font-label text-label-sm">
                   <Award className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
                   <span>
-                    {seller.experienceYears}+ {t('pd_years_experience')} ({seller.foundedYear})
+                    {maker.experienceYears}+ {t('pd_years_experience')} ({maker.foundedYear})
                   </span>
                 </span>
               )}
             </div>
 
             <h2 className="font-headline text-headline-lg-mobile lg:text-headline-lg text-on-surface">
-              {isOr ? seller.nameOr : seller.name}
+              {isOr ? maker.nameOr : maker.name}
             </h2>
 
             <p className="font-body text-body-md lg:text-body-lg text-on-surface-variant max-w-prose">
-              {isOr ? seller.introOr : seller.intro}
+              {isOr ? maker.introOr : maker.intro}
             </p>
 
             <div className="pt-gutter-xs flex flex-wrap gap-gutter-sm">
               <Link
-                to={`/explore?district=${seller.districtSlug}`}
+                to={`/explore?district=${maker.districtSlug || ''}`}
                 className="inline-flex items-center gap-gutter-xs px-gutter-lg py-gutter-sm min-h-[44px] rounded bg-primary text-on-primary hover:opacity-90 font-label text-label-lg transition-opacity duration-state-change"
               >
                 <span>{t('pd_explore_seller_products')}</span>

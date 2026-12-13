@@ -291,7 +291,7 @@ export const FEATURED_PRODUCTS = [
     shgName: 'Maa Tarini SHG',
     district: 'Puri',
     image: '/images/mango-pickle.jpg',
-    fallbackImage: '/images/traditional-pitha-platter.jpg',
+    fallbackImage: '',
     isIllustrative: true,
   },
   {
@@ -312,7 +312,7 @@ export const FEATURED_PRODUCTS = [
     shgName: 'Maa Tarini SHG',
     district: 'Puri',
     image: '/images/arisa-pitha.jpg',
-    fallbackImage: '/images/traditional-pitha-platter.jpg',
+    fallbackImage: '',
     isIllustrative: true,
   },
   {
@@ -333,7 +333,7 @@ export const FEATURED_PRODUCTS = [
     shgName: 'Maa Mangala SHG',
     district: 'Kakatpur',
     image: '/images/manda-pitha.jpg',
-    fallbackImage: '/images/traditional-pitha-platter.jpg',
+    fallbackImage: '',
     isIllustrative: true,
   },
   {
@@ -354,7 +354,7 @@ export const FEATURED_PRODUCTS = [
     shgName: 'Subhadra Kitchen SHG',
     district: 'Cuttack',
     image: '/images/kakara-pitha.jpg',
-    fallbackImage: '/images/traditional-pitha-platter.jpg',
+    fallbackImage: '',
     isIllustrative: true,
   },
   {
@@ -375,7 +375,7 @@ export const FEATURED_PRODUCTS = [
     shgName: 'Keonjhar Mahila SHG',
     district: 'Keonjhar',
     image: '/images/odia-badi.jpg',
-    fallbackImage: '/images/traditional-pitha-platter.jpg',
+    fallbackImage: '',
     isIllustrative: true,
   },
   {
@@ -396,7 +396,7 @@ export const FEATURED_PRODUCTS = [
     shgName: 'Kalinga Kitchen',
     district: 'Nayagarh',
     image: '/images/chhena-poda.jpg',
-    fallbackImage: '/images/traditional-pitha-platter.jpg',
+    fallbackImage: '',
     isIllustrative: true,
   },
   {
@@ -417,7 +417,7 @@ export const FEATURED_PRODUCTS = [
     shgName: 'Subhadra Weavers',
     district: 'Sambalpur',
     image: '/images/sambalpuri-saree.jpg',
-    fallbackImage: '/images/pattachitra-art.jpg',
+    fallbackImage: '',
     isIllustrative: true,
   },
   {
@@ -438,7 +438,7 @@ export const FEATURED_PRODUCTS = [
     shgName: 'Raghurajpur Shilpi',
     district: 'Puri',
     image: '/images/pattachitra-art.jpg',
-    fallbackImage: '/images/sambalpuri-saree.jpg',
+    fallbackImage: '',
     isIllustrative: true,
   },
 ]

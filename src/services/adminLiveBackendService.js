@@ -4,7 +4,8 @@ import { deriveStockStatus, PRODUCT_DATA_SOURCE } from './adminProductsService'
 import { SHG_DATA_SOURCE } from './adminShgsService'
 import { APPLICATION_DATA_SOURCE } from './adminApplicationsService'
 import { ORDER_DATA_SOURCE } from './adminOrdersService'
-import { createSignedPrivateFileUrl, resolvePublicStorageUrl, STORAGE_BUCKETS } from './storageService'
+import { resolveCanonicalProductImages } from '../utils/productImageUtils'
+import { createSignedPrivateFileUrl } from './storageService'
 
 export async function fetchLiveAdminApplications() {
   if (!isSupabaseConfigured || !supabase) return null
@@ -146,10 +147,11 @@ export async function fetchLiveAdminProductsDirectory() {
   const products = data.map((row) => {
     const stockQuantity = Number(row.stock_quantity ?? 0)
     const publishingStatus = row.is_published ? 'published' : 'draft'
-    const imagePath =
-      row.primary_image_path ||
-      row.product_images?.[0]?.storage_path ||
-      '/images/traditional-pitha-platter.jpg'
+    const { image, gallery } = resolveCanonicalProductImages({
+      primaryImagePath: row.primary_image_path,
+      productImages: row.product_images,
+      productName: row.name_en,
+    })
 
     return {
       id: row.id,
@@ -167,7 +169,8 @@ export async function fetchLiveAdminProductsDirectory() {
       stockStatus: deriveStockStatus(stockQuantity),
       publishingStatus,
       moderationStatus: row.moderation_status || 'approved',
-      image: resolvePublicStorageUrl(STORAGE_BUCKETS.PRODUCT_IMAGES, imagePath),
+      image,
+      gallery,
       createdAt: row.created_at,
       updatedAt: row.updated_at,
     }

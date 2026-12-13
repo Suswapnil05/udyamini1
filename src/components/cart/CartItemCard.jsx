@@ -27,7 +27,7 @@ export function CartItemCard({ item, onUpdateQuantity, onRemove }) {
   const isMto = availability === 'mto'
   const statusLabel = isMto ? t('cart_mto_badge') : t('cart_instock_badge')
   const name = isOr && item.nameOr ? item.nameOr : item.name
-  const fallbackImage = item.fallbackImage || catalogMatch?.fallbackImage || '/images/traditional-pitha-platter.jpg'
+  const fallbackImage = item.fallbackImage || ''
   const shgName = item.shgName || catalogMatch?.shgName || 'Odisha SHG'
   const district = item.district || catalogMatch?.district || 'Odisha'
 
@@ -50,7 +50,7 @@ export function CartItemCard({ item, onUpdateQuantity, onRemove }) {
         className="w-full sm:w-36 h-36 rounded-lg overflow-hidden border border-outline-variant bg-surface-container shrink-0 block"
       >
         <SmartImage
-          src={item.image || catalogMatch?.image}
+          src={item.image || catalogMatch?.image || ''}
           fallbackSrc={fallbackImage}
           alt={item.name}
           loading="eager"

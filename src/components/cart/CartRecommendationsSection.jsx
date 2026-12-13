@@ -1,7 +1,9 @@
+import { useEffect, useState } from 'react'
 import { ArrowRight } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { EXPLORE_PRODUCTS } from '../../data/productsData'
 import { useLanguage } from '../../hooks/useLanguage'
+import { fetchMarketplaceProducts } from '../../services/marketplaceService'
 import { ProductCard } from '../ui/ProductCard'
 
 /**
@@ -9,10 +11,26 @@ import { ProductCard } from '../ui/ProductCard'
  */
 export function CartRecommendationsSection({ cartItems }) {
   const { t } = useLanguage()
+  const [catalogProducts, setCatalogProducts] = useState(EXPLORE_PRODUCTS)
 
-  const inCartIds = new Set((cartItems || []).map((item) => item.id))
-  const candidates = EXPLORE_PRODUCTS.filter((p) => !inCartIds.has(p.id))
-  const recommendations = (candidates.length >= 4 ? candidates : EXPLORE_PRODUCTS).slice(0, 4)
+  useEffect(() => {
+    let active = true
+    fetchMarketplaceProducts().then((res) => {
+      if (active && Array.isArray(res?.products) && res.products.length > 0) {
+        setCatalogProducts(res.products)
+      }
+    })
+    return () => {
+      active = false
+    }
+  }, [])
+
+  const inCartIds = new Set((cartItems || []).map((item) => item.id).filter(Boolean))
+  const inCartSlugs = new Set((cartItems || []).map((item) => item.slug).filter(Boolean))
+  const candidates = catalogProducts.filter(
+    (p) => !inCartIds.has(p.id) && (!p.slug || !inCartSlugs.has(p.slug))
+  )
+  const recommendations = (candidates.length >= 4 ? candidates : catalogProducts).slice(0, 4)
 
   return (
     <section className="bg-surface-container-low border-t border-outline-variant py-gutter-xl">

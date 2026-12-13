@@ -1,6 +1,7 @@
 import { EXPLORE_CATEGORIES, EXPLORE_PRODUCTS } from '../data/productsData'
 import { getProductDetailBySlug } from '../data/productDetailsData'
 import { isSupabaseConfigured, supabase } from '../lib/supabase'
+import { resolveCanonicalProductImages } from '../utils/productImageUtils'
 import { resolvePublicStorageUrl, STORAGE_BUCKETS } from './storageService'
 
 const FOOD_CATEGORY_SLUGS = new Set(['pitha', 'snacks', 'pickles', 'badi', 'sweets', 'organic'])
@@ -155,21 +156,11 @@ export function mapDbProductToMarketplaceItem(row, storefrontByShgId = null) {
   }
   const statusMeta = statusMap[availability] || statusMap.instock
 
-  const sortedImages = Array.isArray(row.product_images)
-    ? [...row.product_images].sort((a, b) => (a.display_order || 0) - (b.display_order || 0))
-    : []
-  const primaryImageRaw =
-    row.primary_image_path ||
-    sortedImages.find((img) => img.is_primary)?.storage_path ||
-    sortedImages[0]?.storage_path ||
-    row.fallback_image_path ||
-    '/images/traditional-pitha-platter.jpg'
-
-  const image = resolvePublicStorageUrl(STORAGE_BUCKETS.PRODUCT_IMAGES, primaryImageRaw)
-  const fallbackImage = resolvePublicStorageUrl(
-    STORAGE_BUCKETS.PRODUCT_IMAGES,
-    row.fallback_image_path || '/images/traditional-pitha-platter.jpg'
-  )
+  const { image, fallbackImage, gallery } = resolveCanonicalProductImages({
+    primaryImagePath: row.primary_image_path,
+    productImages: row.product_images,
+    productName: row.name_en,
+  })
 
   return {
     id: row.id,
@@ -223,12 +214,7 @@ export function mapDbProductToMarketplaceItem(row, storefrontByShgId = null) {
     packaging: row.packaging || '',
     heritageTag: row.heritage_tag_en || `${district} Heritage`,
     heritageTagOr: row.heritage_tag_or || row.heritage_tag_en || district,
-    gallery:
-      sortedImages.length > 0
-        ? sortedImages.map((img) =>
-          resolvePublicStorageUrl(STORAGE_BUCKETS.PRODUCT_IMAGES, img.storage_path)
-        )
-        : [image],
+    gallery,
     image,
     fallbackImage,
     isIllustrative: Boolean(row.is_demo_seeded),
@@ -365,7 +351,19 @@ export async function fetchMarketplaceProductBySlug(slug) {
       return { source: 'static', product: staticDetail }
     }
 
-    const mapped = mapDbProductToMarketplaceItem(data)
+    const { data: storefrontRows } = data.shg_id
+      ? await supabase
+          .from('storefronts')
+          .select('shg_id, slug, display_name_en, display_name_or, visibility_status')
+          .eq('shg_id', data.shg_id)
+          .eq('visibility_status', 'active')
+      : { data: [] }
+
+    const storefrontByShgId = new Map(
+      (Array.isArray(storefrontRows) ? storefrontRows : []).map((sf) => [sf.shg_id, sf])
+    )
+
+    const mapped = mapDbProductToMarketplaceItem(data, storefrontByShgId)
 
     const { data: peerRows } = await supabase
       .from('products')
@@ -383,7 +381,9 @@ export async function fetchMarketplaceProductBySlug(slug) {
       .order('featured_order', { ascending: true })
       .limit(12)
 
-    const peers = Array.isArray(peerRows) ? peerRows.map(mapDbProductToMarketplaceItem) : []
+    const peers = Array.isArray(peerRows)
+      ? peerRows.map((peer) => mapDbProductToMarketplaceItem(peer, storefrontByShgId))
+      : []
     const sameSellerProducts = peers.filter((p) => p.shgId === mapped.shgId).slice(0, 4)
     const relatedProducts = peers
       .filter((p) => p.shgId !== mapped.shgId && p.category === mapped.category)
@@ -417,6 +417,14 @@ export async function fetchMarketplaceProductBySlug(slug) {
       product: {
         ...(staticDetail || {}),
         ...mapped,
+        image: mapped.image,
+        fallbackImage: mapped.fallbackImage,
+        gallery: mapped.gallery,
+        packs:
+          Array.isArray(staticDetail?.packs) && staticDetail.packs.length > 0
+            ? staticDetail.packs
+            : [{ label: mapped.unit, labelOr: mapped.unitOr, price: mapped.price }],
+        specs: Array.isArray(staticDetail?.specs) ? staticDetail.specs : [],
         shortDesc: mapped.description || staticDetail?.shortDesc || mapped.subtitle,
         shortDescOr: mapped.descriptionOr || staticDetail?.shortDescOr || mapped.subtitle,
         longDesc: mapped.description || staticDetail?.longDesc || mapped.subtitle,
