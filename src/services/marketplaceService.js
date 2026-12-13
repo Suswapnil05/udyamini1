@@ -84,7 +84,45 @@ function resolveClassificationMeta(row, categorySlug) {
         ? DEFAULT_SHELF_LIFE_DAYS_BY_SLUG[slug] || 7
         : null
 
-  const minOrderQuantity = Math.max(1, Number(row.min_order_quantity ?? 1) || 1)
+  const minOrderQuantity = Math.max(
+    1,
+    Number(row.minimum_order_quantity ?? row.min_order_quantity ?? 1) || 1
+  )
+  const maximumOrderQuantity = Math.max(
+    minOrderQuantity,
+    Number(row.maximum_order_quantity ?? 25) || 25
+  )
+  const preparationTimeMinutes =
+    row.preparation_time_minutes !== null && row.preparation_time_minutes !== undefined
+      ? Number(row.preparation_time_minutes)
+      : fulfillmentType === 'made_to_order'
+        ? Math.max(60, (preparationTimeDays || 1) * 180)
+        : null
+  const additionalPrepMinutesPerUnit =
+    row.additional_prep_minutes_per_unit !== null &&
+    row.additional_prep_minutes_per_unit !== undefined
+      ? Number(row.additional_prep_minutes_per_unit)
+      : 15
+  const shelfLifeHours =
+    row.shelf_life_hours !== null && row.shelf_life_hours !== undefined
+      ? Number(row.shelf_life_hours)
+      : shelfLifeDays
+        ? shelfLifeDays * 24
+        : null
+  const quantityUnit = row.quantity_unit || row.unit_en || 'pack'
+  const dailyProductionCapacity = Math.max(
+    0,
+    Number(row.daily_production_capacity ?? row.stock_quantity ?? 25) || 0
+  )
+  const minimumAdvanceOrderMinutes = Math.max(
+    0,
+    Number(row.minimum_advance_order_minutes ?? 60) || 60
+  )
+  const supportsDelivery = row.supports_delivery !== false
+  const supportsPickup = row.supports_pickup !== false
+  const orderCutoffTime = row.order_cutoff_time || '18:00:00'
+  const specialInstructionsHint = row.special_instructions_hint || ''
+  const seasonalAvailability = row.seasonal_availability || 'year_round'
 
   let availability
   if (fulfillmentType === 'made_to_order') {
@@ -102,9 +140,21 @@ function resolveClassificationMeta(row, categorySlug) {
     fulfillmentType,
     isPerishable,
     preparationTimeDays,
+    preparationTimeMinutes,
+    additionalPrepMinutesPerUnit,
     dispatchTimeDays,
     shelfLifeDays,
+    shelfLifeHours,
     minOrderQuantity,
+    maximumOrderQuantity,
+    quantityUnit,
+    dailyProductionCapacity,
+    minimumAdvanceOrderMinutes,
+    supportsDelivery,
+    supportsPickup,
+    orderCutoffTime,
+    specialInstructionsHint,
+    seasonalAvailability,
     availability,
     stockQuantity,
   }
@@ -142,9 +192,21 @@ export function mapDbProductToMarketplaceItem(row, storefrontByShgId = null) {
     fulfillmentType,
     isPerishable,
     preparationTimeDays,
+    preparationTimeMinutes,
+    additionalPrepMinutesPerUnit,
     dispatchTimeDays,
     shelfLifeDays,
+    shelfLifeHours,
     minOrderQuantity,
+    maximumOrderQuantity,
+    quantityUnit,
+    dailyProductionCapacity,
+    minimumAdvanceOrderMinutes,
+    supportsDelivery,
+    supportsPickup,
+    orderCutoffTime,
+    specialInstructionsHint,
+    seasonalAvailability,
     availability,
     stockQuantity,
   } = resolveClassificationMeta(row, categorySlug)
@@ -181,9 +243,22 @@ export function mapDbProductToMarketplaceItem(row, storefrontByShgId = null) {
     fulfillmentType,
     isPerishable,
     preparationTimeDays,
+    preparationTimeMinutes,
+    additionalPrepMinutesPerUnit,
     dispatchTimeDays,
     shelfLifeDays,
+    shelfLifeHours,
     minOrderQuantity,
+    minimumOrderQuantity: minOrderQuantity,
+    maximumOrderQuantity,
+    quantityUnit,
+    dailyProductionCapacity,
+    minimumAdvanceOrderMinutes,
+    supportsDelivery,
+    supportsPickup,
+    orderCutoffTime,
+    specialInstructionsHint,
+    seasonalAvailability,
     availability,
     status: statusMeta.status,
     statusOr: statusMeta.statusOr,

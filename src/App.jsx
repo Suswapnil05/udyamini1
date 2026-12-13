@@ -21,6 +21,7 @@ import { AdminCommissionsPage } from './pages/admin/AdminCommissionsPage'
 import { AdminDashboardPage } from './pages/admin/AdminDashboardPage'
 import { AdminDemandAggregationPage } from './pages/admin/AdminDemandAggregationPage'
 import { AdminFinancialReportsPage } from './pages/admin/AdminFinancialReportsPage'
+import { AdminMtoMonitoringPage } from './pages/admin/AdminMtoMonitoringPage'
 import { AdminOperationsModulesPage } from './pages/admin/AdminOperationsModulesPage'
 import { AdminOrderDetailsPage } from './pages/admin/AdminOrderDetailsPage'
 import { AdminOrdersPage } from './pages/admin/AdminOrdersPage'
@@ -51,6 +52,7 @@ import { SellerBusinessSaathiPage } from './pages/seller/SellerBusinessSaathiPag
 import { SellerDashboardPage } from './pages/seller/SellerDashboardPage'
 import { SellerDemandForecastPage } from './pages/seller/SellerDemandForecastPage'
 import { SellerInstantStudioPage } from './pages/seller/SellerInstantStudioPage'
+import { SellerMtoOrdersPage } from './pages/seller/SellerMtoOrdersPage'
 import { SellerSmartLabelPage } from './pages/seller/SellerSmartLabelPage'
 import { SellerDeliveryDetailsPage } from './pages/seller/SellerDeliveryDetailsPage'
 import { SellerDeliveryPage } from './pages/seller/SellerDeliveryPage'
@@ -133,6 +135,7 @@ function App() {
                 >
                   <Route index element={<AdminDashboardPage />} />
                   <Route path="demand-aggregation" element={<AdminDemandAggregationPage />} />
+                  <Route path="mto-fulfilment" element={<AdminMtoMonitoringPage />} />
                   <Route path="shgs" element={<AdminShgsPage />} />
                   <Route path="shgs/:id" element={<AdminShgDetailsPage />} />
                   <Route path="products" element={<AdminProductsPage />} />
@@ -161,6 +164,7 @@ function App() {
                   <Route path="finance/reports" element={<Navigate to="/admin/financial-reports" replace />} />
                   <Route path="applications" element={<AdminApplicationsPage />} />
                   <Route path="applications/:id" element={<AdminApplicationDetailsPage />} />
+                  <Route path="mto-fulfilment" element={<AdminMtoMonitoringPage />} />
                   <Route path="analytics" element={<AdminOperationsModulesPage moduleKey="analytics" />} />
                   <Route path="verifications" element={<AdminOperationsModulesPage moduleKey="verifications" />} />
                   <Route path="districts" element={<AdminOperationsModulesPage moduleKey="districts" />} />
@@ -197,6 +201,7 @@ function App() {
                   <Route path="products/:id/edit" element={<SellerProductFormPage />} />
                   <Route path="orders" element={<SellerOrdersPage />} />
                   <Route path="orders/:id" element={<SellerOrderDetailsPage />} />
+                  <Route path="mto-orders" element={<SellerMtoOrdersPage />} />
                   <Route path="delivery" element={<SellerDeliveryPage />} />
                   <Route path="delivery/:id" element={<SellerDeliveryDetailsPage />} />
                   <Route path="demand-forecast" element={<SellerDemandForecastPage />} />
@@ -221,6 +226,7 @@ function App() {
                       page.path !== '/seller/products/:id/edit' &&
                       page.path !== '/seller/orders' &&
                       page.path !== '/seller/orders/:id' &&
+                      page.path !== '/seller/mto-orders' &&
                       page.path !== '/seller/delivery' &&
                       page.path !== '/seller/delivery/:id' &&
                       page.path !== '/seller/demand-forecast' &&

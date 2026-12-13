@@ -72,30 +72,45 @@ Deno.serve(async (req) => {
       )
     }
 
-    const resp = await fetch(
-      `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(
-        geminiKey
-      )}`,
-      {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          contents: [
-            {
-              role: 'user',
-              parts: [
-                {
-                  text: `Translate this Odisha SHG store search query into strict JSON filters ONLY (never invent store names). Allowed category values: all, traditional-food, pitha, pickles, badi, sweets, organic, pattachitra, artifacts, handicrafts, handloom. Keys: district (string), pinCode (string), category (string), nearbyRequested (boolean), searchText (string). Query: "${query}"`,
-                },
-              ],
-            },
-          ],
-          generationConfig: { responseMimeType: 'application/json' },
-        }),
-      }
+    const modelCandidates = Array.from(
+      new Set(
+        [
+          Deno.env.get('GEMINI_MODEL'),
+          'gemini-3.5-flash-lite',
+          'gemini-2.5-flash-lite',
+          'gemini-2.5-flash',
+        ].filter(Boolean)
+      )
     )
 
-    if (!resp.ok) {
+    let resp: Response | null = null
+    for (const model of modelCandidates) {
+      resp = await fetch(
+        `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(
+          String(model)
+        )}:generateContent?key=${encodeURIComponent(geminiKey)}`,
+        {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            contents: [
+              {
+                role: 'user',
+                parts: [
+                  {
+                    text: `Translate this Odisha SHG store search query into strict JSON filters ONLY (never invent store names). Allowed category values: all, traditional-food, pitha, pickles, badi, sweets, organic, pattachitra, artifacts, handicrafts, handloom. Keys: district (string), pinCode (string), category (string), nearbyRequested (boolean), searchText (string). Query: "${query}"`,
+                  },
+                ],
+              },
+            ],
+            generationConfig: { responseMimeType: 'application/json' },
+          }),
+        }
+      )
+      if (resp.ok || resp.status !== 404) break
+    }
+
+    if (!resp || !resp.ok) {
       return new Response(
         JSON.stringify({ ok: true, mode: 'deterministic_fallback', filters: fallbackFilters }),
         { headers: { ...corsHeaders, 'Content-Type': 'application/json' } }

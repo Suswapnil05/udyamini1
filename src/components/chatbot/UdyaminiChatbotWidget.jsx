@@ -318,6 +318,7 @@ export function UdyaminiChatbotWidget() {
         language,
         currentPath: location.pathname,
         history: historySnapshot,
+        userId: isAuthenticated ? user?.id || '' : '',
       })
 
       if (!res.configured) {
@@ -375,7 +376,7 @@ export function UdyaminiChatbotWidget() {
         return
       }
 
-      setAiStatus('live')
+      setAiStatus(res.mode === 'db_assistant' ? 'db_grounded' : 'live')
       const assistantPayload = {
         id: `LOCAL-A-${Date.now()}`,
         senderType: 'assistant',
@@ -551,9 +552,11 @@ export function UdyaminiChatbotWidget() {
             <span className="font-medium text-on-surface-variant truncate">
               {aiStatus === 'live'
                 ? t('cb_live_badge')
-                : aiStatus === 'unconfigured'
-                  ? t('cb_unconfigured_badge')
-                  : t('cb_header_sub_guest')}
+                : aiStatus === 'db_grounded'
+                  ? t('cb_db_assistant_badge')
+                  : aiStatus === 'unconfigured'
+                    ? t('cb_unconfigured_badge')
+                    : t('cb_header_sub_guest')}
             </span>
 
             {activeMessages.length > 0 && viewMode === 'chat' ? (

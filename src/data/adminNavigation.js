@@ -58,6 +58,7 @@ export const ADMIN_NAV_GROUPS = [
     labelKey: 'adm_grp_operations',
     items: [
       { to: '/admin/delivery', labelKey: 'adm_nav_delivery', icon: 'Truck' },
+      { to: '/admin/mto-fulfilment', labelKey: 'adm_nav_mto_fulfilment', icon: 'ChefHat' },
       { to: '/admin/notifications', labelKey: 'adm_nav_notifications', icon: 'Bell' },
       { to: '/admin/support', labelKey: 'adm_nav_support', icon: 'LifeBuoy' },
       { to: '/admin/announcements', labelKey: 'adm_nav_announcements', icon: 'Megaphone' },

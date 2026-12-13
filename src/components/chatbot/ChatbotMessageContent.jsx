@@ -13,7 +13,7 @@ import { useLanguage } from '../../hooks/useLanguage'
 import { SmartImage } from '../ui/SmartImage'
 
 const INTERNAL_ROUTE_RE =
-  /(\/(?:products\/[a-z0-9-]+|explore|odia-kitchen|stories|about|cart|checkout|account|login|register(?:\?type=seller)?|forgot-password|seller\/(?:onboarding|dashboard|products|orders|delivery|earnings|analytics|notifications|settings|support|business-saathi)))/gi
+  /(\/(?:products\/[a-z0-9-]+|explore|odia-kitchen|find-shgs|stories|about|cart|checkout|account|login|register(?:\?type=seller)?|forgot-password|seller\/(?:onboarding|dashboard|products|orders|delivery|demand-forecast|instant-studio(?:\/labels)?|earnings|analytics|notifications|settings|support|business-saathi)))/gi
 
 function renderRichLine(line, onNavigate) {
   const parts = String(line || '').split(INTERNAL_ROUTE_RE)

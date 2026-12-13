@@ -75,6 +75,16 @@ export function validateSellerProductForm(form) {
     if (form?.dispatchTimeDays === '' || !Number.isInteger(dispatchNum) || dispatchNum < 0) {
       errors.dispatchTimeDays = 'val_sp_dispatch_days'
     }
+    const minQtyNum = Math.max(1, Number(form?.minOrderQuantity) || 1)
+    if (form?.maximumOrderQuantity !== '' && form?.maximumOrderQuantity !== undefined) {
+      const maxQtyNum = Number(form.maximumOrderQuantity)
+      if (!Number.isInteger(maxQtyNum) || maxQtyNum < minQtyNum) {
+        errors.maximumOrderQuantity = 'val_sp_stock'
+      }
+    }
+    if (form?.supportsDelivery === false && form?.supportsPickup === false) {
+      errors.supportsDelivery = 'val_sp_stock'
+    }
   }
 
   if (form?.isPerishable) {

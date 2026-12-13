@@ -5,6 +5,7 @@ import {
   SELLER_PRODUCT_CATEGORIES,
   SUBCATEGORIES_BY_CATEGORY,
 } from '../../../data/sellerProductsData'
+import { QUANTITY_UNITS } from '../../../services/mtoFulfilmentService'
 import { useLanguage } from '../../../hooks/useLanguage'
 import {
   PRODUCT_IMAGE_MAX_COUNT,
@@ -597,19 +598,154 @@ export function SellerProductForm({ initialData, isEditMode = false, onSave, onD
           </div>
 
           {isMadeToOrder ? (
-            <div className="flex flex-col gap-1.5">
-              <label htmlFor="sp-min-qty" className="font-label text-label-lg text-on-surface">
-                {isOr ? 'ସର୍ବନିମ୍ନ ଅର୍ଡର ପରିମାଣ' : 'Minimum Order Quantity'}
-              </label>
-              <input
-                id="sp-min-qty"
-                type="number"
-                min="1"
-                value={form.minOrderQuantity}
-                onChange={(e) => handleField('minOrderQuantity', e.target.value)}
-                className="rounded-lg border border-outline-variant bg-surface-container-low px-4 py-2.5 text-sm tabular-nums focus:border-primary focus:outline-none"
-              />
-            </div>
+            <>
+              <div className="flex flex-col gap-1.5">
+                <label htmlFor="sp-min-qty" className="font-label text-label-lg text-on-surface">
+                  {isOr ? 'ସର୍ବନିମ୍ନ ଅର୍ଡର ପରିମାଣ' : 'Minimum Order Quantity'}
+                </label>
+                <input
+                  id="sp-min-qty"
+                  type="number"
+                  min="1"
+                  value={form.minOrderQuantity}
+                  onChange={(e) => handleField('minOrderQuantity', e.target.value)}
+                  className="rounded-lg border border-outline-variant bg-surface-container-low px-4 py-2.5 text-sm tabular-nums focus:border-primary focus:outline-none"
+                />
+              </div>
+
+              <div className="flex flex-col gap-1.5">
+                <label htmlFor="sp-max-qty" className="font-label text-label-lg text-on-surface">
+                  {isOr ? 'ସର୍ବାଧିକ ଅର୍ଡର ପରିମାଣ' : 'Maximum Order Quantity'}
+                </label>
+                <input
+                  id="sp-max-qty"
+                  type="number"
+                  min="1"
+                  value={form.maximumOrderQuantity ?? '25'}
+                  onChange={(e) => handleField('maximumOrderQuantity', e.target.value)}
+                  className={`rounded-lg border px-4 py-2.5 text-sm tabular-nums bg-surface-container-low focus:outline-none ${
+                    errors.maximumOrderQuantity
+                      ? 'border-secondary'
+                      : 'border-outline-variant focus:border-primary'
+                  }`}
+                />
+              </div>
+
+              <div className="flex flex-col gap-1.5">
+                <label htmlFor="sp-qty-unit" className="font-label text-label-lg text-on-surface">
+                  {isOr ? 'ପରିମାଣ ଏକକ' : 'Quantity Unit'}
+                </label>
+                <select
+                  id="sp-qty-unit"
+                  value={form.quantityUnit || 'pack'}
+                  onChange={(e) => handleField('quantityUnit', e.target.value)}
+                  className="rounded-lg border border-outline-variant bg-surface-container-low px-4 py-2.5 text-sm focus:border-primary focus:outline-none"
+                >
+                  {QUANTITY_UNITS.map((u) => (
+                    <option key={u.value} value={u.value}>
+                      {isOr ? u.labelOr : u.labelEn}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div className="flex flex-col gap-1.5">
+                <label htmlFor="sp-prep-mins" className="font-label text-label-lg text-on-surface">
+                  {isOr ? 'ଆଧାର ପ୍ରସ୍ତୁତି ସମୟ (ମିନିଟ୍)' : 'Base Prep Time (minutes)'}
+                </label>
+                <input
+                  id="sp-prep-mins"
+                  type="number"
+                  min="15"
+                  value={form.preparationTimeMinutes ?? '180'}
+                  onChange={(e) => handleField('preparationTimeMinutes', e.target.value)}
+                  className="rounded-lg border border-outline-variant bg-surface-container-low px-4 py-2.5 text-sm tabular-nums focus:border-primary focus:outline-none"
+                />
+              </div>
+
+              <div className="flex flex-col gap-1.5">
+                <label htmlFor="sp-prep-unit" className="font-label text-label-lg text-on-surface">
+                  {isOr ? 'ପ୍ରତି ୟୁନିଟ୍ ଅତିରିକ୍ତ ସମୟ (ମିନିଟ୍)' : 'Extra Prep / Unit (minutes)'}
+                </label>
+                <input
+                  id="sp-prep-unit"
+                  type="number"
+                  min="0"
+                  value={form.additionalPrepMinutesPerUnit ?? '15'}
+                  onChange={(e) => handleField('additionalPrepMinutesPerUnit', e.target.value)}
+                  className="rounded-lg border border-outline-variant bg-surface-container-low px-4 py-2.5 text-sm tabular-nums focus:border-primary focus:outline-none"
+                />
+              </div>
+
+              <div className="flex flex-col gap-1.5">
+                <label htmlFor="sp-daily-cap" className="font-label text-label-lg text-on-surface">
+                  {isOr ? 'ଦୈନିକ ଉତ୍ପାଦନ କ୍ଷମତା' : 'Daily Production Capacity'}
+                </label>
+                <input
+                  id="sp-daily-cap"
+                  type="number"
+                  min="1"
+                  value={form.dailyProductionCapacity ?? '25'}
+                  onChange={(e) => handleField('dailyProductionCapacity', e.target.value)}
+                  className="rounded-lg border border-outline-variant bg-surface-container-low px-4 py-2.5 text-sm tabular-nums focus:border-primary focus:outline-none"
+                />
+              </div>
+
+              <div className="flex flex-col gap-1.5">
+                <label htmlFor="sp-cutoff" className="font-label text-label-lg text-on-surface">
+                  {isOr ? 'ଅର୍ଡର କଟ୍-ଅଫ୍ ସମୟ' : 'Order Cut-off Time'}
+                </label>
+                <input
+                  id="sp-cutoff"
+                  type="time"
+                  value={form.orderCutoffTime || '18:00'}
+                  onChange={(e) => handleField('orderCutoffTime', e.target.value)}
+                  className="rounded-lg border border-outline-variant bg-surface-container-low px-4 py-2.5 text-sm focus:border-primary focus:outline-none"
+                />
+              </div>
+
+              <div className="flex flex-col gap-1.5">
+                <label htmlFor="sp-adv-mins" className="font-label text-label-lg text-on-surface">
+                  {isOr ? 'ସର୍ବନିମ୍ନ ଆଗୁଆ ଅର୍ଡର (ମିନିଟ୍)' : 'Min Advance Notice (mins)'}
+                </label>
+                <input
+                  id="sp-adv-mins"
+                  type="number"
+                  min="0"
+                  value={form.minimumAdvanceOrderMinutes ?? '60'}
+                  onChange={(e) => handleField('minimumAdvanceOrderMinutes', e.target.value)}
+                  className="rounded-lg border border-outline-variant bg-surface-container-low px-4 py-2.5 text-sm tabular-nums focus:border-primary focus:outline-none"
+                />
+              </div>
+
+              <div className="sm:col-span-3 flex flex-wrap items-center gap-6 pt-1">
+                <label className="inline-flex items-center gap-2 text-sm text-on-surface cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={form.supportsDelivery !== false}
+                    onChange={(e) => handleField('supportsDelivery', e.target.checked)}
+                    className="h-4 w-4 accent-primary"
+                  />
+                  <span>{isOr ? 'ଡେଲିଭରି ଉପଲବ୍ଧ' : 'Supports Local Delivery'}</span>
+                </label>
+                <label className="inline-flex items-center gap-2 text-sm text-on-surface cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={form.supportsPickup !== false}
+                    onChange={(e) => handleField('supportsPickup', e.target.checked)}
+                    className="h-4 w-4 accent-primary"
+                  />
+                  <span>{isOr ? 'SHG ପିକଅପ୍ ଉପଲବ୍ଧ' : 'Supports SHG Pickup'}</span>
+                </label>
+                {errors.supportsDelivery ? (
+                  <span className="text-xs font-medium text-secondary">
+                    {isOr
+                      ? 'ଅତିକମରେ ଗୋଟିଏ (ଡେଲିଭରି ବା ପିକଅପ୍) ବାଛନ୍ତୁ।'
+                      : 'Enable delivery, pickup, or both.'}
+                  </span>
+                ) : null}
+              </div>
+            </>
           ) : null}
         </div>
       </section>

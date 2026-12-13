@@ -102,30 +102,45 @@ CRITICAL TRUTH RULES:
 2. Only reference ingredients/materials explicitly provided by the seller: "${sellerIngredients || 'none provided'}".
 3. Return strict JSON with keys: titleEn, titleOr, shortDesc, detailedDesc, highlights (array of 3 strings), suggestedCategory, tags (array of 4 strings), packagingDesc.`
 
-      const resp = await fetch(
-        `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(
-          geminiKey
-        )}`,
-        {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            contents: [
-              {
-                role: 'user',
-                parts: [
-                  {
-                    text: `${systemInstruction}\n\nProduct hint: ${productHint}\nCategory hint: ${categoryHint}\nPackaging hint: ${packagingInput}`,
-                  },
-                ],
-              },
-            ],
-            generationConfig: { responseMimeType: 'application/json' },
-          }),
-        }
+      const modelCandidates = Array.from(
+        new Set(
+          [
+            Deno.env.get('GEMINI_MODEL'),
+            'gemini-3.5-flash-lite',
+            'gemini-2.5-flash-lite',
+            'gemini-2.5-flash',
+          ].filter(Boolean)
+        )
       )
 
-      if (!resp.ok) {
+      let resp: Response | null = null
+      for (const model of modelCandidates) {
+        resp = await fetch(
+          `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(
+            String(model)
+          )}:generateContent?key=${encodeURIComponent(geminiKey)}`,
+          {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              contents: [
+                {
+                  role: 'user',
+                  parts: [
+                    {
+                      text: `${systemInstruction}\n\nProduct hint: ${productHint}\nCategory hint: ${categoryHint}\nPackaging hint: ${packagingInput}`,
+                    },
+                  ],
+                },
+              ],
+              generationConfig: { responseMimeType: 'application/json' },
+            }),
+          }
+        )
+        if (resp.ok || resp.status !== 404) break
+      }
+
+      if (!resp || !resp.ok) {
         return new Response(
           JSON.stringify({ ok: false, configured: true, error: 'AI text provider returned an error' }),
           { status: 502, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
